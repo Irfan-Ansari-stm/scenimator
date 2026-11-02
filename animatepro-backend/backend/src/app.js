@@ -1,5 +1,6 @@
 require('express-async-errors');
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -50,7 +51,9 @@ app.get('/health', async (req, res) => {
   }
 });
 
+app.use('/uploads', express.static(path.resolve(env.uploadDir)));
 app.use('/api/v1', require('./routes'));
+app.use('/api', require('./routes'));
 
 app.use(notFound);
 app.use(errorHandler);

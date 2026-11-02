@@ -12,7 +12,7 @@ check() {
   fi
 }
 
-jq_get() { python3 -c "import json,sys; d=json.load(sys.stdin); print(d$1)"; }
+jq_get() { (python -c "import json,sys; d=json.load(sys.stdin); print(d$1)" 2>/dev/null || python3 -c "import json,sys; d=json.load(sys.stdin); print(d$1)"); }
 
 EMAIL="e2e-$(date +%s)@studio.com"
 
@@ -70,9 +70,9 @@ echo "== ASSETS =="
 ASSETS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/assets?category=character" -H "$AUTH" -H "$ORGH")
 check "GET assets" 200 "$ASSETS_CODE"
 
-echo "test svg" > /tmp/test-asset.svg
-UPLOAD=$(curl -s -X POST $BASE/assets/upload -H "$AUTH" -H "$ORGH" -F "file=@/tmp/test-asset.svg" -F "category=prop" -F "name=Test Prop")
-UPLOAD_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST $BASE/assets/upload -H "$AUTH" -H "$ORGH" -F "file=@/tmp/test-asset.svg" -F "category=prop" -F "name=Test Prop 2")
+echo "test svg" > ./tmp-test-asset.svg
+UPLOAD=$(curl -s -X POST $BASE/assets/upload -H "$AUTH" -H "$ORGH" -F "file=@./tmp-test-asset.svg" -F "category=prop" -F "name=Test Prop")
+UPLOAD_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST $BASE/assets/upload -H "$AUTH" -H "$ORGH" -F "file=@./tmp-test-asset.svg" -F "category=prop" -F "name=Test Prop 2")
 check "POST asset upload" 201 "$UPLOAD_CODE"
 ASSET_ID=$(echo "$UPLOAD" | jq_get "['id']")
 

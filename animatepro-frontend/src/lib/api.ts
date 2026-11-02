@@ -8,31 +8,99 @@ export class ApiError extends Error {
 }
 
 // ---------------------------------------------------------------- session ---
-const K = { access: 'ap_access', refresh: 'ap_refresh', org: 'ap_org', admin: 'ap_admin_token' };
+const K = {
+  access: 'ap_access',
+  refresh: 'ap_refresh',
+  org: 'ap_org',
+  admin: 'ap_admin_token',
+  user: 'ap_user',
+};
+
 const ls = () => (typeof window === 'undefined' ? null : window.localStorage);
+
 export const session = {
   get access() { return ls()?.getItem(K.access) || null; },
   get refresh() { return ls()?.getItem(K.refresh) || null; },
   get orgId() { return ls()?.getItem(K.org) || null; },
   get adminToken() { return typeof window === 'undefined' ? null : window.sessionStorage.getItem(K.admin); },
-  setTokens(a: string, r?: string) { ls()?.setItem(K.access, a); if (r) ls()?.setItem(K.refresh, r); },
-  setOrg(id: string | null) { id ? ls()?.setItem(K.org, id) : ls()?.removeItem(K.org); },
-  setAdminToken(t: string | null) { if (typeof window === 'undefined') return; t ? window.sessionStorage.setItem(K.admin, t) : window.sessionStorage.removeItem(K.admin); },
-  clear() { [K.access, K.refresh, K.org].forEach((k) => ls()?.removeItem(k)); },
+  get user(): T.User | null {
+    try {
+      const u = ls()?.getItem(K.user);
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  },
+  setTokens(a: string, r?: string) {
+    ls()?.setItem(K.access, a);
+    if (r) ls()?.setItem(K.refresh, r);
+  },
+  setOrg(id: string | null) {
+    if (id) ls()?.setItem(K.org, id);
+    else ls()?.removeItem(K.org);
+  },
+  setUser(u: T.User | null) {
+    if (u) ls()?.setItem(K.user, JSON.stringify(u));
+    else ls()?.removeItem(K.user);
+  },
+  setAdminToken(t: string | null) {
+    if (typeof window === 'undefined') return;
+    if (t) window.sessionStorage.setItem(K.admin, t);
+    else window.sessionStorage.removeItem(K.admin);
+  },
+  clear() {
+    [K.access, K.refresh, K.org, K.user].forEach((k) => ls()?.removeItem(k));
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(K.admin);
+    }
+  },
 };
 
-let refreshing: Promise<boolean> | null = null;
+let refreshingPromise: Promise<boolean> | null = null;
+
 async function tryRefresh(): Promise<boolean> {
   const rt = session.refresh;
   if (!rt) return false;
-  refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: rt }) })
-    .then(async (r) => { if (!r.ok) return false; const d = await r.json(); session.setTokens(d.accessToken, d.refreshToken); return true; })
-    .catch(() => false)
-    .finally(() => { setTimeout(() => (refreshing = null), 0); });
-  return refreshing;
+  if (refreshingPromise) return refreshingPromise;
+
+  refreshingPromise = (async () => {
+    try {
+      const res = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: rt }),
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 400) {
+          session.clear();
+        }
+        return false;
+      }
+      const data = await res.json();
+      if (data.accessToken) {
+        session.setTokens(data.accessToken, data.refreshToken);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      refreshingPromise = null;
+    }
+  })();
+
+  return refreshingPromise;
 }
 
-interface Opts { method?: string; body?: unknown; form?: FormData; query?: Record<string, string | number | boolean | undefined | null>; org?: boolean | string; admin?: boolean; noAuth?: boolean }
+interface Opts {
+  method?: string;
+  body?: unknown;
+  form?: FormData;
+  query?: Record<string, string | number | boolean | undefined | null>;
+  org?: boolean | string;
+  admin?: boolean;
+  noAuth?: boolean;
+}
 
 export async function request<R = any>(path: string, o: Opts = {}, retry = true): Promise<R> {
   const url = new URL(`${API_URL}${path}`);
@@ -44,14 +112,31 @@ export async function request<R = any>(path: string, o: Opts = {}, retry = true)
   if (o.admin && session.adminToken) headers['X-Admin-Token'] = session.adminToken;
   let res: Response;
   try {
-    res = await fetch(url.toString(), { method: o.method || 'GET', headers, body: o.form ?? (o.body !== undefined ? JSON.stringify(o.body) : undefined) });
+    res = await fetch(url.toString(), {
+      method: o.method || 'GET',
+      headers,
+      body: o.form ?? (o.body !== undefined ? JSON.stringify(o.body) : undefined),
+    });
   } catch {
     throw new ApiError(0, `Can't reach the AnimatePro API at ${API_URL}. Check NEXT_PUBLIC_API_URL and CORS_ORIGIN.`);
   }
-  if (res.status === 401 && retry && !o.noAuth && (await tryRefresh())) return request<R>(path, o, false);
-  if (res.status === 401 && !o.noAuth && typeof window !== 'undefined' && !path.startsWith('/auth/login')) {
-    if (!window.location.pathname.startsWith('/login')) { session.clear(); window.location.href = '/login?expired=1'; }
+
+  // Attempt refresh on 401
+  if (res.status === 401 && retry && !o.noAuth && session.refresh) {
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      return request<R>(path, o, false);
+    }
   }
+
+  // Critical auth failure on core user endpoint
+  if (res.status === 401 && !o.noAuth && typeof window !== 'undefined' && path.startsWith('/auth/me')) {
+    if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/signup')) {
+      session.clear();
+      window.location.href = '/login?expired=1';
+    }
+  }
+
   if (res.status === 204) return undefined as R;
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error?.message || `Request failed (${res.status})`, data?.error?.details);
@@ -80,8 +165,46 @@ export const api = {
     mfaDisable: () => request<void>('/auth/mfa/disable', { method: 'POST' }),
   },
   users: {
-    update: (b: { displayName?: string; avatarUrl?: string | null }) => request<T.User>('/users/me', { method: 'PATCH', body: b }),
-    remove: () => request<void>('/users/me', { method: 'DELETE' }),
+    list: (q?: Q) => request<{ total: number; users: T.User[] }>('/users', { query: q }),
+    get: (id: string) => request<T.User>(`/users/${id}`),
+    create: (b: { email: string; password: string; displayName: string; roleIds?: string[]; isActive?: boolean }) => request<T.User>('/users', { method: 'POST', body: b }),
+    update: ((idOrBody: string | { displayName?: string; avatarUrl?: string | null; email?: string }, b?: { displayName?: string; avatarUrl?: string | null; email?: string }) => {
+      if (typeof idOrBody === 'string') return request<T.User>(`/users/${idOrBody}`, { method: 'PATCH', body: b });
+      return request<T.User>('/users/me', { method: 'PATCH', body: idOrBody });
+    }) as {
+      (id: string, b: { displayName?: string; avatarUrl?: string | null; email?: string }): Promise<T.User>;
+      (b: { displayName?: string; avatarUrl?: string | null; email?: string }): Promise<T.User>;
+    },
+    remove: ((id?: string) => request<void>(id ? `/users/${id}` : '/users/me', { method: 'DELETE' })) as {
+      (id: string): Promise<void>;
+      (): Promise<void>;
+    },
+    updateStatus: (id: string, isActive: boolean) => request<T.User>(`/users/${id}/status`, { method: 'PATCH', body: { isActive } }),
+    setRoles: (id: string, roleIds: string[]) => request<T.User>(`/users/${id}/roles`, { method: 'PUT', body: { roleIds } }),
+    getRoles: (id: string) => request<T.RbacRole[]>(`/users/${id}/roles`),
+    getPermissions: (id: string) => request<T.RbacPermission[]>(`/users/${id}/permissions`),
+    updateMe: (b: { displayName?: string; avatarUrl?: string | null }) => request<T.User>('/users/me', { method: 'PATCH', body: b }),
+    removeMe: () => request<void>('/users/me', { method: 'DELETE' }),
+  },
+  roles: {
+    list: () => request<T.RbacRole[]>('/roles'),
+    get: (id: string) => request<T.RbacRole>(`/roles/${id}`),
+    create: (b: { name: string; slug: string; description?: string; permissionIds?: string[] }) => request<T.RbacRole>('/roles', { method: 'POST', body: b }),
+    update: (id: string, b: { name?: string; description?: string; isActive?: boolean }) => request<T.RbacRole>(`/roles/${id}`, { method: 'PATCH', body: b }),
+    remove: (id: string) => request<void>(`/roles/${id}`, { method: 'DELETE' }),
+    getPermissions: (id: string) => request<T.RbacPermission[]>(`/roles/${id}/permissions`),
+    setPermissions: (id: string, permissionIds: string[]) => request<T.RbacRole>(`/roles/${id}/permissions`, { method: 'PUT', body: { permissionIds } }),
+  },
+  permissions: {
+    list: (q?: Q) => request<{ permissions: T.RbacPermission[]; grouped: Record<string, T.RbacPermission[]>; total: number }>('/permissions', { query: q }),
+    get: (id: string) => request<T.RbacPermission>(`/permissions/${id}`),
+    create: (b: { name: string; slug: string; resource: string; action: string; description?: string }) => request<T.RbacPermission>('/permissions', { method: 'POST', body: b }),
+    update: (id: string, b: { name?: string; description?: string }) => request<T.RbacPermission>(`/permissions/${id}`, { method: 'PATCH', body: b }),
+    remove: (id: string) => request<void>(`/permissions/${id}`, { method: 'DELETE' }),
+  },
+  auditLogs: {
+    list: (q?: Q) => request<{ total: number; logs: any[] }>('/audit-logs', { query: q }),
+    get: (id: string) => request<any>(`/audit-logs/${id}`),
   },
   orgs: {
     list: () => request<T.Org[]>('/organizations'),
@@ -117,12 +240,23 @@ export const api = {
     usage: (id: string) => request<T.Usage>(`/organizations/${id}/usage`),
   },
   assets: {
+    search: (q?: Q) => request<T.AssetSearchResult>('/assets/search', { ...O, query: q }),
+    categories: () => request<{ category: string; count: number }[]>('/assets/categories'),
+    providers: () => request<T.AssetProviderItem[]>('/assets/providers'),
+    featured: (limit = 12) => request<T.CreativeAsset[]>('/assets/featured', { ...O, query: { limit } }),
+    import: (b: Partial<T.CreativeAsset>) => request<{ success: boolean; asset: T.Asset; message: string }>('/assets/import', j('POST', b)),
     list: (q: Q) => request<T.Asset[]>('/assets', { ...O, query: q }),
     mine: (q?: Q) => request<T.Asset[]>('/assets/my-uploads', { ...O, query: q }),
-    get: (id: string) => request<T.Asset>(`/assets/${id}`, O),
+    get: (id: string) => request<T.CreativeAsset>(`/assets/${id}`, O),
+    use: (id: string) => request<any>(`/assets/${id}/use`, j('POST')),
+    preview: (id: string) => request<any>(`/assets/${id}/preview`, O),
     upload: (file: File, b: { category: string; name: string; tags?: string }) => { const f = new FormData(); f.append('category', b.category); f.append('name', b.name); if (b.tags) f.append('tags', b.tags); f.append('file', file); return request<T.Asset>('/assets/upload', { method: 'POST', form: f, ...O }); },
-    update: (id: string, b: { name?: string; tags?: string[] }) => request<T.Asset>(`/assets/${id}`, j('PATCH', b)),
+    update: (id: string, b: { name?: string; tags?: string[]; description?: string; isFeatured?: boolean }) => request<T.Asset>(`/assets/${id}`, j('PATCH', b)),
     remove: (id: string) => request<void>(`/assets/${id}`, j('DELETE')),
+    adminAll: (q?: Q) => request<{ data: any[]; total: number; limit: number; offset: number }>('/assets/admin/all', { admin: true, query: q }),
+    adminUpdate: (id: string, b: Record<string, any>) => request<any>(`/assets/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
+    adminProviders: () => request<T.AssetProviderItem[]>('/assets/admin/providers', { admin: true }),
+    adminUpdateProvider: (key: string, b: { isEnabled?: boolean; apiKey?: string; name?: string; description?: string }) => request<T.AssetProviderItem>(`/assets/admin/providers/${key}`, { method: 'PATCH', body: b, admin: true }),
   },
   projects: {
     list: (q?: Q) => request<T.Project[]>('/projects', { ...O, query: q }),
@@ -136,10 +270,60 @@ export const api = {
     createVersion: (id: string, label?: string) => request<T.Version>(`/projects/${id}/versions`, j('POST', { label })),
     publishTemplate: (id: string, b: { category: string; description?: string; isPublic?: boolean }) => request<any>(`/projects/${id}/publish-template`, j('POST', b)),
   },
+  templates: {
+    list: (q?: Q) => request<T.TemplateItem[]>('/templates', { ...O, query: q }),
+    categories: () => request<{ category: string; count: number }[]>('/templates/categories'),
+    featured: () => request<T.TemplateItem[]>('/templates/featured'),
+    preview: (id: string) => request<T.TemplatePreviewData>(`/templates/${id}/preview`),
+    get: (id: string) => request<T.TemplateItem>(`/templates/${id}`),
+    use: (id: string, projectName?: string) => request<{ success: boolean; projectId: string; project: T.Project }>(`/templates/${id}/use`, j('POST', { projectName })),
+    adminAll: () => request<T.TemplateAdminItem[]>('/templates/admin/all', { admin: true }),
+    adminUpdate: (id: string, b: { category?: string; description?: string; isPublic?: boolean; isFeatured?: boolean }) => request<any>(`/templates/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
+    adminDelete: (id: string) => request<void>(`/templates/admin/${id}`, { method: 'DELETE', admin: true }),
+  },
+  textPresets: {
+    list: (q?: Q) => request<T.TextPresetListResponse>('/text-presets', { ...O, query: q }),
+    categories: () => request<T.TextPresetCategoryItem[]>('/text-presets/categories'),
+    featured: () => request<T.TextPresetItem[]>('/text-presets/featured'),
+    get: (id: string) => request<T.TextPresetItem>(`/text-presets/${id}`),
+    use: (id: string) => request<T.TextPresetUseResult>(`/text-presets/${id}/use`, j('POST')),
+    create: (b: Partial<T.TextPresetItem>) => request<T.TextPresetItem>('/text-presets', j('POST', b)),
+    update: (id: string, b: Partial<T.TextPresetItem>) => request<T.TextPresetItem>(`/text-presets/${id}`, j('PUT', b)),
+    delete: (id: string) => request<void>(`/text-presets/${id}`, j('DELETE')),
+    adminAll: () => request<T.TextPresetItem[]>('/text-presets/admin/all', { admin: true }),
+    adminUpdate: (id: string, b: Partial<T.TextPresetItem>) => request<T.TextPresetItem>(`/text-presets/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
+  },
+  shapes: {
+    list: (q?: Q) => request<T.ShapePresetListResponse>('/shapes', { ...O, query: q }),
+    categories: () => request<T.ShapePresetCategoryItem[]>('/shapes/categories'),
+    featured: () => request<T.ShapePresetItem[]>('/shapes/featured'),
+    get: (id: string) => request<T.ShapePresetItem>(`/shapes/${id}`),
+    preview: (id: string) => request<T.ShapePresetItem>(`/shapes/${id}/preview`),
+    use: (id: string) => request<T.ShapePresetUseResult>(`/shapes/${id}/use`, j('POST')),
+    create: (b: Partial<T.ShapePresetItem>) => request<T.ShapePresetItem>('/shapes', j('POST', b)),
+    update: (id: string, b: Partial<T.ShapePresetItem>) => request<T.ShapePresetItem>(`/shapes/${id}`, j('PUT', b)),
+    delete: (id: string) => request<void>(`/shapes/${id}`, j('DELETE')),
+    adminAll: () => request<T.ShapePresetItem[]>('/shapes/admin/all', { admin: true }),
+    adminUpdate: (id: string, b: Partial<T.ShapePresetItem>) => request<T.ShapePresetItem>(`/shapes/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
+  },
+  elements: {
+    list: (q?: Q) => request<T.ElementPresetListResponse>('/elements', { ...O, query: q }),
+    categories: () => request<T.ElementPresetCategoryItem[]>('/elements/categories'),
+    featured: () => request<T.ElementPresetItem[]>('/elements/featured'),
+    get: (id: string) => request<T.ElementPresetItem>(`/elements/${id}`),
+    preview: (id: string) => request<T.ElementPresetItem>(`/elements/${id}/preview`),
+    use: (id: string) => request<T.ElementPresetUseResult>(`/elements/${id}/use`, j('POST')),
+    create: (b: Partial<T.ElementPresetItem>) => request<T.ElementPresetItem>('/elements', j('POST', b)),
+    update: (id: string, b: Partial<T.ElementPresetItem>) => request<T.ElementPresetItem>(`/elements/${id}`, j('PUT', b)),
+    delete: (id: string) => request<void>(`/elements/${id}`, j('DELETE')),
+    adminAll: () => request<T.ElementPresetItem[]>('/elements/admin/all', { admin: true }),
+    adminUpdate: (id: string, b: Partial<T.ElementPresetItem>) => request<T.ElementPresetItem>(`/elements/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
+  },
   scenes: {
     list: (pid: string) => request<T.Scene[]>(`/projects/${pid}/scenes`, O),
     create: (pid: string, b: { name?: string; position?: number; durationMs?: number }) => request<T.Scene>(`/projects/${pid}/scenes`, j('POST', b)),
-    update: (id: string, b: { name?: string; position?: number; durationMs?: number }) => request<T.Scene>(`/scenes/${id}`, j('PATCH', b)),
+    update: (id: string, b: { name?: string; position?: number; durationMs?: number; transitionType?: string; transitionDurationMs?: number; backgroundColor?: string }) => request<T.Scene>(`/scenes/${id}`, j('PATCH', b)),
+    duplicate: (id: string) => request<T.Scene>(`/scenes/${id}/duplicate`, j('POST')),
     remove: (id: string) => request<void>(`/scenes/${id}`, j('DELETE')),
   },
   objects: {
@@ -157,15 +341,27 @@ export const api = {
     removeTrack: (id: string) => request<void>(`/tracks/${id}`, j('DELETE')),
     keyframes: (tid: string) => request<T.Keyframe[]>(`/tracks/${tid}/keyframes`, O),
     createKeyframe: (tid: string, b: { timeMs: number; valueNumeric?: number; valueExtra?: Record<string, unknown>; easing?: string; customEasingCurve?: number[] }) => request<T.Keyframe>(`/tracks/${tid}/keyframes`, j('POST', b)),
-    updateKeyframe: (id: string, b: { valueNumeric?: number; valueExtra?: Record<string, unknown>; easing?: string; customEasingCurve?: number[] }) => request<T.Keyframe>(`/keyframes/${id}`, j('PATCH', b)),
+    updateKeyframe: (id: string, b: { timeMs?: number; valueNumeric?: number; valueExtra?: Record<string, unknown>; easing?: string; customEasingCurve?: number[] }) => request<T.Keyframe>(`/keyframes/${id}`, j('PATCH', b)),
     removeKeyframe: (id: string) => request<void>(`/keyframes/${id}`, j('DELETE')),
   },
   effects: {
+    presets: (q?: { type?: string; category?: string; search?: string }) =>
+      request<T.EffectPreset[]>('/effects/presets', { ...O, query: q }),
+    filters: () => request<T.EffectPreset[]>('/effects/filters', O),
+    colorGrading: () => request<T.EffectPreset[]>('/effects/color-grading', O),
+    visual: () => request<T.EffectPreset[]>('/effects/visual', O),
     forObject: (oid: string) => request<T.Effect[]>(`/objects/${oid}/effects`, O),
     forScene: (sid: string) => request<T.Effect[]>(`/scenes/${sid}/effects`, O),
-    createForObject: (oid: string, b: { effectType: string; isEnabled?: boolean; params?: Record<string, unknown> }) => request<T.Effect>(`/objects/${oid}/effects`, j('POST', b)),
-    createForScene: (sid: string, b: { effectType: string; isEnabled?: boolean; params?: Record<string, unknown> }) => request<T.Effect>(`/scenes/${sid}/effects`, j('POST', b)),
-    update: (id: string, b: { isEnabled?: boolean; params?: Record<string, unknown> }) => request<T.Effect>(`/effects/${id}`, j('PATCH', b)),
+    forProject: (pid: string) => request<T.Effect[]>(`/projects/${pid}/effects`, O),
+    createForObject: (oid: string, b: { effectType: string; isEnabled?: boolean; params?: Record<string, unknown> }) =>
+      request<T.Effect>(`/objects/${oid}/effects`, j('POST', b)),
+    createForScene: (sid: string, b: { effectType: string; isEnabled?: boolean; params?: Record<string, unknown> }) =>
+      request<T.Effect>(`/scenes/${sid}/effects`, j('POST', b)),
+    createForProject: (pid: string, b: { objectId?: string; sceneId?: string; effectType: string; isEnabled?: boolean; params?: Record<string, unknown> }) =>
+      request<T.Effect>(`/projects/${pid}/effects`, j('POST', b)),
+    get: (id: string) => request<T.Effect>(`/effects/${id}`, O),
+    update: (id: string, b: { isEnabled?: boolean; params?: Record<string, unknown> }) =>
+      request<T.Effect>(`/effects/${id}`, j('PATCH', b)),
     remove: (id: string) => request<void>(`/effects/${id}`, j('DELETE')),
   },
   ai: {
@@ -190,8 +386,18 @@ export const api = {
     prefs: () => request<T.NotifPref[]>('/notification-preferences'),
     setPref: (type: string, isEnabled: boolean) => request<any>(`/notification-preferences/${type}`, { method: 'PATCH', body: { isEnabled } }),
   },
+  dashboard: {
+    config: () => request<T.DashboardConfigResponse>('/dashboard/config'),
+  },
   admin: {
     dashboard: () => request<any>('/admin/dashboard', { admin: true }),
+    dashboardStats: () => request<any>('/admin/dashboard/stats', { admin: true }),
+    dashboardActivity: () => request<any[]>('/admin/dashboard/activity', { admin: true }),
+    dashboardUsers: () => request<any[]>('/admin/dashboard/users', { admin: true }),
+    dashboardRoles: () => request<any[]>('/admin/dashboard/roles', { admin: true }),
+    dashboardSecurity: () => request<any>('/admin/dashboard/security', { admin: true }),
+    settings: () => request<T.SystemSetting[]>('/admin/settings', { admin: true }),
+    updateSettings: (settings: { key: string; value: any }[]) => request<T.SystemSetting[]>('/admin/settings', { method: 'PATCH', body: { settings }, admin: true }),
     moderation: (status = 'pending') => request<T.Moderation[]>('/admin/moderation', { admin: true, query: { status } }),
     flagContent: (b: { targetType: 'asset' | 'template'; targetId: string; reason: string; orgId?: string }) => request<T.Moderation>('/admin/moderation', { method: 'POST', body: b, admin: true }),
     review: (id: string, b: { status: 'approved' | 'rejected'; reviewNotes?: string }) => request<T.Moderation>(`/admin/moderation/${id}`, { method: 'PATCH', body: b, admin: true }),
@@ -200,5 +406,9 @@ export const api = {
     updateFlag: (id: string, b: { isEnabled?: boolean; rolloutPercentage?: number; orgAllowList?: string[] }) => request<T.Flag>(`/admin/feature-flags/${id}`, { method: 'PATCH', body: b, admin: true }),
     deleteFlag: (id: string) => request<void>(`/admin/feature-flags/${id}`, { method: 'DELETE', admin: true }),
     audit: (q?: Q) => request<T.AuditLog[]>('/admin/audit-logs', { admin: true, query: q }),
+    getDashboardAccess: (roleId: string) => request<{ role: T.RbacRole; sections: T.DashboardSection[] }>(`/admin/dashboard-access/${roleId}`, { admin: true }),
+    updateDashboardAccess: (roleId: string, sections: { key: string; isEnabled: boolean; allowedPages: string[] }[]) => request<{ success: boolean; message: string }>(`/admin/dashboard-access/${roleId}`, { method: 'PUT', body: { sections }, admin: true }),
+    systemHealth: () => request<T.SystemHealthData>('/admin/system/health', { admin: true }),
+    overviewMetrics: () => request<T.OverviewMetricsData>('/admin/overview-metrics', { admin: true }),
   },
 };

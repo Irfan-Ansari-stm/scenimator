@@ -7,6 +7,7 @@ const bounceOut = (t: number) => { const n = 7.5625, d = 2.75; if (t < 1 / d) re
 const elasticOut = (t: number) => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin(((t * 10 - 0.75) * (2 * Math.PI)) / 3) + 1;
 
 export function ease(kind: Easing, t: number, curve?: number[] | null) {
+  if (kind === 'hold' || kind === 'step') return t >= 1 ? 1 : 0;
   if (kind === 'linear') return t;
   if (kind === 'bounce') return bounceOut(t);
   if (kind === 'elastic') return elasticOut(t);
@@ -18,6 +19,9 @@ export function ease(kind: Easing, t: number, curve?: number[] | null) {
 }
 /** CSS-ish cubic bezier control points for drawing an easing curve preview. */
 export function easingPath(kind: Easing, curve?: number[] | null, w = 48, h = 32) {
+  if (kind === 'hold' || kind === 'step') {
+    return `M 0,${h - 4} L ${w},${h - 4} L ${w},4`;
+  }
   const pts: string[] = [];
   for (let i = 0; i <= 24; i++) { const x = i / 24; const y = ease(kind, x, curve); pts.push(`${(x * w).toFixed(1)},${(h - 4 - y * (h - 8)).toFixed(1)}`); }
   return 'M' + pts.join(' L');
@@ -51,7 +55,7 @@ export function evalTrack(track: Track, kfs: Keyframe[], tMs: number, durationMs
   return kfValue(sorted[sorted.length - 1]);
 }
 
-export const PROP_META: Record<TrackProp, { label: string; group: 'Transform' | 'Appearance' | 'Effects' | 'Camera'; min?: number; max?: number; step: number; def: number; objKey?: keyof Obj }> = {
+export const PROP_META: Record<TrackProp, { label: string; group: 'Transform' | 'Appearance' | 'Effects' | 'Camera' | 'Audio'; min?: number; max?: number; step: number; def: number; objKey?: keyof Obj }> = {
   position_x: { label: 'Position X', group: 'Transform', step: 1, def: 0, objKey: 'position_x' },
   position_y: { label: 'Position Y', group: 'Transform', step: 1, def: 0, objKey: 'position_y' },
   scale_x: { label: 'Scale X', group: 'Transform', step: 0.05, def: 1, objKey: 'scale_x' },
@@ -61,6 +65,8 @@ export const PROP_META: Record<TrackProp, { label: string; group: 'Transform' | 
   height: { label: 'Height', group: 'Transform', min: 0, step: 1, def: 100, objKey: 'height' },
   opacity: { label: 'Opacity', group: 'Appearance', min: 0, max: 1, step: 0.05, def: 1, objKey: 'opacity' },
   fill_color: { label: 'Fill color', group: 'Appearance', step: 1, def: 0, objKey: 'fill_color' },
+  stroke_color: { label: 'Stroke color', group: 'Appearance', step: 1, def: 0, objKey: 'stroke_color' },
+  stroke_width: { label: 'Stroke width', group: 'Appearance', min: 0, max: 100, step: 1, def: 0, objKey: 'stroke_width' },
   effect_blur: { label: 'Blur', group: 'Effects', min: 0, max: 50, step: 0.5, def: 0 },
   effect_glow: { label: 'Glow', group: 'Effects', min: 0, max: 100, step: 1, def: 0 },
   effect_brightness: { label: 'Brightness', group: 'Effects', min: 0, max: 200, step: 1, def: 100 },
@@ -68,7 +74,24 @@ export const PROP_META: Record<TrackProp, { label: string; group: 'Transform' | 
   effect_saturation: { label: 'Saturation', group: 'Effects', min: 0, max: 200, step: 1, def: 100 },
   effect_hue: { label: 'Hue', group: 'Effects', min: -180, max: 180, step: 1, def: 0 },
   effect_shadow: { label: 'Shadow', group: 'Effects', min: 0, max: 100, step: 1, def: 0 },
+  effect_filter_intensity: { label: 'Filter intensity', group: 'Effects', min: 0, max: 100, step: 1, def: 100 },
+  effect_grade_intensity: { label: 'Grade intensity', group: 'Effects', min: 0, max: 100, step: 1, def: 100 },
+  effect_outline: { label: 'Outline width', group: 'Effects', min: 0, max: 50, step: 1, def: 0 },
   camera_zoom: { label: 'Camera zoom', group: 'Camera', min: 0.1, max: 8, step: 0.05, def: 1 },
+  camera_x: { label: 'Camera X', group: 'Camera', step: 1, def: 0 },
+  camera_y: { label: 'Camera Y', group: 'Camera', step: 1, def: 0 },
+  camera_rot: { label: 'Camera rotation', group: 'Camera', step: 1, def: 0 },
+  audio_volume: { label: 'Audio volume', group: 'Audio', min: 0, max: 100, step: 1, def: 100 },
 };
-export const EASINGS: Easing[] = ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'bounce', 'elastic', 'custom'];
-export const EASING_LABEL: Record<Easing, string> = { linear: 'Linear', ease_in: 'Ease in', ease_out: 'Ease out', ease_in_out: 'Ease in-out', bounce: 'Bounce', elastic: 'Elastic', custom: 'Custom curve' };
+export const EASINGS: Easing[] = ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'bounce', 'elastic', 'hold', 'step', 'custom'];
+export const EASING_LABEL: Record<Easing, string> = {
+  linear: 'Linear',
+  ease_in: 'Ease in',
+  ease_out: 'Ease out',
+  ease_in_out: 'Ease in-out',
+  bounce: 'Bounce',
+  elastic: 'Elastic',
+  hold: 'Hold',
+  step: 'Step',
+  custom: 'Custom curve',
+};

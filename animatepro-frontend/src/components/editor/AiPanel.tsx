@@ -1,7 +1,19 @@
 'use client';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { RotateCcw, Sparkles, Check, History } from 'lucide-react';
+import {
+  RotateCcw,
+  Sparkles,
+  Check,
+  History,
+  Bot,
+  Play,
+  Layers,
+  Wand2,
+  Film,
+  Zap,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Section } from './Inputs';
 import { Badge, Spinner, statusTone } from '../ui';
@@ -10,54 +22,393 @@ import { useEditor } from '@/lib/editorStore';
 import { cn, timeAgo } from '@/lib/utils';
 import type { AiRequest } from '@/lib/types';
 
-const SUGGEST: Record<string, string[]> = {
-  character: ['Make the character walk forward', 'Make the character wave hand', 'Make the character jump with excitement'],
-  camera: ['Slowly zoom in on the camera', 'Pan the camera across the scene', 'Zoom out to reveal the whole scene'],
-  object: ['Bounce the object up and down', 'Slide the object in from the left', 'Add subtle floating motion'],
+const SUGGESTIONS: Record<string, string[]> = {
+  character: [
+    'Make the character walk forward naturally',
+    'Make the character wave hand excitedly',
+    'Make the character jump with anticipatory crouch',
+    'Subtle idle breathing and breathing sway',
+  ],
+  camera: [
+    'Slowly zoom in on the hero subject',
+    'Pan the camera smoothly across the scene',
+    'Dynamic zoom-out to reveal the entire background',
+  ],
+  object: [
+    'Bounce the object up and down with elastic impact',
+    'Slide the object in smoothly from the left edge',
+    'Subtle floating and gentle rotation wobble',
+  ],
 };
+
+const CHARACTER_PRESETS = [
+  { id: 'walk', label: 'Walk Cycle', prompt: 'Make the character walk forward with smooth cyclic footsteps', type: 'character_motion', style: 'natural' },
+  { id: 'run', label: 'Sprint / Run', prompt: 'Fast energetic sprint motion with high knee lifts', type: 'character_motion', style: 'bouncy' },
+  { id: 'jump', label: 'High Jump', prompt: 'Jump up with anticipation and land smoothly with knee bend', type: 'character_motion', style: 'bouncy' },
+  { id: 'wave', label: 'Wave Hand', prompt: 'Friendly waving motion with hand and head nod', type: 'character_motion', style: 'natural' },
+  { id: 'dance', label: 'Groove Dance', prompt: 'Rhythmic hip-hop dance swaying side to side to the beat', type: 'character_motion', style: 'elastic' },
+  { id: 'idle', label: 'Idle Stance', prompt: 'Gentle idle breathing and subtle weight shift', type: 'character_motion', style: 'natural' },
+  { id: 'camera_sweep', label: 'Camera Sweep', prompt: 'Slow cinematic camera pan and zoom into focus', type: 'camera_motion', style: 'natural' },
+  { id: 'elastic_pop', label: 'Elastic Pop', prompt: 'Pop in with elastic overshoot scale and bounce into frame', type: 'object_motion', style: 'elastic' },
+];
+
 export function AiPanel() {
-  const s = useEditor(); const qc = useQueryClient(); const o = s.objects.find((x) => x.id === s.selectedId); const pid = s.project!.id;
-  const isChar = o?.object_type === 'character_part'; const isCam = o?.object_type === 'camera';
-  const [prompt, setPrompt] = useState(''); const [type, setType] = useState<'character_motion' | 'camera_motion' | 'object_motion'>('object_motion'); const [style, setStyle] = useState<'natural' | 'bouncy' | 'robotic' | 'elastic'>('natural');
-  const [intensity, setIntensity] = useState(70); const [dur, setDur] = useState(5); const [keep, setKeep] = useState(true); const [loop, setLoop] = useState(false); const [auto, setAuto] = useState(true); const [last, setLast] = useState<AiRequest | null>(null); const [kept, setKept] = useState(true);
+  const s = useEditor();
+  const qc = useQueryClient();
+  const o = s.objects.find((x) => x.id === s.selectedId);
+  const pid = s.project!.id;
+
+  const isChar = o?.object_type === 'character_part';
+  const isCam = o?.object_type === 'camera';
+
+  const [prompt, setPrompt] = useState('');
+  const [type, setType] = useState<'character_motion' | 'camera_motion' | 'object_motion'>('object_motion');
+  const [style, setStyle] = useState<'natural' | 'bouncy' | 'robotic' | 'elastic'>('natural');
+  const [intensity, setIntensity] = useState(70);
+  const [dur, setDur] = useState(5);
+  const [keep, setKeep] = useState(true);
+  const [loop, setLoop] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const [last, setLast] = useState<AiRequest | null>(null);
+  const [kept, setKept] = useState(true);
+
   const effType = isChar ? 'character_motion' : isCam ? 'camera_motion' : type;
-  const hist = useQuery({ queryKey: ['ai', pid], queryFn: () => api.ai.list(pid, { limit: 10 }) });
-  const gen = useMutation({
-    mutationFn: () => api.ai.generate(pid, { prompt, objectId: auto ? o?.id : undefined, animationType: effType, motionStyle: style, motionIntensity: intensity, durationMs: dur * 1000, preserveProportions: keep, loopRequested: loop }),
-    onSuccess: async (r) => { setLast(r); setKept(false); await s.reloadAnim(); qc.invalidateQueries({ queryKey: ['ai', pid] }); qc.invalidateQueries({ queryKey: ['usage'] }); qc.invalidateQueries({ queryKey: ['notifications'] }); s.setTime(0); s.setPlaying(true); toast.success('Animation generated. Previewing now.'); },
-    onError: (e) => toast.error(e instanceof ApiError && e.status === 429 ? `${e.message}` : e instanceof Error ? e.message : 'Generation failed'),
+
+  // History query
+  const hist = useQuery({
+    queryKey: ['ai', pid],
+    queryFn: () => api.ai.list(pid, { limit: 12 }),
   });
+
+  // Generate mutation
+  const gen = useMutation({
+    mutationFn: () =>
+      api.ai.generate(pid, {
+        prompt,
+        objectId: auto ? o?.id : undefined,
+        animationType: effType,
+        motionStyle: style,
+        motionIntensity: intensity,
+        durationMs: dur * 1000,
+        preserveProportions: keep,
+        loopRequested: loop,
+      }),
+    onSuccess: async (r) => {
+      setLast(r);
+      setKept(false);
+      await s.reloadAnim();
+      qc.invalidateQueries({ queryKey: ['ai', pid] });
+      qc.invalidateQueries({ queryKey: ['usage'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+
+      // Automatically seek to start and play generated motion
+      s.setTime(0);
+      s.setPlaying(true);
+      toast.success('AI animation generated! Previewing on canvas now.');
+    },
+    onError: (e) =>
+      toast.error(
+        e instanceof ApiError && e.status === 429
+          ? `${e.message}`
+          : e instanceof Error
+          ? e.message
+          : 'AI generation failed'
+      ),
+  });
+
   const discard = async () => {
-    if (!last?.result_payload?.trackId) return setLast(null);
-    const t = Object.values(s.tracks).flat().find((x) => x.id === last.result_payload.trackId); if (t) await s.removeTrack(t.id); setLast(null); setKept(true); toast('Generated keyframes removed');
+    if (!last?.result_payload?.trackId) {
+      setLast(null);
+      return;
+    }
+    const t = Object.values(s.tracks)
+      .flat()
+      .find((x) => x.id === last.result_payload.trackId);
+    if (t) await s.removeTrack(t.id);
+    setLast(null);
+    setKept(true);
+    toast.info('Discarded generated motion keyframes');
   };
-  const sug = SUGGEST[isChar ? 'character' : isCam ? 'camera' : 'object'];
+
+  const sug = SUGGESTIONS[isChar ? 'character' : isCam ? 'camera' : 'object'];
   const noTarget = auto && !o && effType !== 'camera_motion';
+
   return (
-    <div>
-      <Section title="Describe the motion" right={<span className="text-[11px] text-mist-700">{prompt.length}/2000</span>}>
-        <textarea className="field-sm" rows={4} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. Make the character walk forward naturally" aria-label="Animation prompt" />
-        <div className="mt-2 flex flex-wrap gap-1">{sug.map((x) => <button key={x} className="rounded-full border border-ink-600 px-2 py-0.5 text-[11px] text-mist-300 hover:bg-ink-700" onClick={() => setPrompt(x)}>{x}</button>)}</div>
-      </Section>
-      <Section title="Controls">
-        <div className="space-y-3 text-xs">
-          <label className="block"><span className="label">Animation type</span><select className="field-sm" value={effType} disabled={isChar || isCam} onChange={(e) => setType(e.target.value as any)}><option value="character_motion">Character motion</option><option value="camera_motion">Camera motion</option><option value="object_motion">Object motion</option></select></label>
-          <div><span className="label">Motion style</span><div className="grid grid-cols-4 gap-1">{(['natural', 'bouncy', 'robotic', 'elastic'] as const).map((k) => <button key={k} onClick={() => setStyle(k)} className={cn('rounded border py-1 capitalize', style === k ? 'border-brand-400 bg-brand-500/15' : 'border-ink-600')}>{k}</button>)}</div></div>
-          <label className="block"><span className="label flex justify-between"><span>Motion intensity</span><span>{intensity}</span></span><input type="range" className="w-full" min={0} max={100} value={intensity} onChange={(e) => setIntensity(+e.target.value)} /></label>
-          <label className="block"><span className="label flex justify-between"><span>Duration</span><span>{dur}s</span></span><input type="range" className="w-full" min={1} max={30} value={dur} onChange={(e) => setDur(+e.target.value)} /></label>
-          {[['Auto-generate keyframes on selected object', auto, setAuto], ['Preserve character proportions', keep, setKeep], ['Loop animation', loop, setLoop]].map(([l, v, f]: any) => <label key={l} className="flex items-center justify-between"><span>{l}</span><input type="checkbox" className="accent-brand-500" checked={v} onChange={(e) => f(e.target.checked)} /></label>)}
+    <div className="pb-8 text-xs text-mist-200">
+      {/* 1. PROMPT INPUT & SUGGESTIONS */}
+      <Section
+        title="AI Motion Prompt"
+        right={<span className="text-[10px] text-mist-500">{prompt.length} / 2000</span>}
+      >
+        <div className="space-y-2">
+          <textarea
+            className="field-sm font-sans"
+            rows={3}
+            maxLength={2000}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="e.g. Make the character walk forward smoothly with natural arm swings"
+            aria-label="Animation prompt"
+          />
+
+          <div className="flex flex-wrap gap-1">
+            {sug.map((x) => (
+              <button
+                key={x}
+                type="button"
+                className="rounded-full border border-ink-700 bg-ink-850 px-2 py-0.5 text-[10px] text-mist-300 hover:border-brand-500/50 hover:bg-ink-800 transition"
+                onClick={() => setPrompt(x)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
         </div>
       </Section>
+
+      {/* 2. ONE-CLICK MOTION RECIPES */}
+      <Section title="Quick Motion Presets">
+        <p className="text-[10px] text-mist-500 mb-2">
+          Pick a template to instantly fill prompt and motion parameters:
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {CHARACTER_PRESETS.map((cp) => (
+            <button
+              key={cp.id}
+              type="button"
+              className="flex items-center gap-1.5 rounded border border-ink-700 bg-ink-850 p-2 text-left hover:border-brand-500/50 hover:bg-ink-800 transition"
+              onClick={() => {
+                setPrompt(cp.prompt);
+                setType(cp.type as any);
+                setStyle(cp.style as any);
+              }}
+            >
+              <Sparkles className="h-3 w-3 text-brand-400 shrink-0" />
+              <span className="font-medium text-white truncate text-[11px]">{cp.label}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      {/* 3. GENERATION PARAMETERS */}
+      <Section title="Motion Controls">
+        <div className="space-y-3 text-xs">
+          <label className="block">
+            <span className="mb-0.5 block text-[11px] text-mist-400">Target Type</span>
+            <select
+              className="field-sm capitalize"
+              value={effType}
+              disabled={isChar || isCam}
+              onChange={(e) => setType(e.target.value as any)}
+            >
+              <option value="character_motion">Character Motion</option>
+              <option value="camera_motion">Camera Motion (Scene Viewport)</option>
+              <option value="object_motion">Object / Vector Motion</option>
+            </select>
+          </label>
+
+          <div>
+            <span className="mb-1 block text-[11px] text-mist-400">Motion Style</span>
+            <div className="grid grid-cols-4 gap-1">
+              {(['natural', 'bouncy', 'robotic', 'elastic'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setStyle(k)}
+                  className={cn(
+                    'rounded border py-1 capitalize text-[11px] font-medium transition',
+                    style === k
+                      ? 'border-brand-400 bg-brand-500/20 text-white'
+                      : 'border-ink-700 bg-ink-850 hover:bg-ink-800 text-mist-400'
+                  )}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="block">
+            <div className="flex justify-between text-[11px] text-mist-400 mb-0.5">
+              <span>Motion Intensity</span>
+              <span className="font-mono text-white">{intensity}%</span>
+            </div>
+            <input
+              type="range"
+              className="w-full accent-brand-500"
+              min={0}
+              max={100}
+              value={intensity}
+              onChange={(e) => setIntensity(+e.target.value)}
+            />
+          </label>
+
+          <label className="block">
+            <div className="flex justify-between text-[11px] text-mist-400 mb-0.5">
+              <span>Animation Duration</span>
+              <span className="font-mono text-white">{dur}s</span>
+            </div>
+            <input
+              type="range"
+              className="w-full accent-brand-500"
+              min={1}
+              max={30}
+              value={dur}
+              onChange={(e) => setDur(+e.target.value)}
+            />
+          </label>
+
+          <div className="space-y-1.5 pt-1 border-t border-ink-800">
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
+              <span className="text-mist-300">Auto-target active selection</span>
+              <input
+                type="checkbox"
+                className="accent-brand-500 rounded"
+                checked={auto}
+                onChange={(e) => setAuto(e.target.checked)}
+              />
+            </label>
+
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
+              <span className="text-mist-300">Loop generated motion curves</span>
+              <input
+                type="checkbox"
+                className="accent-brand-500 rounded"
+                checked={loop}
+                onChange={(e) => setLoop(e.target.checked)}
+              />
+            </label>
+
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
+              <span className="text-mist-300">Preserve character proportions</span>
+              <input
+                type="checkbox"
+                className="accent-brand-500 rounded"
+                checked={keep}
+                onChange={(e) => setKeep(e.target.checked)}
+              />
+            </label>
+          </div>
+        </div>
+      </Section>
+
+      {/* 4. GENERATION TRIGGER & PREVIEW BANNER */}
       <div className="space-y-2 px-3 py-3">
-        {noTarget && <p className="text-[11px] text-key-400">Select an object first, or turn off auto-generate to only record the request.</p>}
-        <button className="btn-primary w-full" disabled={!prompt.trim() || gen.isPending} onClick={() => gen.mutate()}>{gen.isPending ? <><Spinner />Generating…</> : <><Sparkles className="h-4 w-4" />Generate animation</>}</button>
-        {gen.isError && <button className="btn-ghost w-full" onClick={() => gen.mutate()}><RotateCcw className="h-4 w-4" />Try again</button>}
+        {noTarget && (
+          <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 p-2 rounded">
+            Select an object on the canvas first, or switch to Camera Motion.
+          </p>
+        )}
+
+        <button
+          className="btn-primary w-full py-2 flex items-center justify-center gap-1.5 font-medium shadow-md"
+          disabled={!prompt.trim() || gen.isPending}
+          onClick={() => gen.mutate()}
+        >
+          {gen.isPending ? (
+            <>
+              <Spinner />
+              <span>Synthesizing motion curves...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4" />
+              <span>Generate AI Animation</span>
+            </>
+          )}
+        </button>
+
+        {gen.isError && (
+          <button className="btn-ghost w-full py-1.5" onClick={() => gen.mutate()}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Try again</span>
+          </button>
+        )}
+
+        {/* Live Preview Feedback Banner */}
         {last && !kept && (
-          <div className="rounded-lg border border-brand-400/40 bg-brand-500/10 p-3 text-xs"><p className="mb-2 font-medium">Preview ready. Keep this motion?</p>
-            <div className="flex gap-2"><button className="btn-primary !py-1 flex-1" onClick={() => { setKept(true); toast.success('Kept. Edit it in the Animate tab.'); }}><Check className="h-3.5 w-3.5" />Keep</button><button className="btn-ghost !py-1 flex-1" onClick={async () => { await discard(); gen.mutate(); }}><RotateCcw className="h-3.5 w-3.5" />Regenerate</button><button className="btn-ghost !py-1" onClick={discard}>Discard</button></div></div>)}
+          <div className="rounded-lg border border-brand-400/40 bg-brand-500/10 p-3 text-xs space-y-2 animate-in fade-in">
+            <div className="flex items-center justify-between font-medium text-white">
+              <span className="flex items-center gap-1.5 text-brand-300">
+                <Play className="h-3.5 w-3.5" />
+                Previewing Motion
+              </span>
+              <span className="text-[10px] font-mono text-mist-400">{dur}s segment</span>
+            </div>
+
+            <p className="text-[11px] text-mist-300">
+              Motion curves applied to timeline. Keep this animation or tweak?
+            </p>
+
+            <div className="flex gap-1.5">
+              <button
+                className="btn-primary !py-1 flex-1 text-xs flex items-center justify-center gap-1"
+                onClick={() => {
+                  setKept(true);
+                  toast.success('Kept animation. Fine-tune in the Animate tab.');
+                }}
+              >
+                <Check className="h-3 w-3" />
+                <span>Keep</span>
+              </button>
+              <button
+                className="btn-ghost !py-1 flex-1 text-xs flex items-center justify-center gap-1 border border-ink-700"
+                onClick={async () => {
+                  await discard();
+                  gen.mutate();
+                }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Regenerate</span>
+              </button>
+              <button
+                className="btn-ghost !py-1 text-xs text-bad hover:bg-bad/10"
+                onClick={discard}
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-      <Section title="Recent generations" right={<History className="h-3.5 w-3.5 text-mist-500" />}>
-        {!hist.data?.length ? <p className="text-xs text-mist-500">Nothing generated for this project yet.</p> : <ul className="space-y-1.5">{hist.data.map((r) => <li key={r.id} className="rounded border border-ink-700 p-2 text-xs"><div className="flex items-center justify-between"><Badge tone={statusTone(r.status)}>{r.status}</Badge><span className="text-mist-700">{timeAgo(r.requested_at)}</span></div><p className="mt-1 line-clamp-2">{r.prompt}</p>{r.error_message && <p className="text-bad">{r.error_message}</p>}<button className="mt-1 text-brand-300 underline" onClick={() => setPrompt(r.prompt)}>Reuse prompt</button></li>)}</ul>}
+
+      {/* 5. GENERATION HISTORY */}
+      <Section
+        title="Generation History"
+        right={<History className="h-3.5 w-3.5 text-mist-500" />}
+      >
+        {!hist.data?.length ? (
+          <p className="text-[11px] text-mist-500">
+            No animations generated for this project yet. Enter a prompt above to start.
+          </p>
+        ) : (
+          <ul className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            {hist.data.map((r) => (
+              <li
+                key={r.id}
+                className="rounded-lg border border-ink-800 bg-ink-950 p-2 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between">
+                  <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                  <span className="text-[10px] text-mist-500">{timeAgo(r.requested_at)}</span>
+                </div>
+                <p className="text-[11px] text-mist-300 line-clamp-2">{r.prompt}</p>
+                {r.error_message && <p className="text-bad text-[10px]">{r.error_message}</p>}
+                <button
+                  type="button"
+                  className="text-[10px] text-brand-300 hover:text-brand-200 underline block pt-0.5"
+                  onClick={() => {
+                    setPrompt(r.prompt);
+                    if (r.animation_type) setType(r.animation_type as any);
+                    if (r.motion_style) setStyle(r.motion_style as any);
+                  }}
+                >
+                  Reuse Prompt & Parameters
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
     </div>
   );

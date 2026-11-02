@@ -17,7 +17,7 @@ function LoginForm() {
     e.preventDefault(); setBusy(true); setError('');
     try {
       const r = await api.auth.login({ email, password, mfaCode: needMfa ? mfaCode : undefined });
-      await signIn(r.accessToken, r.refreshToken);
+      await signIn(r.accessToken, r.refreshToken, undefined, r.user);
       router.replace(sp.get('next') || '/dashboard');
     } catch (err) {
       if (err instanceof ApiError && (err.details as any)?.mfaRequired) { setNeedMfa(true); setError('Enter the 6-digit code from your authenticator app.'); }

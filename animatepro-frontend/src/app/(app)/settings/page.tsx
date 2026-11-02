@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge, Field, PageHeader, PageLoader, Spinner, Tabs, errMsg } from '@/components/ui';
@@ -8,14 +8,33 @@ import { api, session } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { NOTIF_DESC, NOTIF_LABEL } from '@/lib/notif';
 
-export default function SettingsPage() {
-  const [tab, setTab] = useState<'profile' | 'security' | 'notifications'>('profile');
+function SettingsContent() {
+  const sp = useSearchParams();
+  const tabParam = sp?.get('tab');
+  const [tab, setTab] = useState<'profile' | 'security' | 'notifications'>(
+    tabParam === 'security' || tabParam === 'notifications' ? tabParam : 'profile'
+  );
+
+  useEffect(() => {
+    if (tabParam === 'profile' || tabParam === 'security' || tabParam === 'notifications') {
+      setTab(tabParam);
+    }
+  }, [tabParam]);
+
   return (
     <>
-      <PageHeader title="Account" />
+      <PageHeader title="Account & Profile Settings" />
       <Tabs tabs={[{ id: 'profile', label: 'Profile' }, { id: 'security', label: 'Security' }, { id: 'notifications', label: 'Notifications' }]} value={tab} onChange={setTab} />
       {tab === 'profile' && <Profile />}{tab === 'security' && <Security />}{tab === 'notifications' && <Prefs />}
     </>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <SettingsContent />
+    </Suspense>
   );
 }
 

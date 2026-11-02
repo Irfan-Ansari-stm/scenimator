@@ -20,7 +20,7 @@ export default function SignupPage() {
       const r = await api.auth.signup({ ...f, organizationName: f.organizationName || undefined });
       if (r.verificationToken) setVerifyToken(r.verificationToken);
       const l = await api.auth.login({ email: f.email, password: f.password });
-      await signIn(l.accessToken, l.refreshToken);
+      await signIn(l.accessToken, l.refreshToken, undefined, l.user);
       toast.success('Account created. Welcome to AnimatePro!');
       router.replace('/dashboard');
     } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }

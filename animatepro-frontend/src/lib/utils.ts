@@ -15,9 +15,72 @@ export const fmtMs = (ms: number) => { const s = Math.max(0, ms) / 1000; const m
 export const fmtBytes = (n: number) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 export const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 export const limitLabel = (n: number | null | undefined) => (n == null ? 'Unlimited' : n.toLocaleString());
-export const assetUrl = (a: { thumbnail_url?: string | null; storage_key?: string; mime_type?: string }) => {
-  if (a.thumbnail_url) return a.thumbnail_url;
-  const base = process.env.NEXT_PUBLIC_ASSET_BASE_URL;
-  if (base && a.storage_key && a.mime_type?.startsWith('image/')) return `${base.replace(/\/$/, '')}/${a.storage_key.replace(/^\/+/, '')}`;
+export function svgToDataUri(svgStr: string): string {
+  if (!svgStr) return '';
+  const trimmed = svgStr.trim();
+  if (trimmed.startsWith('data:')) return trimmed;
+  let clean = trimmed;
+  if (!clean.includes('xmlns=')) {
+    clean = clean.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clean)}`;
+}
+
+export const assetUrl = (
+  a?: {
+    thumbnail_url?: string | null;
+    preview_url?: string | null;
+    download_url?: string | null;
+    storage_key?: string | null;
+    mime_type?: string | null;
+    thumbnailUrl?: string | null;
+    previewUrl?: string | null;
+    downloadUrl?: string | null;
+    storageKey?: string | null;
+    svgData?: string | null;
+    svg_data?: string | null;
+    src?: string | null;
+    url?: string | null;
+    [key: string]: any;
+  } | string | null
+): string | null => {
+  if (!a) return null;
+  if (typeof a === 'string') {
+    if (a.startsWith('data:') || a.startsWith('blob:') || a.startsWith('http://') || a.startsWith('https://')) return a;
+    if (a.trim().startsWith('<svg')) return svgToDataUri(a);
+    const base = process.env.NEXT_PUBLIC_ASSET_BASE_URL || 'http://localhost:4000';
+    return `${base.replace(/\/$/, '')}/${a.replace(/^\/+/, '')}`;
+  }
+
+  // 1. Direct SVG Vector data
+  const rawSvg = a.svgData || a.svg_data;
+  if (rawSvg && typeof rawSvg === 'string') {
+    return svgToDataUri(rawSvg);
+  }
+
+  // 2. High-resolution preview or download URLs
+  const candidate =
+    a.previewUrl ||
+    a.preview_url ||
+    a.downloadUrl ||
+    a.download_url ||
+    a.thumbnailUrl ||
+    a.thumbnail_url ||
+    a.src ||
+    a.url ||
+    a.storage_key ||
+    a.storageKey;
+
+  if (candidate && typeof candidate === 'string') {
+    if (candidate.startsWith('data:') || candidate.startsWith('blob:') || candidate.startsWith('http://') || candidate.startsWith('https://')) {
+      return candidate;
+    }
+    if (candidate.trim().startsWith('<svg')) {
+      return svgToDataUri(candidate);
+    }
+    const base = process.env.NEXT_PUBLIC_ASSET_BASE_URL || 'http://localhost:4000';
+    return `${base.replace(/\/$/, '')}/${candidate.replace(/^\/+/, '')}`;
+  }
+
   return null;
 };

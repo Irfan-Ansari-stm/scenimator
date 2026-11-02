@@ -68,6 +68,15 @@ async function signup({ email, password, displayName, organizationName }) {
       );
     }
 
+    // Assign default 'user' role in RBAC
+    const defaultRole = await client.query(`SELECT id FROM app.roles WHERE slug = 'user'`);
+    if (defaultRole.rows.length > 0) {
+      await client.query(
+        `INSERT INTO app.user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+        [user.rows[0].id, defaultRole.rows[0].id]
+      );
+    }
+
     // Email verification token (in production this is emailed, not returned;
     // returned here so this reference backend is fully testable end-to-end
     // without a mail provider wired up).
@@ -128,7 +137,18 @@ async function login({ email, password, mfaCode }, meta) {
     await client.query(`UPDATE app.users SET last_login_at = now() WHERE id = $1`, [user.id]);
 
     const { accessToken, refreshToken } = await issueSession(client, user, meta);
-    return { user: sanitizeUser(user), accessToken, refreshToken };
+    const { fetchUserRbac } = require('../../middleware/rbac');
+    const rbac = await fetchUserRbac(user.id);
+    return {
+      user: {
+        ...sanitizeUser(user),
+        roles: rbac?.roles || [],
+        permissions: rbac?.permissions || [],
+        isSuperAdmin: rbac?.isSuperAdmin || false,
+      },
+      accessToken,
+      refreshToken,
+    };
   });
 }
 
@@ -155,11 +175,19 @@ async function refresh(rawRefreshToken, meta) {
     if (rows.length === 0) throw ApiError.unauthorized('Invalid refresh token.');
     const session = rows[0];
 
-    if (session.revoked_at || new Date(session.expires_at) < new Date()) {
+    const ROTATION_GRACE_MS = 15000;
+    const isRecentlyRevoked = session.revoked_at && (Date.now() - new Date(session.revoked_at).getTime() < ROTATION_GRACE_MS);
+
+    if (new Date(session.expires_at) < new Date() || (session.revoked_at && !isRecentlyRevoked)) {
       throw ApiError.unauthorized('Refresh token expired or revoked. Please log in again.');
     }
     if (!session.is_active || session.deleted_at) {
       throw ApiError.forbidden('This account is no longer active.');
+    }
+
+    if (isRecentlyRevoked) {
+      const accessToken = signAccessToken({ sub: session.user_id, email: session.email });
+      return { accessToken, refreshToken: rawRefreshToken };
     }
 
     // Rotate: revoke the used token and issue a brand-new one, so a stolen
@@ -290,6 +318,29 @@ async function mfaDisable(userId) {
   });
 }
 
+async function changePassword(userId, currentPassword, newPassword) {
+  return withTransaction({ service: true }, async (client) => {
+    const credRes = await client.query('SELECT password_hash FROM app.user_credentials WHERE user_id = $1', [userId]);
+    if (credRes.rows.length === 0) throw ApiError.badRequest('User credentials not found.');
+    const valid = await verifyPassword(currentPassword, credRes.rows[0].password_hash);
+    if (!valid) throw ApiError.badRequest('Current password does not match.');
+
+    const newHash = await hashPassword(newPassword);
+    await client.query(
+      `UPDATE app.user_credentials SET password_hash = $1, password_updated_at = now() WHERE user_id = $2`,
+      [newHash, userId]
+    );
+
+    // Revoke old sessions except possibly current
+    await client.query(
+      `UPDATE app.sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`,
+      [userId]
+    );
+
+    return { success: true, message: 'Password changed successfully.' };
+  });
+}
+
 function sanitizeUser(user) {
   const { id, email, display_name, avatar_url, email_verified_at, created_at } = user;
   return { id, email, displayName: display_name, avatarUrl: avatar_url, emailVerified: !!email_verified_at, createdAt: created_at };
@@ -297,5 +348,5 @@ function sanitizeUser(user) {
 
 module.exports = {
   signup, login, refresh, logout, forgotPassword, resetPassword, verifyEmail,
-  mfaEnrollStart, mfaEnrollVerify, mfaDisable, sanitizeUser,
+  mfaEnrollStart, mfaEnrollVerify, mfaDisable, sanitizeUser, changePassword,
 };

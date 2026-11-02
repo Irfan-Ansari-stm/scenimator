@@ -215,7 +215,8 @@ async function listPublicTemplates(userId, { category, limit, offset }) {
   const values = [];
   if (category) { values.push(category); conditions.push(`td.category = $${values.length}`); }
   values.push(limit, offset);
-  const { rows } = await withTransaction({ userId }, (client) =>
+  const ctx = userId ? { userId } : { service: true };
+  const { rows } = await withTransaction(ctx, (client) =>
     client.query(
       `SELECT p.id, p.name, p.canvas_width, p.canvas_height, p.thumbnail_url, td.category, td.description, td.usage_count
        FROM app.template_details td JOIN app.projects p ON p.id = td.project_id

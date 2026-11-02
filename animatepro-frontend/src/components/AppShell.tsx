@@ -1,80 +1,451 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+
+import { useEffect, useState, useMemo, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, Building2, CreditCard, FolderKanban, Image as ImageIcon, LayoutDashboard, LayoutTemplate, LogOut, Menu, Settings, ShieldCheck, ChevronsUpDown, Plus, X } from 'lucide-react';
+import { 
+  Bell, Building2, CreditCard, FolderKanban, Image as ImageIcon, 
+  LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, 
+  Plus, X, ChevronDown, ChevronRight, Users, Film, Lock, 
+  BarChart3, Sliders, User as UserIcon, Check,
+  ExternalLink, Sparkles
+} from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { Logo } from './Logo';
 import { NotificationBell } from './NotificationBell';
+import { HeaderProfile } from './HeaderProfile';
 import { Modal, PageLoader, Field, Spinner, errMsg } from './ui';
 import { useAuth } from '@/lib/auth';
-import { api } from '@/lib/api';
+import { api, session } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import type { DashboardSection, DashboardPage } from '@/lib/types';
 
-const NAV = [
-  { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { href: '/projects', label: 'Projects', icon: FolderKanban },
-  { href: '/templates', label: 'Templates', icon: LayoutTemplate },
-  { href: '/assets', label: 'Assets', icon: ImageIcon },
-  { href: '/notifications', label: 'Notifications', icon: Bell },
-  { href: '/organization', label: 'Workspace', icon: Building2 },
-  { href: '/billing', label: 'Plan & billing', icon: CreditCard },
-  { href: '/settings', label: 'Account', icon: Settings },
-  { href: '/admin', label: 'Admin', icon: ShieldCheck },
+// Icon lookup dictionary
+const ICON_MAP: Record<string, any> = {
+  LayoutDashboard,
+  Building2,
+  Users,
+  ShieldCheck,
+  FolderKanban,
+  ImageIcon,
+  Film,
+  CreditCard,
+  Lock,
+  BarChart3,
+  Bell,
+  Sliders,
+  User: UserIcon,
+};
+
+// Standard default sections as reliable fallback
+const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
+  {
+    key: 'dashboard',
+    label: 'Dashboard',
+    icon: 'LayoutDashboard',
+    isEnabled: true,
+    pages: [
+      { id: 'overview', label: 'Overview', href: '/dashboard' },
+      { id: 'workspace', label: 'My Workspace', href: '/organization' },
+    ],
+  },
+  {
+    key: 'organizations',
+    label: 'Organization Management',
+    icon: 'Building2',
+    isEnabled: true,
+    pages: [
+      { id: 'all', label: 'Organizations & Workspaces', href: '/organization' },
+      { id: 'members', label: 'Team Members', href: '/organization?tab=members' },
+      { id: 'teams', label: 'Departments & Teams', href: '/organization?tab=teams' },
+    ],
+  },
+  {
+    key: 'users',
+    label: 'User Management',
+    icon: 'Users',
+    isEnabled: true,
+    pages: [
+      { id: 'all', label: 'All Users Directory', href: '/admin?tab=users' },
+      { id: 'invite', label: 'Invite Users', href: '/organization?tab=members' },
+      { id: 'activity', label: 'User Activity', href: '/admin?tab=audit' },
+    ],
+  },
+  {
+    key: 'roles',
+    label: 'Role & Permission Management',
+    icon: 'ShieldCheck',
+    isEnabled: true,
+    pages: [
+      { id: 'roles', label: 'Roles Catalog', href: '/admin?tab=roles' },
+      { id: 'permissions', label: 'Permissions Matrix', href: '/admin?tab=permissions' },
+      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/admin?tab=dashboard-access' },
+    ],
+  },
+  {
+    key: 'projects',
+    label: 'Project Management',
+    icon: 'FolderKanban',
+    isEnabled: true,
+    pages: [
+      { id: 'all', label: 'All Projects', href: '/projects' },
+      { id: 'templates', label: 'Template Gallery', href: '/templates' },
+    ],
+  },
+  {
+    key: 'assets',
+    label: 'Content & Asset Management',
+    icon: 'ImageIcon',
+    isEnabled: true,
+    pages: [
+      { id: 'library', label: 'Asset Library', href: '/assets' },
+      { id: 'uploads', label: 'Media Uploads', href: '/assets?tab=uploads' },
+    ],
+  },
+  {
+    key: 'editor',
+    label: 'Editor Management',
+    icon: 'Film',
+    isEnabled: true,
+    pages: [
+      { id: 'studio', label: 'Animation Studio', href: '/editor' },
+      { id: 'exports', label: 'Export Management', href: '/projects?tab=exports' },
+    ],
+  },
+  {
+    key: 'billing',
+    label: 'Subscription & Billing',
+    icon: 'CreditCard',
+    isEnabled: true,
+    pages: [
+      { id: 'plans', label: 'Plans & Pricing', href: '/billing' },
+      { id: 'invoices', label: 'Invoices & Receipts', href: '/billing?tab=invoices' },
+      { id: 'usage', label: 'Usage & Quotas', href: '/billing?tab=usage' },
+    ],
+  },
+  {
+    key: 'security',
+    label: 'Security & Compliance',
+    icon: 'Lock',
+    isEnabled: true,
+    pages: [
+      { id: 'audit', label: 'Audit Logs', href: '/admin?tab=audit' },
+      { id: 'sessions', label: 'Active Sessions', href: '/admin?tab=security' },
+    ],
+  },
+  {
+    key: 'analytics',
+    label: 'Analytics & Reports',
+    icon: 'BarChart3',
+    isEnabled: true,
+    pages: [
+      { id: 'overview', label: 'Usage Analytics', href: '/admin?tab=dashboard' },
+      { id: 'activity', label: 'Activity Logs', href: '/admin?tab=audit' },
+    ],
+  },
+  {
+    key: 'notifications',
+    label: 'Notifications',
+    icon: 'Bell',
+    isEnabled: true,
+    pages: [
+      { id: 'center', label: 'Notification Center', href: '/notifications' },
+      { id: 'preferences', label: 'Preferences', href: '/settings?tab=notifications' },
+    ],
+  },
+  {
+    key: 'system',
+    label: 'System Administration',
+    icon: 'Sliders',
+    isEnabled: true,
+    pages: [
+      { id: 'settings', label: 'System Settings', href: '/admin?tab=settings' },
+      { id: 'flags', label: 'Feature Flags', href: '/admin?tab=flags' },
+      { id: 'moderation', label: 'Moderation Flags', href: '/admin?tab=moderation' },
+      { id: 'health', label: 'System Health', href: '/admin?tab=health' },
+    ],
+  },
+  {
+    key: 'account',
+    label: 'My Account',
+    icon: 'User',
+    isEnabled: true,
+    pages: [
+      { id: 'profile', label: 'Profile Information', href: '/settings' },
+      { id: 'settings', label: 'Security & Password', href: '/settings?tab=security' },
+    ],
+  },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, ready, orgs, orgId, setOrg, signOut, reloadOrgs } = useAuth();
-  const router = useRouter(); const path = usePathname();
-  const [menu, setMenu] = useState(false); const [orgOpen, setOrgOpen] = useState(false); const [newOrg, setNewOrg] = useState(false); const [name, setName] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (ready && !user) router.replace(`/login?next=${encodeURIComponent(path)}`); }, [ready, user, router, path]);
+  const router = useRouter();
+  const path = usePathname();
+
+  const [menu, setMenu] = useState(false);
+  const [newOrg, setNewOrg] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  // Expand/collapse state per section with localStorage persistence
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
+    if (typeof window === 'undefined') return { dashboard: true, projects: true, editor: true };
+    try {
+      const saved = localStorage.getItem('ap_sidebar_expanded_sections');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return { dashboard: true, projects: true, editor: true, organizations: true };
+  });
+
+  // Query dynamic role-based dashboard navigation configuration from backend
+  const { data: configData } = useQuery({
+    queryKey: ['dashboard', 'config'],
+    queryFn: () => api.dashboard.config(),
+    staleTime: 60_000,
+    enabled: Boolean(user),
+  });
+
+  useEffect(() => {
+    if (ready && !user) router.replace(`/login?next=${encodeURIComponent(path)}`);
+  }, [ready, user, router, path]);
+
   useEffect(() => setMenu(false), [path]);
-  if (!ready || !user) return <div className="min-h-screen"><PageLoader /></div>;
-  const current = orgs.find((o) => o.id === orgId);
+
+  // Persist expanded sections
+  const toggleSection = (key: string) => {
+    setExpanded((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem('ap_sidebar_expanded_sections', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  // Sections to display
+  const activeSections: DashboardSection[] = useMemo(() => {
+    const source = configData?.sections || DEFAULT_FALLBACK_SECTIONS;
+    const isSuper = Boolean(user?.isSuperAdmin || user?.roles?.includes('super_admin'));
+
+    if (isSuper) return source;
+
+    // Filter by allowed role configuration
+    return source.filter((sec) => sec.isEnabled);
+  }, [configData, user]);
+
+  if (!ready || !user) {
+    return (
+      <div className="min-h-screen">
+        <PageLoader />
+      </div>
+    );
+  }
+
+  const currentOrg = orgs.find((o) => o.id === orgId);
 
   async function createOrg(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true);
-    try { const o = await api.orgs.create({ name }); await reloadOrgs(); setOrg(o.id); setNewOrg(false); setName(''); toast.success('Workspace created'); } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const o = await api.orgs.create({ name });
+      await reloadOrgs();
+      setOrg(o.id);
+      setNewOrg(false);
+      setName('');
+      toast.success('Workspace created');
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
   }
+
   const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="px-4 py-4"><Logo href="/dashboard" /></div>
-      <div className="relative px-3">
-        <button onClick={() => setOrgOpen(!orgOpen)} className="flex w-full items-center justify-between rounded-lg border border-ink-600 bg-ink-800 px-3 py-2 text-left text-sm">
-          <span className="truncate"><span className="block text-xs text-mist-500">Workspace</span>{current?.name ?? 'No workspace'}</span><ChevronsUpDown className="h-4 w-4 text-mist-500" />
-        </button>
-        {orgOpen && (
-          <div className="absolute left-3 right-3 z-30 mt-1 rounded-lg border border-ink-600 bg-ink-900 p-1 shadow-xl">
-            {orgs.map((o) => <button key={o.id} onClick={() => { setOrg(o.id); setOrgOpen(false); router.refresh(); window.location.reload(); }} className={cn('flex w-full items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-ink-700', o.id === orgId && 'text-brand-300')}>{o.name}<span className="text-xs text-mist-700">{o.role}</span></button>)}
-            <button onClick={() => { setNewOrg(true); setOrgOpen(false); }} className="mt-1 flex w-full items-center gap-2 rounded border-t border-ink-700 px-2 py-1.5 text-sm text-mist-300 hover:bg-ink-700"><Plus className="h-4 w-4" />New workspace</button>
-          </div>
+    <div className="flex h-full flex-col bg-ink-950 text-white select-none">
+      {/* Branding */}
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-ink-800">
+        <Logo href="/dashboard" />
+        {user.isSuperAdmin && (
+          <span className="flex items-center gap-1 rounded bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300 border border-amber-500/30">
+            <Sparkles className="h-3 w-3" />
+            Super Admin
+          </span>
         )}
       </div>
-      <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Main">
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = path === href || path.startsWith(href + '/');
-          return <Link key={href} href={href} className={cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium', active ? 'bg-brand-500/15 text-white' : 'text-mist-300 hover:bg-ink-700')}><Icon className={cn('h-4 w-4', active && 'text-brand-300')} />{label}</Link>;
+
+      {/* Modular Hierarchical Navigation List */}
+      <nav className="mt-3 flex-1 space-y-1 overflow-y-auto px-3 scrollbar-thin scrollbar-thumb-ink-700 pb-4" aria-label="Enterprise Navigation">
+        {activeSections.map((section) => {
+          const Icon = ICON_MAP[section.icon] || LayoutDashboard;
+          const isExpanded = Boolean(expanded[section.key]);
+          const hasActiveChild = section.pages.some((p) => path === p.href || (p.href !== '/dashboard' && path.startsWith(p.href)));
+
+          return (
+            <div key={section.key} className="rounded-lg border border-ink-900/60 bg-ink-900/30 overflow-hidden">
+              {/* Section Header with Up/Down Accordion Toggle */}
+              <button
+                type="button"
+                onClick={() => toggleSection(section.key)}
+                className={cn(
+                  'flex w-full items-center justify-between px-2.5 py-2 text-xs font-semibold tracking-wide transition rounded-md',
+                  hasActiveChild
+                    ? 'text-white bg-ink-850/80 font-bold'
+                    : 'text-mist-300 hover:bg-ink-850/50 hover:text-white'
+                )}
+              >
+                <div className="flex items-center gap-2.5 truncate">
+                  <Icon className={cn('h-4 w-4 shrink-0', hasActiveChild ? 'text-brand-400' : 'text-mist-400')} />
+                  <span className="truncate">{section.label}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 pl-1">
+                  <span className="rounded bg-ink-800 px-1.5 py-0.2 text-[10px] font-normal text-mist-400">
+                    {section.pages.length}
+                  </span>
+                  {isExpanded ? (
+                    <ChevronDown className="h-3.5 w-3.5 text-mist-400 transition-transform duration-200" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5 text-mist-500 transition-transform duration-200" />
+                  )}
+                </div>
+              </button>
+
+              {/* Expandable Child Pages */}
+              {isExpanded && (
+                <div className="mt-0.5 space-y-0.5 pb-1 pl-6 pr-1 pt-0.5 border-l border-ink-800/80 ml-4.5 my-1">
+                  {section.pages.map((page) => {
+                    const active = path === page.href || (page.href !== '/dashboard' && path.startsWith(page.href));
+                    return (
+                      <Link
+                        key={page.id}
+                        href={page.href}
+                        className={cn(
+                          'flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition',
+                          active
+                            ? 'bg-brand-500/20 text-brand-300 font-semibold shadow-inner'
+                            : 'text-mist-400 hover:bg-ink-800/60 hover:text-mist-200'
+                        )}
+                      >
+                        <span className="truncate">{page.label}</span>
+                        {active && <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shrink-0 ml-1" />}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
         })}
       </nav>
-      <div className="border-t border-ink-700 p-3">
-        <div className="mb-2 truncate px-2 text-sm"><span className="block font-semibold">{user.displayName}</span><span className="text-xs text-mist-500">{user.email}</span></div>
-        <button onClick={async () => { await signOut(); router.replace('/login'); }} className="btn-ghost w-full"><LogOut className="h-4 w-4" />Sign out</button>
+
+      {/* User Information & Quick Sign Out */}
+      <div className="border-t border-ink-800 p-3 bg-ink-950">
+        <div className="mb-2 truncate px-1 text-sm">
+          <div className="flex items-center justify-between gap-1">
+            <span className="font-medium text-white truncate text-xs">{user.displayName}</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 font-mono shrink-0">
+              {user.isSuperAdmin ? 'Super Admin' : user.roles?.[0] || 'User'}
+            </span>
+          </div>
+          <span className="text-[11px] text-mist-500 truncate block mt-0.5">{user.email}</span>
+        </div>
+        <button
+          onClick={async () => {
+            await signOut();
+            router.replace('/login');
+          }}
+          className="btn-ghost w-full justify-center gap-2 py-1.5 text-xs text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out
+        </button>
       </div>
     </div>
   );
+
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
-      <aside className="sticky top-0 hidden h-screen border-r border-ink-700 bg-ink-900 lg:block">{sidebar}</aside>
-      {menu && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-black/60" onClick={() => setMenu(false)} /><aside className="absolute inset-y-0 left-0 w-64 bg-ink-900">{sidebar}<button className="absolute right-2 top-3 p-1" onClick={() => setMenu(false)} aria-label="Close menu"><X className="h-5 w-5" /></button></aside></div>}
-      <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-ink-700 bg-ink-950/90 px-4 backdrop-blur lg:justify-end">
-          <button className="rounded p-2 lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <NotificationBell />
+    <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr] bg-ink-900 text-mist-100">
+      {/* Desktop Sticky Sidebar */}
+      <aside className="sticky top-0 hidden h-screen border-r border-ink-800 bg-ink-950 lg:block">
+        {sidebar}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {menu && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMenu(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 bg-ink-950 shadow-2xl">
+            {sidebar}
+            <button
+              className="absolute right-3 top-3.5 p-1 rounded-md bg-ink-800 text-mist-400 hover:text-white"
+              onClick={() => setMenu(false)}
+              aria-label="Close menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="min-w-0 flex flex-col min-h-screen">
+        {/* Global Dashboard Header */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-ink-800 bg-ink-950/90 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              className="rounded-lg p-2 text-mist-400 hover:bg-ink-800 hover:text-white lg:hidden"
+              onClick={() => setMenu(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="hidden sm:flex items-center gap-2 text-xs text-mist-400">
+              <span className="font-medium text-white">{currentOrg?.name ?? 'AnimatePro Workspace'}</span>
+              <span className="text-ink-700">/</span>
+              <span className="capitalize">{path.replace('/', '').replace(/-/g, ' ') || 'Dashboard'}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {user.isSuperAdmin && (
+              <Link
+                href="/admin?tab=dashboard-access"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-brand-500/30 bg-brand-500/10 px-2.5 py-1 text-xs font-semibold text-brand-300 hover:bg-brand-500/20 transition"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Configure RBAC
+              </Link>
+            )}
+            <NotificationBell />
+            <HeaderProfile />
+          </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</main>
+
+        {/* Page Body */}
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8">
+          {children}
+        </main>
       </div>
+
+      {/* Create Workspace Modal */}
       <Modal open={newOrg} onClose={() => setNewOrg(false)} title="New workspace">
-        <form onSubmit={createOrg} className="space-y-4"><Field label="Workspace name"><input className="field" required maxLength={120} autoFocus value={name} onChange={(e) => setName(e.target.value)} /></Field><button className="btn-primary w-full" disabled={busy}>{busy && <Spinner />}Create workspace</button></form>
+        <form onSubmit={createOrg} className="space-y-4">
+          <Field label="Workspace name">
+            <input
+              className="field"
+              required
+              maxLength={120}
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Acme Creative Studio"
+            />
+          </Field>
+          <button className="btn-primary w-full" disabled={busy}>
+            {busy && <Spinner />}
+            Create workspace
+          </button>
+        </form>
       </Modal>
     </div>
   );

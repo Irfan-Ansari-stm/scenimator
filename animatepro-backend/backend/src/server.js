@@ -1,11 +1,19 @@
 const app = require('./app');
 const env = require('./config/env');
 const logger = require('./config/logger');
-const { pool } = require('./db/pool');
+const { pool, healthCheck } = require('./db/pool');
 const { startMaintenanceScheduler, stopMaintenanceScheduler } = require('./jobs/maintenance');
 
-const server = app.listen(env.port, () => {
+const server = app.listen(env.port, async () => {
   logger.info(`AnimatePro backend listening on port ${env.port} [${env.nodeEnv}]`);
+  try {
+    const ok = await healthCheck();
+    if (ok) {
+      logger.info('Connected to PostgreSQL database "animatepro" successfully');
+    }
+  } catch (err) {
+    logger.error('Database connection failed', { error: err.message });
+  }
   if (process.env.DISABLE_SCHEDULER !== 'true') startMaintenanceScheduler();
 });
 

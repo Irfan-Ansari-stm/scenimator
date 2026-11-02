@@ -9,9 +9,11 @@ const ApiError = require('../../utils/ApiError');
 
 const PROPERTIES = [
   'position_x', 'position_y', 'scale_x', 'scale_y', 'rotation_deg', 'opacity', 'width', 'height', 'fill_color',
-  'effect_blur', 'effect_glow', 'effect_brightness', 'effect_contrast', 'effect_saturation', 'effect_hue', 'effect_shadow', 'camera_zoom',
+  'stroke_color', 'stroke_width', 'transform_origin',
+  'effect_blur', 'effect_glow', 'effect_brightness', 'effect_contrast', 'effect_saturation', 'effect_hue', 'effect_shadow',
+  'camera_zoom', 'camera_x', 'camera_y', 'camera_rot', 'audio_volume',
 ];
-const EASINGS = ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'bounce', 'elastic', 'custom'];
+const EASINGS = ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'bounce', 'elastic', 'custom', 'hold', 'step'];
 
 // ------------------------------------------------------------------ tracks
 router.get('/objects/:objectId/tracks', async (req, res) => {
@@ -34,8 +36,8 @@ router.post(
     const { rows } = await withTransaction({ userId: req.user.id, orgId: req.orgId }, (client) =>
       client.query(
         `INSERT INTO app.animation_tracks (object_id, property, loop_mode, playback_speed, source)
-         VALUES ($1, $2, COALESCE($3, 'none'), COALESCE($4, 1), 'manual') RETURNING *`,
-        [req.params.objectId, req.body.property, req.body.loopMode, req.body.playbackSpeed]
+         VALUES ($1, $2, COALESCE($3, 'none'), COALESCE($4, 1.0), 'manual') RETURNING *`,
+        [req.params.objectId, req.body.property, req.body.loopMode || 'none', req.body.playbackSpeed ?? 1.0]
       )
     );
     res.status(201).json(rows[0]);
@@ -105,7 +107,7 @@ router.post('/tracks/:trackId/keyframes', validate({ body: keyframeSchema }), as
 });
 
 router.patch('/keyframes/:id', validate({ body: keyframeBaseSchema.partial() }), async (req, res) => {
-  const map = { valueNumeric: 'value_numeric', easing: 'easing', customEasingCurve: 'custom_easing_curve' };
+  const map = { timeMs: 'time_ms', valueNumeric: 'value_numeric', easing: 'easing', customEasingCurve: 'custom_easing_curve' };
   const fields = []; const values = [];
   for (const [k, c] of Object.entries(map)) if (req.body[k] !== undefined) { values.push(req.body[k]); fields.push(`${c} = $${values.length}`); }
   if (req.body.valueExtra !== undefined) { values.push(JSON.stringify(req.body.valueExtra)); fields.push(`value_extra = $${values.length}`); }

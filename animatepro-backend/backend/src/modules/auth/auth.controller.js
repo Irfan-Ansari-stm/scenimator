@@ -53,7 +53,15 @@ async function me(req, res) {
   if (rows.length === 0) throw ApiError.notFound('User not found.');
   const user = authService.sanitizeUser(rows[0]);
   user.memberships = rows[0].memberships || [];
+  user.roles = req.user.roles || [];
+  user.permissions = req.user.permissions || [];
+  user.isSuperAdmin = req.user.isSuperAdmin || false;
   res.status(200).json(user);
+}
+
+async function changePassword(req, res) {
+  const result = await authService.changePassword(req.user.id, req.body.currentPassword, req.body.newPassword);
+  res.status(200).json(result);
 }
 
 async function mfaEnrollStart(req, res) {
@@ -73,5 +81,5 @@ async function mfaDisable(req, res) {
 
 module.exports = {
   signup, login, refresh, logout, forgotPassword, resetPassword, verifyEmail,
-  me, mfaEnrollStart, mfaEnrollVerify, mfaDisable,
+  me, mfaEnrollStart, mfaEnrollVerify, mfaDisable, changePassword,
 };

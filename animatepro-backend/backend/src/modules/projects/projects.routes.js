@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { z } = require('zod');
 const validate = require('../../middleware/validate');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, optionalAuth } = require('../../middleware/auth');
 const { requireOrgContext } = require('../../middleware/orgContext');
 const { parsePagination } = require('../../utils/pagination');
 const svc = require('./projects.service');
@@ -17,10 +17,10 @@ const createSchema = z.object({
 
 const updateSchema = createSchema.extend({ thumbnailUrl: z.string().url().optional(), isArchived: z.boolean().optional() });
 
-// Public template gallery — auth required (to know who's browsing) but not org-scoped.
-router.get('/templates', require('../../middleware/auth').requireAuth, async (req, res) => {
+// Public template gallery — allows guest browsing, personalized if authenticated
+router.get('/templates', optionalAuth, async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
-  res.json(await svc.listPublicTemplates(req.user.id, { category: req.query.category, limit, offset }));
+  res.json(await svc.listPublicTemplates(req.user?.id, { category: req.query.category, limit, offset }));
 });
 
 router.use(requireAuth, requireOrgContext);

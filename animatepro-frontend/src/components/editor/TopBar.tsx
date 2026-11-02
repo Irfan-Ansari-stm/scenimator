@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, CloudOff, Download, Eye, Loader2, MessageSquare, Pause, Play } from 'lucide-react';
+import { Check, CloudOff, Download, Eye, Loader2, Pause, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEditor } from '@/lib/editorStore';
 import { useUI } from '@/lib/uiStore';
 import { api } from '@/lib/api';
 import { RATIOS } from '../ProjectParts';
 import { Logo } from '../Logo';
+import { HeaderProfile } from '../HeaderProfile';
 import { timeAgo, cn } from '@/lib/utils';
 
 type Item = { label: string; kbd?: string; run: () => void; disabled?: boolean } | 'sep';
@@ -34,8 +35,31 @@ export function TopBar({ onExport, onVersions, onTemplate, onNew, onPreview, onS
       <Logo href="/dashboard" size={24} />
       <div className="ml-2 hidden items-center md:flex">
         <Menu name="File" items={[{ label: 'New project…', run: onNew }, { label: 'Open projects', run: () => router.push('/projects') }, 'sep', { label: 'Save', kbd: 'Ctrl S', run: saveNow }, { label: 'Save as copy', run: async () => { const c = await api.projects.duplicate(p.id, `${p.name} (copy)`); router.push(`/editor/${c.id}`); } }, { label: 'Save version…', run: onVersions }, { label: 'Save as template…', run: onTemplate }, 'sep', { label: 'Import asset…', run: () => ui.set({ leftTab: 'uploads', left: true }) }, { label: 'Export…', run: onExport }]} />
-        <Menu name="Edit" items={[{ label: 'Undo', kbd: 'Ctrl Z', run: () => s.undo(), disabled: !s.past.length }, { label: 'Redo', kbd: 'Ctrl Shift Z', run: () => s.redo(), disabled: !s.future.length }, 'sep', { label: 'Cut', kbd: 'Ctrl X', run: () => s.cut(), disabled: !hasSel }, { label: 'Copy', kbd: 'Ctrl C', run: () => s.copy(), disabled: !hasSel }, { label: 'Paste', kbd: 'Ctrl V', run: () => s.paste(), disabled: !s.clipboardObj }, { label: 'Duplicate', kbd: 'Ctrl D', run: () => s.duplicateObject(), disabled: !hasSel }, { label: 'Delete', kbd: 'Del', run: () => s.selectedId && s.removeObject(s.selectedId), disabled: !hasSel }]} />
-        <Menu name="View" items={[{ label: 'Zoom in', kbd: '+', run: () => ui.set({ zoom: Math.min(4, (ui.zoom === 'fit' ? 0.5 : ui.zoom) + 0.1) }) }, { label: 'Zoom out', kbd: '−', run: () => ui.set({ zoom: Math.max(0.1, (ui.zoom === 'fit' ? 0.5 : ui.zoom) - 0.1) }) }, { label: 'Fit to screen', kbd: '0', run: () => ui.set({ zoom: 'fit' }) }, 'sep', { label: `${ui.grid ? 'Hide' : 'Show'} grid`, run: () => ui.set({ grid: !ui.grid }) }, { label: `${ui.left ? 'Hide' : 'Show'} library`, run: () => ui.set({ left: !ui.left }) }, { label: `${ui.right ? 'Hide' : 'Show'} inspector`, run: () => ui.set({ right: !ui.right }) }, { label: `${ui.timeline ? 'Hide' : 'Show'} timeline`, run: () => ui.set({ timeline: !ui.timeline }) }]} />
+        <Menu name="Edit" items={[
+          { label: 'Undo', kbd: 'Ctrl Z', run: () => s.undo(), disabled: !s.past.length },
+          { label: 'Redo', kbd: 'Ctrl Shift Z', run: () => s.redo(), disabled: !s.future.length },
+          'sep',
+          { label: 'Cut', kbd: 'Ctrl X', run: () => s.cut(), disabled: !hasSel },
+          { label: 'Copy', kbd: 'Ctrl C', run: () => s.copy(), disabled: !hasSel },
+          { label: 'Paste', kbd: 'Ctrl V', run: () => s.paste(), disabled: !s.clipboardObj },
+          { label: 'Duplicate', kbd: 'Ctrl D', run: () => s.duplicateObject(), disabled: !hasSel },
+          { label: 'Delete', kbd: 'Del', run: () => s.selectedId && s.removeObject(s.selectedId), disabled: !hasSel },
+          'sep',
+          { label: 'Group', kbd: 'Ctrl G', run: () => s.groupSelected(), disabled: !s.selectedId || s.objects.find((o) => o.id === s.selectedId)?.object_type === 'group' },
+          { label: 'Ungroup', kbd: 'Ctrl Shift G', run: () => s.ungroup(), disabled: !s.selectedId || s.objects.find((o) => o.id === s.selectedId)?.object_type !== 'group' },
+        ]} />
+        <Menu name="View" items={[
+          { label: 'Zoom in', kbd: '+', run: () => ui.set({ zoom: Math.min(4, (ui.zoom === 'fit' ? 0.5 : ui.zoom) + 0.1) }) },
+          { label: 'Zoom out', kbd: '−', run: () => ui.set({ zoom: Math.max(0.1, (ui.zoom === 'fit' ? 0.5 : ui.zoom) - 0.1) }) },
+          { label: 'Fit to screen', kbd: '0', run: () => ui.set({ zoom: 'fit' }) },
+          'sep',
+          { label: `${ui.grid ? 'Hide' : 'Show'} grid`, run: () => ui.set({ grid: !ui.grid }) },
+          { label: `${ui.left ? 'Hide' : 'Show'} library`, run: () => ui.set({ left: !ui.left }) },
+          { label: `${ui.right ? 'Hide' : 'Show'} inspector`, run: () => ui.set({ right: !ui.right }) },
+          { label: `${ui.timeline ? 'Hide' : 'Show'} timeline`, run: () => ui.set({ timeline: !ui.timeline }) },
+          'sep',
+          { label: 'Reset workspace layout', run: () => { ui.resetLayout(); toast.success('Workspace layout reset to default'); } },
+        ]} />
         <Menu name="Help" items={[{ label: 'Keyboard shortcuts', kbd: '?', run: onShortcuts }, { label: 'Back to dashboard', run: () => router.push('/dashboard') }]} />
       </div>
       <input className="mx-auto w-44 truncate rounded bg-transparent px-2 py-1 text-center text-sm font-semibold hover:bg-ink-800 focus:bg-ink-800 focus:outline-none sm:w-64" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== p.name && s.updateProject({ name })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} aria-label="Project name" />
@@ -44,8 +68,10 @@ export function TopBar({ onExport, onVersions, onTemplate, onNew, onPreview, onS
       {ratio === 'custom' && <span className="hidden items-center gap-1 text-xs xl:flex"><input className="field-sm !w-16" type="number" value={cw} onChange={(e) => setCw(+e.target.value)} aria-label="Width" />×<input className="field-sm !w-16" type="number" value={ch} onChange={(e) => setCh(+e.target.value)} aria-label="Height" /><button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => cw > 0 && ch > 0 && s.updateProject({ canvasWidth: cw, canvasHeight: ch })}>Set</button></span>}
       <button className="rounded p-2 hover:bg-ink-700" onClick={() => s.setPlaying(!s.playing)} aria-label={s.playing ? 'Pause' : 'Play'}>{s.playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</button>
       <button className="btn-ghost !px-2.5 !py-1.5" onClick={onPreview}><Eye className="h-4 w-4" /><span className="hidden sm:inline">Preview</span></button>
-      <button className="rounded p-2 hover:bg-ink-700" aria-label="Comments" onClick={() => ui.set({ right: true, rightTab: 'comments' })}><MessageSquare className="h-4 w-4" /></button>
       <button className="btn-key !px-3 !py-1.5" onClick={onExport}><Download className="h-4 w-4" />Export</button>
+      <div className="ml-1 border-l border-ink-700 pl-2">
+        <HeaderProfile />
+      </div>
     </header>
   );
 }
