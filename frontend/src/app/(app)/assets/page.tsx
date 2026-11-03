@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Pencil, Search, Trash2, Upload } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -12,9 +12,26 @@ import { fmtBytes } from '@/lib/utils';
 import type { Asset } from '@/lib/types';
 
 export default function AssetsPage() {
-  const orgId = useAuth((s) => s.orgId); const qc = useQueryClient();
-  const [tab, setTab] = useState<'library' | 'mine'>('library'); const [cat, setCat] = useState(''); const [search, setSearch] = useState(''); const [page, setPage] = useState(1);
-  const [upload, setUpload] = useState(false); const [edit, setEdit] = useState<Asset | null>(null); const [editName, setEditName] = useState(''); const [editTags, setEditTags] = useState('');
+  const orgId = useAuth((s) => s.orgId);
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<'library' | 'mine'>('library');
+  const [cat, setCat] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [upload, setUpload] = useState(false);
+  const [edit, setEdit] = useState<Asset | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editTags, setEditTags] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const tabParam = sp.get('tab');
+      const catParam = sp.get('category');
+      if (tabParam === 'mine' || tabParam === 'library') setTab(tabParam);
+      if (catParam) setCat(catParam);
+    }
+  }, []);
   const { data, isLoading, error } = useQuery({
     queryKey: ['assets', orgId, tab, cat, search, page],
     queryFn: () => (tab === 'mine' ? api.assets.mine({ limit: 30, page }) : api.assets.list({ category: cat || undefined, search: search || undefined, limit: 30, page })),

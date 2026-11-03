@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { FolderOpen, Plus, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Empty, PageHeader, PageLoader } from '@/components/ui';
@@ -9,7 +9,19 @@ import { useAuth } from '@/lib/auth';
 
 export default function ProjectsPage() {
   const orgId = useAuth((s) => s.orgId);
-  const [archived, setArchived] = useState(false); const [q, setQ] = useState(''); const [page, setPage] = useState(1); const [open, setOpen] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(1);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('filter') === 'archived' || sp.get('tab') === 'archived') {
+        setArchived(true);
+      }
+    }
+  }, []);
   const { data, isLoading, error } = useQuery({ queryKey: ['projects', orgId, archived, page], queryFn: () => api.projects.list({ isArchived: archived, isTemplate: false, limit: 24, page }), enabled: !!orgId });
   const shown = useMemo(() => (data || []).filter((p) => p.name.toLowerCase().includes(q.toLowerCase())), [data, q]);
   return (

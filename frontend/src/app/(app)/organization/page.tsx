@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, Plus, Trash2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -14,8 +14,20 @@ const ROLES: Role[] = ['viewer', 'editor', 'admin', 'owner'];
 const EVENTS = ['export.completed', 'ai.generation.completed'];
 
 export default function OrgPage() {
-  const { orgId, role } = useAuth(); const [tab, setTab] = useState<Tab>('general');
+  const { orgId, role } = useAuth();
+  const [tab, setTab] = useState<Tab>('general');
   const admin = isAdminRole(role());
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('tab');
+      if (q && ['general', 'members', 'sso', 'scim', 'keys', 'webhooks'].includes(q)) {
+        setTab(q as Tab);
+      } else if (q === 'teams') {
+        setTab('members');
+      }
+    }
+  }, []);
   if (!orgId) return <Empty title="No workspace selected" />;
   const tabs: { id: Tab; label: string }[] = [{ id: 'general', label: 'General' }, { id: 'members', label: 'Members' }, ...(admin ? [{ id: 'sso' as Tab, label: 'Single sign-on' }, { id: 'scim' as Tab, label: 'SCIM' }, { id: 'keys' as Tab, label: 'API keys' }, { id: 'webhooks' as Tab, label: 'Webhooks' }] : [])];
   return (

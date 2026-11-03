@@ -8,7 +8,7 @@ import {
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, 
   Plus, X, ChevronDown, ChevronRight, Users, Film, Lock, 
   BarChart3, Sliders, User as UserIcon, Check,
-  ExternalLink, Sparkles
+  ExternalLink, Sparkles, Palette, Video, Terminal, ShieldAlert, Cpu, Layers
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Logo } from './Logo';
@@ -36,51 +36,54 @@ const ICON_MAP: Record<string, any> = {
   Bell,
   Sliders,
   User: UserIcon,
+  Sparkles,
+  Palette,
+  Video,
+  Terminal,
+  ShieldAlert,
+  Cpu,
+  Layers,
 };
 
 // Standard default sections as reliable fallback
 const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
   {
     key: 'dashboard',
-    label: 'Dashboard',
+    label: 'Dashboard & Cockpit',
     icon: 'LayoutDashboard',
     isEnabled: true,
     pages: [
-      { id: 'overview', label: 'Overview', href: '/dashboard' },
+      { id: 'overview', label: 'Overview & Metrics', href: '/dashboard' },
+      { id: 'admin_hq', label: 'Super Admin HQ', href: '/admin?tab=dashboard' },
       { id: 'workspace', label: 'My Workspace', href: '/organization' },
+      { id: 'activity_feed', label: 'Live Activity Feed', href: '/admin?tab=audit' },
     ],
   },
   {
-    key: 'organizations',
-    label: 'Organization Management',
-    icon: 'Building2',
+    key: 'editor',
+    label: 'Animation Studio & Editor',
+    icon: 'Film',
     isEnabled: true,
     pages: [
-      { id: 'all', label: 'Organizations & Workspaces', href: '/organization' },
-      { id: 'members', label: 'Team Members', href: '/organization?tab=members' },
-      { id: 'teams', label: 'Departments & Teams', href: '/organization?tab=teams' },
+      { id: 'studio_canvas', label: 'Studio Canvas', href: '/editor' },
+      { id: 'timeline', label: 'Timeline & Keyframes', href: '/editor?mode=timeline' },
+      { id: 'rigging', label: 'Character Rigging Lab', href: '/editor?mode=rigging' },
+      { id: 'scenes', label: 'Scene & Camera Manager', href: '/editor?mode=scenes' },
+      { id: 'audio', label: 'Audio & Voice Tracks', href: '/editor?mode=audio' },
+      { id: 'exports', label: 'Export & Render Queue', href: '/projects?tab=exports' },
     ],
   },
   {
-    key: 'users',
-    label: 'User Management',
-    icon: 'Users',
+    key: 'ai_animate',
+    label: 'AI Animate & Creative Suite',
+    icon: 'Sparkles',
     isEnabled: true,
     pages: [
-      { id: 'all', label: 'All Users Directory', href: '/admin?tab=users' },
-      { id: 'invite', label: 'Invite Users', href: '/organization?tab=members' },
-      { id: 'activity', label: 'User Activity', href: '/admin?tab=audit' },
-    ],
-  },
-  {
-    key: 'roles',
-    label: 'Role & Permission Management',
-    icon: 'ShieldCheck',
-    isEnabled: true,
-    pages: [
-      { id: 'roles', label: 'Roles Catalog', href: '/admin?tab=roles' },
-      { id: 'permissions', label: 'Permissions Matrix', href: '/admin?tab=permissions' },
-      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/admin?tab=dashboard-access' },
+      { id: 'prompt_to_anim', label: 'Prompt-to-Animation', href: '/editor?panel=ai' },
+      { id: 'ai_presets', label: 'AI Motion Presets', href: '/templates?category=ai-motion' },
+      { id: 'ai_jobs', label: 'AI Generation Queue', href: '/admin?tab=moderation&type=ai' },
+      { id: 'ai_models', label: 'AI Models & Guardrails', href: '/admin?tab=settings&section=ai' },
+      { id: 'ai_credits', label: 'AI Credit Metering', href: '/billing?tab=usage' },
     ],
   },
   {
@@ -89,8 +92,12 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'FolderKanban',
     isEnabled: true,
     pages: [
-      { id: 'all', label: 'All Projects', href: '/projects' },
+      { id: 'all_projects', label: 'All Projects', href: '/projects' },
+      { id: 'shared_projects', label: 'Shared with Me', href: '/projects?filter=shared' },
       { id: 'templates', label: 'Template Gallery', href: '/templates' },
+      { id: 'versions', label: 'Version History', href: '/projects?tab=versions' },
+      { id: 'archive', label: 'Archived Projects', href: '/projects?filter=archived' },
+      { id: 'trash', label: 'Trash & Recovery', href: '/projects?tab=trash' },
     ],
   },
   {
@@ -100,17 +107,76 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     isEnabled: true,
     pages: [
       { id: 'library', label: 'Asset Library', href: '/assets' },
-      { id: 'uploads', label: 'Media Uploads', href: '/assets?tab=uploads' },
+      { id: 'characters', label: 'Characters & Rigged Avatars', href: '/assets?category=characters' },
+      { id: 'backgrounds', label: 'Backgrounds & Scenery', href: '/assets?category=backgrounds' },
+      { id: 'props', label: 'Props & Objects', href: '/assets?category=props' },
+      { id: 'audio_clips', label: 'Sound FX & Audio Clips', href: '/assets?category=audio' },
+      { id: 'uploads', label: 'Media Uploads', href: '/assets?tab=mine' },
+      { id: 'stock_providers', label: 'Stock Providers (Pexels / Lottie)', href: '/admin?tab=assets' },
     ],
   },
   {
-    key: 'editor',
-    label: 'Editor Management',
-    icon: 'Film',
+    key: 'presets',
+    label: 'Presets & Design System',
+    icon: 'Palette',
     isEnabled: true,
     pages: [
-      { id: 'studio', label: 'Animation Studio', href: '/editor' },
-      { id: 'exports', label: 'Export Management', href: '/projects?tab=exports' },
+      { id: 'text_presets', label: 'Typography & Text Presets', href: '/admin?tab=text-presets' },
+      { id: 'shapes', label: 'Vector Shapes Library', href: '/admin?tab=shapes' },
+      { id: 'elements', label: 'Graphic Elements & Stickers', href: '/admin?tab=elements' },
+      { id: 'effects', label: 'Visual Effects & Shaders', href: '/editor?panel=effects' },
+      { id: 'motion_presets', label: 'Motion Easing & Transitions', href: '/editor?panel=animate' },
+    ],
+  },
+  {
+    key: 'render_export',
+    label: 'Render & Export Engine',
+    icon: 'Video',
+    isEnabled: true,
+    pages: [
+      { id: 'active_renders', label: 'Active Render Jobs', href: '/projects?tab=exports' },
+      { id: 'render_nodes', label: 'Render Farm & Workers', href: '/admin?tab=health' },
+      { id: 'codecs', label: 'Export Codecs & Presets', href: '/admin?tab=settings' },
+      { id: 'cdn_storage', label: 'Storage & CDN Delivery', href: '/admin?tab=health' },
+    ],
+  },
+  {
+    key: 'organizations',
+    label: 'Organization Management',
+    icon: 'Building2',
+    isEnabled: true,
+    pages: [
+      { id: 'all_orgs', label: 'Organizations & Workspaces', href: '/organization' },
+      { id: 'members', label: 'Workspace Members', href: '/organization?tab=members' },
+      { id: 'teams', label: 'Departments & Teams', href: '/organization?tab=teams' },
+      { id: 'sso', label: 'SSO & SAML Authentication', href: '/organization?tab=sso' },
+      { id: 'scim', label: 'SCIM User Provisioning', href: '/organization?tab=scim' },
+      { id: 'isolation', label: 'Multi-Tenant Isolation', href: '/organization?tab=general' },
+    ],
+  },
+  {
+    key: 'users',
+    label: 'User Management',
+    icon: 'Users',
+    isEnabled: true,
+    pages: [
+      { id: 'all_users', label: 'All Users Directory', href: '/admin?tab=users' },
+      { id: 'sessions', label: 'Active User Sessions', href: '/admin?tab=dashboard' },
+      { id: 'invite', label: 'Invitations & Onboarding', href: '/organization?tab=members' },
+      { id: 'suspended', label: 'Suspended Accounts', href: '/admin?tab=users&filter=suspended' },
+      { id: 'credential_reset', label: 'Password & Security Resets', href: '/admin?tab=users' },
+    ],
+  },
+  {
+    key: 'roles',
+    label: 'Role & Permission Management',
+    icon: 'ShieldCheck',
+    isEnabled: true,
+    pages: [
+      { id: 'roles_catalog', label: 'Roles Catalog', href: '/admin?tab=roles' },
+      { id: 'permissions', label: 'Permissions Registry', href: '/admin?tab=permissions' },
+      { id: 'matrix', label: 'RBAC Permission Matrix', href: '/admin?tab=matrix' },
+      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/admin?tab=dashboard-access' },
     ],
   },
   {
@@ -119,9 +185,23 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'CreditCard',
     isEnabled: true,
     pages: [
-      { id: 'plans', label: 'Plans & Pricing', href: '/billing' },
+      { id: 'plans', label: 'Plans & Pricing Tiers', href: '/billing' },
       { id: 'invoices', label: 'Invoices & Receipts', href: '/billing?tab=invoices' },
-      { id: 'usage', label: 'Usage & Quotas', href: '/billing?tab=usage' },
+      { id: 'usage', label: 'Usage & Quota Metering', href: '/billing?tab=usage' },
+      { id: 'gateways', label: 'Payment Gateways & Stripe', href: '/admin?tab=settings' },
+      { id: 'licensing', label: 'Enterprise Licensing', href: '/billing' },
+    ],
+  },
+  {
+    key: 'developer',
+    label: 'API & Developer Platform',
+    icon: 'Terminal',
+    isEnabled: true,
+    pages: [
+      { id: 'api_keys', label: 'API Keys & Credentials', href: '/organization?tab=keys' },
+      { id: 'webhooks', label: 'Webhooks & Dispatcher', href: '/organization?tab=webhooks' },
+      { id: 'api_docs', label: 'OpenAPI Documentation', href: '/docs' },
+      { id: 'rate_limits', label: 'Rate Limits & Quotas', href: '/admin?tab=settings' },
     ],
   },
   {
@@ -130,8 +210,22 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'Lock',
     isEnabled: true,
     pages: [
-      { id: 'audit', label: 'Audit Logs', href: '/admin?tab=audit' },
-      { id: 'sessions', label: 'Active Sessions', href: '/admin?tab=security' },
+      { id: 'audit_logs', label: 'Security Audit Trail', href: '/admin?tab=audit' },
+      { id: 'security_sessions', label: 'Active Sessions & MFA', href: '/admin?tab=dashboard' },
+      { id: 'policies', label: 'Security Policies & Rules', href: '/admin?tab=settings' },
+      { id: 'compliance', label: 'Data Residency & GDPR', href: '/organization?tab=general' },
+    ],
+  },
+  {
+    key: 'moderation',
+    label: 'Content Moderation & Safety',
+    icon: 'ShieldAlert',
+    isEnabled: true,
+    pages: [
+      { id: 'mod_queue', label: 'Moderation Queue', href: '/admin?tab=moderation' },
+      { id: 'flagged_assets', label: 'Flagged Assets & Templates', href: '/admin?tab=moderation&filter=assets' },
+      { id: 'prompt_safety', label: 'Prompt Safety Violations', href: '/admin?tab=moderation&filter=prompts' },
+      { id: 'dmca', label: 'DMCA & Takedown Notices', href: '/admin?tab=moderation&filter=dmca' },
     ],
   },
   {
@@ -140,18 +234,23 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'BarChart3',
     isEnabled: true,
     pages: [
-      { id: 'overview', label: 'Usage Analytics', href: '/admin?tab=dashboard' },
-      { id: 'activity', label: 'Activity Logs', href: '/admin?tab=audit' },
+      { id: 'overview_metrics', label: 'Platform Overview & KPIs', href: '/admin?tab=dashboard' },
+      { id: 'studio_stats', label: 'Studio & Render Metrics', href: '/admin?tab=dashboard' },
+      { id: 'ai_analytics', label: 'AI Utilization Trends', href: '/admin?tab=dashboard' },
+      { id: 'user_growth', label: 'User Growth & Retention', href: '/admin?tab=audit' },
+      { id: 'health_reports', label: 'System Health Reports', href: '/admin?tab=health' },
     ],
   },
   {
     key: 'notifications',
-    label: 'Notifications',
+    label: 'Notifications & Alerts',
     icon: 'Bell',
     isEnabled: true,
     pages: [
       { id: 'center', label: 'Notification Center', href: '/notifications' },
-      { id: 'preferences', label: 'Preferences', href: '/settings?tab=notifications' },
+      { id: 'preferences', label: 'Alert Preferences', href: '/settings?tab=notifications' },
+      { id: 'announcements', label: 'System Announcements', href: '/admin?tab=settings' },
+      { id: 'delivery_logs', label: 'Email & Webhook Logs', href: '/organization?tab=webhooks' },
     ],
   },
   {
@@ -161,19 +260,22 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     isEnabled: true,
     pages: [
       { id: 'settings', label: 'System Settings', href: '/admin?tab=settings' },
-      { id: 'flags', label: 'Feature Flags', href: '/admin?tab=flags' },
-      { id: 'moderation', label: 'Moderation Flags', href: '/admin?tab=moderation' },
-      { id: 'health', label: 'System Health', href: '/admin?tab=health' },
+      { id: 'flags', label: 'Feature Flags & Toggles', href: '/admin?tab=flags' },
+      { id: 'health', label: 'System Health & Nodes', href: '/admin?tab=health' },
+      { id: 'database', label: 'Database Pools & Partitions', href: '/admin?tab=health' },
+      { id: 'maintenance', label: 'Maintenance & Backups', href: '/admin?tab=settings' },
     ],
   },
   {
     key: 'account',
-    label: 'My Account',
+    label: 'My Account & Profile',
     icon: 'User',
     isEnabled: true,
     pages: [
       { id: 'profile', label: 'Profile Information', href: '/settings' },
-      { id: 'settings', label: 'Security & Password', href: '/settings?tab=security' },
+      { id: 'security_pwd', label: 'Password & Security (2FA)', href: '/settings?tab=security' },
+      { id: 'notif_settings', label: 'Notification Preferences', href: '/settings?tab=notifications' },
+      { id: 'personal_tokens', label: 'Personal API Tokens', href: '/organization?tab=keys' },
     ],
   },
 ];
@@ -190,12 +292,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Expand/collapse state per section with localStorage persistence
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
-    if (typeof window === 'undefined') return { dashboard: true, projects: true, editor: true };
+    if (typeof window === 'undefined') return { dashboard: true, editor: true, ai_animate: true, projects: true };
     try {
       const saved = localStorage.getItem('ap_sidebar_expanded_sections');
       if (saved) return JSON.parse(saved);
     } catch {}
-    return { dashboard: true, projects: true, editor: true, organizations: true };
+    return { dashboard: true, editor: true, ai_animate: true, projects: true, assets: true };
   });
 
   // Query dynamic role-based dashboard navigation configuration from backend
@@ -233,6 +335,32 @@ export function AppShell({ children }: { children: ReactNode }) {
     // Filter by allowed role configuration
     return source.filter((sec) => sec.isEnabled);
   }, [configData, user]);
+
+  // Auto-expand section containing current route
+  useEffect(() => {
+    for (const sec of activeSections) {
+      const isCurrent = sec.pages.some((p) => {
+        const [baseHref] = p.href.split('?');
+        return path === baseHref;
+      });
+      if (isCurrent && !expanded[sec.key]) {
+        setExpanded((prev) => ({ ...prev, [sec.key]: true }));
+      }
+    }
+  }, [path, activeSections]);
+
+  const isPageActive = (href: string) => {
+    if (path === href) return true;
+    const [baseHref, query] = href.split('?');
+    if (path !== baseHref) return false;
+    if (typeof window !== 'undefined') {
+      if (query) {
+        return window.location.search.includes(query);
+      }
+      return !window.location.search;
+    }
+    return path === baseHref;
+  };
 
   if (!ready || !user) {
     return (
@@ -279,7 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {activeSections.map((section) => {
           const Icon = ICON_MAP[section.icon] || LayoutDashboard;
           const isExpanded = Boolean(expanded[section.key]);
-          const hasActiveChild = section.pages.some((p) => path === p.href || (p.href !== '/dashboard' && path.startsWith(p.href)));
+          const hasActiveChild = section.pages.some((p) => isPageActive(p.href) || (path !== '/dashboard' && path === p.href.split('?')[0]));
 
           return (
             <div key={section.key} className="rounded-lg border border-ink-900/60 bg-ink-900/30 overflow-hidden">
@@ -314,7 +442,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {isExpanded && (
                 <div className="mt-0.5 space-y-0.5 pb-1 pl-6 pr-1 pt-0.5 border-l border-ink-800/80 ml-4.5 my-1">
                   {section.pages.map((page) => {
-                    const active = path === page.href || (page.href !== '/dashboard' && path.startsWith(page.href));
+                    const active = isPageActive(page.href);
                     return (
                       <Link
                         key={page.id}
