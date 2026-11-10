@@ -37,7 +37,7 @@ export default function LandingPage() {
   const [isPlaying, setIsPlaying] = useState(true);
 
   return (
-    <div className="min-h-screen flex flex-col bg-ink-950 text-white selection:bg-brand-500/30 selection:text-brand-200">
+    <div className="min-h-screen flex flex-col bg-ink-950 text-mist-100 selection:bg-brand-500/30 selection:text-brand-500 dark:selection:text-brand-200">
       {/* Global Production Header */}
       <SiteHeader />
 
@@ -52,11 +52,11 @@ export default function LandingPage() {
 
           <Container className="relative z-10 text-center space-y-8">
             {/* Version Announcement Pill */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3.5 py-1.5 text-xs font-medium text-brand-300 shadow-sm backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3.5 py-1.5 text-xs font-medium text-brand-600 dark:text-brand-300 shadow-sm backdrop-blur-md">
               <span className="flex h-2 w-2 rounded-full bg-brand-400 animate-pulse" />
               <span>AnimatePro 2.0 Studio is Live</span>
               <span className="text-mist-500">&middot;</span>
-              <Link href="/editor" className="flex items-center gap-1 hover:text-white transition-colors">
+              <Link href="/editor" className="flex items-center gap-1 hover:text-mist-100 transition-colors">
                 <span>Try the Editor</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
@@ -66,7 +66,7 @@ export default function LandingPage() {
             <h1 className="mx-auto max-w-4xl font-display text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-[1.08]">
               Set two keyframes.{' '}
               <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-brand-300 via-white to-key-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-brand-600 via-mist-100 to-key-500 dark:from-brand-300 dark:via-white dark:to-key-400 bg-clip-text text-transparent">
                 We handle every frame between.
               </span>
             </h1>
@@ -145,7 +145,7 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => setIsPlaying(!isPlaying)}
-                    className="flex items-center gap-1.5 rounded bg-ink-800 px-2.5 py-1 text-xs font-medium text-white hover:bg-ink-700 transition-colors"
+                    className="flex items-center gap-1.5 rounded bg-ink-800 px-2.5 py-1 text-xs font-medium text-mist-100 hover:bg-ink-700 transition-colors"
                   >
                     {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                     <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -315,19 +315,19 @@ export default function LandingPage() {
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-mist-400">Position X / Y</span>
-                      <span className="font-mono text-white bg-ink-800 px-2 py-0.5 rounded text-[11px]">380 &middot; 142</span>
+                      <span className="font-mono text-mist-100 bg-ink-800 px-2 py-0.5 rounded text-[11px]">380 &middot; 142</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-mist-400">Scale X / Y</span>
-                      <span className="font-mono text-white bg-ink-800 px-2 py-0.5 rounded text-[11px]">1.00 &middot; 1.00</span>
+                      <span className="font-mono text-mist-100 bg-ink-800 px-2 py-0.5 rounded text-[11px]">1.00 &middot; 1.00</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-mist-400">Rotation</span>
-                      <span className="font-mono text-white bg-ink-800 px-2 py-0.5 rounded text-[11px]">32.0&deg;</span>
+                      <span className="font-mono text-mist-100 bg-ink-800 px-2 py-0.5 rounded text-[11px]">32.0&deg;</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-mist-400">Opacity</span>
-                      <span className="font-mono text-white bg-ink-800 px-2 py-0.5 rounded text-[11px]">100%</span>
+                      <span className="font-mono text-mist-100 bg-ink-800 px-2 py-0.5 rounded text-[11px]">100%</span>
                     </div>
                   </div>
 
@@ -336,7 +336,7 @@ export default function LandingPage() {
                       Easing Curve
                     </span>
                     <div className="rounded-lg border border-brand-500/40 bg-brand-500/10 p-2 space-y-1">
-                      <div className="flex items-center justify-between text-brand-300 font-semibold">
+                      <div className="flex items-center justify-between text-brand-600 dark:text-brand-300 font-semibold">
                         <span>ease_in_out</span>
                         <span className="text-[10px]">Custom Cubic</span>
                       </div>
@@ -352,7 +352,7 @@ export default function LandingPage() {
               <div className="border-t border-ink-700 bg-ink-900 p-3 space-y-2">
                 <div className="flex items-center justify-between text-[11px] text-mist-400 pb-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold text-white">00:01:24</span>
+                    <span className="font-mono font-semibold text-mist-100">00:01:24</span>
                     <span className="text-mist-600">/ 00:10:00</span>
                   </div>
                   <div className="flex gap-4 font-mono text-[10px] text-mist-500">
@@ -503,10 +503,10 @@ export default function LandingPage() {
           <Container>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div className="space-y-2">
-                <span className="font-display text-xs font-semibold uppercase tracking-wider text-brand-400">
+                <span className="font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400">
                   Kickstart Your Workflow
                 </span>
-                <h3 className="font-display text-3xl font-bold tracking-tight text-white">
+                <h3 className="font-display text-3xl font-bold tracking-tight text-mist-100">
                   Pre-built animation templates.
                 </h3>
                 <p className="text-sm text-mist-400 max-w-lg">
@@ -526,7 +526,7 @@ export default function LandingPage() {
               {/* Template Card 1 */}
               <div className="panel overflow-hidden group hover:border-brand-500/50 transition-colors">
                 <div className="aspect-video bg-ink-950 flex items-center justify-center relative overflow-hidden">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/20 text-brand-300 group-hover:scale-110 transition-transform">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/20 text-brand-500 dark:text-brand-300 group-hover:scale-110 transition-transform">
                     <Film className="h-8 w-8" />
                   </div>
                   <span className="absolute bottom-2 right-2 rounded bg-ink-900/90 px-2 py-0.5 text-[10px] font-mono text-mist-400">
@@ -534,14 +534,14 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <div className="p-4 space-y-2">
-                  <h4 className="font-semibold text-sm text-white group-hover:text-brand-300 transition-colors">
+                  <h4 className="font-semibold text-sm text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
                     Character Walk Cycle Rig
                   </h4>
                   <p className="text-xs text-mist-400">
                     Pre-rigged humanoid joints with looping walk cycle keyframes and secondary motion on arms and head.
                   </p>
                   <div className="pt-2">
-                    <Link href="/templates" className="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+                    <Link href="/templates" className="text-xs font-semibold text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 flex items-center gap-1">
                       <span>Use template &rarr;</span>
                     </Link>
                   </div>
@@ -551,7 +551,7 @@ export default function LandingPage() {
               {/* Template Card 2 */}
               <div className="panel overflow-hidden group hover:border-brand-500/50 transition-colors">
                 <div className="aspect-video bg-ink-950 flex items-center justify-center relative overflow-hidden">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-key-500/20 text-key-400 group-hover:scale-110 transition-transform">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-key-500/20 text-key-500 dark:text-key-400 group-hover:scale-110 transition-transform">
                     <Sparkles className="h-8 w-8" />
                   </div>
                   <span className="absolute bottom-2 right-2 rounded bg-ink-900/90 px-2 py-0.5 text-[10px] font-mono text-mist-400">
@@ -559,14 +559,14 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <div className="p-4 space-y-2">
-                  <h4 className="font-semibold text-sm text-white group-hover:text-brand-300 transition-colors">
+                  <h4 className="font-semibold text-sm text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
                     Social Media Lower Thirds
                   </h4>
                   <p className="text-xs text-mist-400">
                     Snappy text intro badges with ease-out springs and neon border reveals tailored for Reels and Shorts.
                   </p>
                   <div className="pt-2">
-                    <Link href="/templates" className="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+                    <Link href="/templates" className="text-xs font-semibold text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 flex items-center gap-1">
                       <span>Use template &rarr;</span>
                     </Link>
                   </div>
@@ -584,14 +584,14 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <div className="p-4 space-y-2">
-                  <h4 className="font-semibold text-sm text-white group-hover:text-brand-300 transition-colors">
+                  <h4 className="font-semibold text-sm text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
                     Product UI Explainer Transitions
                   </h4>
                   <p className="text-xs text-mist-400">
                     Smooth UI card slide-ins, simulated cursor clicks, and camera zooms for modern SaaS feature demos.
                   </p>
                   <div className="pt-2">
-                    <Link href="/templates" className="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+                    <Link href="/templates" className="text-xs font-semibold text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 flex items-center gap-1">
                       <span>Use template &rarr;</span>
                     </Link>
                   </div>
@@ -621,7 +621,7 @@ export default function LandingPage() {
                       <Users className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-white">Workspace Role Permissions</h4>
+                      <h4 className="font-semibold text-mist-100">Workspace Role Permissions</h4>
                       <p className="text-mist-400 mt-0.5">Control access with Owner, Admin, Editor, and Viewer permissions enforced via PostgreSQL row-level security.</p>
                     </div>
                   </div>
@@ -631,7 +631,7 @@ export default function LandingPage() {
                       <MessageSquare className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-white">Pinned Timeline Comments</h4>
+                      <h4 className="font-semibold text-mist-100">Pinned Timeline Comments</h4>
                       <p className="text-mist-400 mt-0.5">Leave actionable feedback attached to exact milliseconds on the animation timeline.</p>
                     </div>
                   </div>
@@ -641,7 +641,7 @@ export default function LandingPage() {
                       <ShieldCheck className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-white">Enterprise SSO & SCIM Provisioning</h4>
+                      <h4 className="font-semibold text-mist-100">Enterprise SSO & SCIM Provisioning</h4>
                       <p className="text-mist-400 mt-0.5">Support for SAML/OIDC identity providers, automated user sync tokens, and scoped API keys.</p>
                     </div>
                   </div>
@@ -651,7 +651,7 @@ export default function LandingPage() {
               {/* Team Graphic Card */}
               <div className="panel p-6 sm:p-8 bg-ink-900 space-y-4 border-ink-700">
                 <div className="flex items-center justify-between pb-3 border-b border-ink-800">
-                  <span className="font-display text-sm font-semibold text-white">Active Workspace: Studio Team</span>
+                  <span className="font-display text-sm font-semibold text-mist-100">Active Workspace: Studio Team</span>
                   <span className="rounded bg-ok/10 text-ok px-2 py-0.5 text-xs font-mono font-medium">Enterprise RLS</span>
                 </div>
 
@@ -662,7 +662,7 @@ export default function LandingPage() {
                         JD
                       </div>
                       <div>
-                        <span className="block font-semibold text-xs text-white">Jessica Diaz</span>
+                        <span className="block font-semibold text-xs text-mist-100">Jessica Diaz</span>
                         <span className="block text-[11px] text-mist-400">jessica@studio.example</span>
                       </div>
                     </div>
@@ -677,7 +677,7 @@ export default function LandingPage() {
                         MK
                       </div>
                       <div>
-                        <span className="block font-semibold text-xs text-white">Marcus Kim</span>
+                        <span className="block font-semibold text-xs text-mist-100">Marcus Kim</span>
                         <span className="block text-[11px] text-mist-400">marcus@studio.example</span>
                       </div>
                     </div>
@@ -705,7 +705,7 @@ export default function LandingPage() {
               {/* Glow light */}
               <div className="absolute top-0 right-1/4 h-64 w-64 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
 
-              <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl text-white max-w-2xl mx-auto leading-tight">
+              <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl text-mist-100 dark:text-white max-w-2xl mx-auto leading-tight">
                 Ready to bring your 2D ideas into motion?
               </h2>
 

@@ -9,15 +9,19 @@ import {
   LogOut, 
   Settings, 
   ShieldCheck, 
-  User as UserIcon 
+  User as UserIcon,
+  Sun,
+  Moon 
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth';
 import { session } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 
 export function HeaderProfile() {
   const { user, orgs, orgId, signOut, setOrg } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -129,11 +133,11 @@ export function HeaderProfile() {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="truncate font-semibold text-sm text-white" title={user.displayName}>
+                <span className="truncate font-semibold text-sm text-mist-100" title={user.displayName}>
                   {user.displayName}
                 </span>
                 {user.isSuperAdmin ? (
-                  <span className="rounded bg-brand-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-brand-300">
+                  <span className="rounded bg-brand-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-brand-500 dark:text-brand-300">
                     Super Admin
                   </span>
                 ) : user.roles?.[0] ? (
@@ -155,7 +159,7 @@ export function HeaderProfile() {
                       router.refresh();
                       window.location.reload();
                     }}
-                    className="rounded bg-ink-700 px-1.5 py-0.5 text-[11px] text-white border border-ink-600 focus:outline-none cursor-pointer max-w-[130px] truncate"
+                    className="rounded bg-ink-700 px-1.5 py-0.5 text-[11px] text-mist-100 border border-ink-600 focus:outline-none cursor-pointer max-w-[130px] truncate"
                   >
                     {orgs.map((o) => (
                       <option key={o.id} value={o.id}>
@@ -179,7 +183,7 @@ export function HeaderProfile() {
             <Link
               href="/dashboard"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-white"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
               role="menuitem"
             >
               <LayoutDashboard className="h-4 w-4 text-mist-400" />
@@ -189,7 +193,7 @@ export function HeaderProfile() {
             <Link
               href="/settings?tab=profile"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-white"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
               role="menuitem"
             >
               <UserIcon className="h-4 w-4 text-mist-400" />
@@ -199,7 +203,7 @@ export function HeaderProfile() {
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-white"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
               role="menuitem"
             >
               <Settings className="h-4 w-4 text-mist-400" />
@@ -210,13 +214,31 @@ export function HeaderProfile() {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-amber-300 transition-colors hover:bg-amber-500/10"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-amber-500 dark:text-amber-300 transition-colors hover:bg-amber-500/10"
                 role="menuitem"
               >
-                <ShieldCheck className="h-4 w-4 text-amber-400" />
+                <ShieldCheck className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                 <span>Admin Portal</span>
               </Link>
             )}
+
+            {/* Quick Theme Switcher */}
+            <button
+              type="button"
+              onClick={() => toggleTheme()}
+              className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
+              role="menuitem"
+            >
+              <div className="flex items-center gap-2.5">
+                {theme === 'dark' ? (
+                  <Moon className="h-4 w-4 text-brand-300" />
+                ) : (
+                  <Sun className="h-4 w-4 text-amber-500" />
+                )}
+                <span>Theme</span>
+              </div>
+              <span className="text-[10px] text-mist-500 capitalize">{theme} Mode</span>
+            </button>
           </div>
 
           <div className="my-1.5 h-px bg-ink-700/80" />

@@ -20,6 +20,7 @@ import {
   Zap
 } from 'lucide-react';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { useAuth } from '@/lib/auth';
@@ -136,16 +137,18 @@ export default function FeaturesPage() {
   const { user, ready } = useAuth();
   const isLoggedIn = Boolean(ready && user);
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Header Banner */}
       <section className="relative overflow-hidden pt-20 pb-20 md:pt-28 md:pb-28 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.15),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Features & Tooling
           </span>
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             Every Tool You Need to Animate at 60 FPS
           </h1>
           <p className="mt-5 text-base sm:text-lg text-mist-300 max-w-2xl mx-auto leading-relaxed">
@@ -197,7 +200,7 @@ export default function FeaturesPage() {
                       </span>
                     </div>
 
-                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-mist-100 dark:text-white tracking-tight">
                       {pillar.title}
                     </h2>
 
@@ -217,7 +220,7 @@ export default function FeaturesPage() {
                     <div className="pt-3">
                       <Link
                         href="/editor"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-500 dark:text-brand-300 hover:text-mist-100 transition-colors"
                       >
                         <span>Try this feature in the editor</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -340,7 +343,7 @@ export default function FeaturesPage() {
       {/* Bottom CTA Banner */}
       <section className="py-20 border-t border-ink-800 bg-ink-900/40">
         <Container className="text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-mist-100 dark:text-white">
             Experience the Tools Live in the Studio
           </h2>
           <p className="mt-3 text-sm text-mist-400 max-w-lg mx-auto">
@@ -356,7 +359,7 @@ export default function FeaturesPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

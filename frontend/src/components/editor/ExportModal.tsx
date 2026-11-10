@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, Film, Sparkles, FileCode, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { Download, Film, Sparkles, FileCode, Image as ImageIcon, CheckCircle2, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge, Field, Meter, Modal, Spinner, statusTone, errMsg } from '../ui';
@@ -316,7 +317,13 @@ export function ExportModal({ open, onClose }: { open: boolean; onClose: () => v
             <h3 className="text-sm font-semibold text-white">
               {cur ? 'Current Export' : 'Recent Exports'}
             </h3>
-            <span className="text-[11px] font-mono text-mist-500">Local Download Ready</span>
+            <Link
+              href="/projects?tab=exports"
+              className="text-xs text-brand-400 hover:text-brand-300 flex items-center gap-1 font-medium transition-colors"
+            >
+              <span>Full Render Queue</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
           </div>
 
           <ul className="space-y-2 max-h-[340px] overflow-y-auto pr-1">

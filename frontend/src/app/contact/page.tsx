@@ -15,11 +15,15 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { Spinner } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 
 export default function ContactPage() {
+  const { user, ready } = useAuth();
+  const isLoggedIn = Boolean(ready && user);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('support');
@@ -27,28 +31,41 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
 
-    // Simulate reliable dispatch
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, topic, message }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed to send message. Please try again or email support@animatepro.studio');
+      }
       setSubmitted(true);
       toast.success('Your message has been sent to our studio team!');
-    }, 700);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to submit contact form');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Hero Header */}
       <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-16 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.14),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Contact & Support
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             Get in Touch with the AnimatePro Team
           </h1>
           <p className="mt-4 text-sm sm:text-base text-mist-300 max-w-xl mx-auto leading-relaxed">
@@ -64,7 +81,7 @@ export default function ContactPage() {
             {/* Left: Contact Channels info */}
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <h2 className="font-display text-xl font-bold text-white">Direct Studio Channels</h2>
+                <h2 className="font-display text-xl font-bold text-mist-100">Direct Studio Channels</h2>
                 <p className="mt-1 text-xs text-mist-400 leading-relaxed">
                   Connect with the right engineering or creative specialist for your team.
                 </p>
@@ -72,33 +89,33 @@ export default function ContactPage() {
 
               <div className="space-y-4">
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-mist-100">
                     <Mail className="h-4 w-4 text-brand-400" />
                     <span>Technical Support</span>
                   </div>
                   <p className="text-xs text-mist-400">
                     Troubleshooting editor bugs, canvas performance, or export failures.
                   </p>
-                  <span className="font-mono text-[11px] text-brand-300 block pt-1">
+                  <span className="font-mono text-[11px] text-brand-500 dark:text-brand-300 block pt-1">
                     support@animatepro.studio
                   </span>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                    <Building2 className="h-4 w-4 text-amber-400" />
+                  <div className="flex items-center gap-2 text-xs font-semibold text-mist-100">
+                    <Building2 className="h-4 w-4 text-amber-500" />
                     <span>Enterprise & Custom Licensing</span>
                   </div>
                   <p className="text-xs text-mist-400">
                     SAML SSO setup, custom seat allocations, and dedicated rendering servers.
                   </p>
-                  <span className="font-mono text-[11px] text-amber-300 block pt-1">
+                  <span className="font-mono text-[11px] text-amber-600 dark:text-amber-300 block pt-1">
                     sales@animatepro.studio
                   </span>
                 </div>
 
                 <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-mist-100">
                     <Clock className="h-4 w-4 text-ok" />
                     <span>Response Commitment</span>
                   </div>
@@ -127,9 +144,9 @@ export default function ContactPage() {
                     <div className="w-14 h-14 rounded-full bg-ok/15 text-ok mx-auto flex items-center justify-center border border-ok/30">
                       <CheckCircle2 className="h-8 w-8" />
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-white">Message Received!</h3>
+                    <h3 className="font-display text-2xl font-bold text-mist-100">Message Received!</h3>
                     <p className="text-xs text-mist-400 max-w-sm mx-auto leading-relaxed">
-                      Thank you for reaching out, <strong className="text-white">{name}</strong>. A member of our studio team will follow up at <strong className="text-white">{email}</strong> shortly.
+                      Thank you for reaching out, <strong className="text-mist-100">{name}</strong>. A member of our studio team will follow up at <strong className="text-mist-100">{email}</strong> shortly.
                     </p>
                     <div className="pt-4">
                       <button
@@ -147,7 +164,7 @@ export default function ContactPage() {
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-white">Send Us a Direct Note</h3>
+                      <h3 className="font-display text-lg font-bold text-mist-100">Send Us a Direct Note</h3>
                       <p className="text-mist-400 text-xs mt-0.5">
                         Fill in your details below and our team will get right back to you.
                       </p>
@@ -162,7 +179,7 @@ export default function ContactPage() {
                           placeholder="e.g. Maya Lin"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-white placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                          className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-mist-100 placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                       </div>
 
@@ -174,7 +191,7 @@ export default function ContactPage() {
                           placeholder="name@company.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-white placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                          className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-mist-100 placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                       </div>
                     </div>
@@ -184,7 +201,7 @@ export default function ContactPage() {
                       <select
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
-                        className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-white focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full rounded-xl border border-ink-700 bg-ink-950 px-3.5 py-2.5 text-xs text-mist-100 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                       >
                         <option value="support">Technical Support & Studio Bugs</option>
                         <option value="enterprise">Enterprise Sales & Custom Quotas</option>
@@ -202,7 +219,7 @@ export default function ContactPage() {
                         placeholder="Describe your workflow questions or requirements in detail..."
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        className="w-full rounded-xl border border-ink-700 bg-ink-950 p-3.5 text-xs text-white placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full rounded-xl border border-ink-700 bg-ink-950 p-3.5 text-xs text-mist-100 placeholder-mist-600 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                       />
                     </div>
 
@@ -232,7 +249,7 @@ export default function ContactPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

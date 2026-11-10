@@ -7,16 +7,19 @@ import { Badge, Field, PageHeader, PageLoader, Spinner, Tabs, errMsg } from '@/c
 import { api, session } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { NOTIF_DESC, NOTIF_LABEL } from '@/lib/notif';
+import { useTheme } from '@/lib/theme';
+import { Sun, Moon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 function SettingsContent() {
   const sp = useSearchParams();
   const tabParam = sp?.get('tab');
-  const [tab, setTab] = useState<'profile' | 'security' | 'notifications'>(
-    tabParam === 'security' || tabParam === 'notifications' ? tabParam : 'profile'
+  const [tab, setTab] = useState<'profile' | 'appearance' | 'security' | 'notifications'>(
+    tabParam === 'appearance' || tabParam === 'security' || tabParam === 'notifications' ? tabParam : 'profile'
   );
 
   useEffect(() => {
-    if (tabParam === 'profile' || tabParam === 'security' || tabParam === 'notifications') {
+    if (tabParam === 'profile' || tabParam === 'appearance' || tabParam === 'security' || tabParam === 'notifications') {
       setTab(tabParam);
     }
   }, [tabParam]);
@@ -24,8 +27,20 @@ function SettingsContent() {
   return (
     <>
       <PageHeader title="Account & Profile Settings" />
-      <Tabs tabs={[{ id: 'profile', label: 'Profile' }, { id: 'security', label: 'Security' }, { id: 'notifications', label: 'Notifications' }]} value={tab} onChange={setTab} />
-      {tab === 'profile' && <Profile />}{tab === 'security' && <Security />}{tab === 'notifications' && <Prefs />}
+      <Tabs
+        tabs={[
+          { id: 'profile', label: 'Profile' },
+          { id: 'appearance', label: 'Appearance' },
+          { id: 'security', label: 'Security' },
+          { id: 'notifications', label: 'Notifications' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'profile' && <Profile />}
+      {tab === 'appearance' && <Appearance />}
+      {tab === 'security' && <Security />}
+      {tab === 'notifications' && <Prefs />}
     </>
   );
 }
@@ -100,5 +115,68 @@ function Prefs() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function Appearance() {
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <div className="panel max-w-lg space-y-5 p-5">
+      <div>
+        <h3 className="font-display text-lg font-semibold text-mist-100">Theme Preference</h3>
+        <p className="mt-1 text-sm text-mist-500">
+          Choose how AnimatePro looks to you. Light Mode is the default theme for all new sessions.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {/* Light Mode Selection */}
+        <button
+          type="button"
+          onClick={() => setTheme('light')}
+          className={cn(
+            'flex flex-col items-start gap-3 rounded-xl border p-4 text-left transition-all',
+            theme === 'light'
+              ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/30'
+              : 'border-ink-600 bg-ink-800 hover:border-ink-500'
+          )}
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+            <Sun className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-sm text-mist-100">Light Mode</span>
+              {theme === 'light' && <Badge tone="brand">Active</Badge>}
+            </div>
+            <p className="mt-1 text-xs text-mist-500">Clean, bright interface with crisp contrast.</p>
+          </div>
+        </button>
+
+        {/* Dark Mode Selection */}
+        <button
+          type="button"
+          onClick={() => setTheme('dark')}
+          className={cn(
+            'flex flex-col items-start gap-3 rounded-xl border p-4 text-left transition-all',
+            theme === 'dark'
+              ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/30'
+              : 'border-ink-600 bg-ink-800 hover:border-ink-500'
+          )}
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/15 text-brand-400">
+            <Moon className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-sm text-mist-100">Dark Mode</span>
+              {theme === 'dark' && <Badge tone="brand">Active</Badge>}
+            </div>
+            <p className="mt-1 text-xs text-mist-500">Sleek dark theme optimized for low-light animation sessions.</p>
+          </div>
+        </button>
+      </div>
+    </div>
   );
 }

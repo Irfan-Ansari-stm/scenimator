@@ -1,17 +1,38 @@
 const { withTransaction } = require('../../db/context');
 const ApiError = require('../../utils/ApiError');
 
-async function listProjects(userId, orgId, { isTemplate, isArchived, limit, offset }) {
-  const conditions = ['org_id = $1', 'deleted_at IS NULL'];
+async function listProjects(userId, orgId, { isTemplate, isArchived, filter, isTrash, limit, offset }) {
+  const conditions = ['p.org_id = $1'];
   const values = [orgId];
-  if (isTemplate !== undefined) { values.push(isTemplate); conditions.push(`is_template = $${values.length}`); }
-  if (isArchived !== undefined) { values.push(isArchived); conditions.push(`is_archived = $${values.length}`); }
-  values.push(limit, offset);
+
+  if (isTrash) {
+    conditions.push('p.deleted_at IS NOT NULL');
+  } else {
+    conditions.push('p.deleted_at IS NULL');
+  }
+
+  if (isTemplate !== undefined) {
+    values.push(isTemplate);
+    conditions.push(`p.is_template = $${values.length}`);
+  }
+  if (isArchived !== undefined) {
+    values.push(isArchived);
+    conditions.push(`p.is_archived = $${values.length}`);
+  }
+  if (filter === 'shared') {
+    values.push(userId);
+    conditions.push(`p.owner_id != $${values.length}`);
+  }
+
+  values.push(limit || 50, offset || 0);
 
   const { rows } = await withTransaction({ userId, orgId }, (client) =>
     client.query(
-      `SELECT * FROM app.projects WHERE ${conditions.join(' AND ')}
-       ORDER BY last_opened_at DESC NULLS LAST, created_at DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
+      `SELECT p.*, u.display_name AS owner_name, u.email AS owner_email
+       FROM app.projects p
+       LEFT JOIN app.users u ON u.id = p.owner_id
+       WHERE ${conditions.join(' AND ')}
+       ORDER BY p.last_opened_at DESC NULLS LAST, p.created_at DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
       values
     )
   );
@@ -228,7 +249,52 @@ async function listPublicTemplates(userId, { category, limit, offset }) {
   return rows;
 }
 
+async function listAllOrgVersions(userId, orgId) {
+  const { rows } = await withTransaction({ userId, orgId }, (client) =>
+    client.query(
+      `SELECT v.id, v.project_id, v.label, v.created_at, p.name AS project_name, u.display_name AS creator_name
+       FROM app.project_versions v
+       JOIN app.projects p ON p.id = v.project_id
+       LEFT JOIN app.users u ON u.id = v.created_by
+       WHERE p.org_id = $1
+       ORDER BY v.created_at DESC LIMIT 100`,
+      [orgId]
+    )
+  );
+  return rows;
+}
+
+async function restoreVersion(userId, orgId, versionId) {
+  return withTransaction({ userId, orgId }, async (client) => {
+    const vRes = await client.query(
+      `SELECT v.* FROM app.project_versions v
+       JOIN app.projects p ON p.id = v.project_id
+       WHERE v.id = $1 AND p.org_id = $2`,
+      [versionId, orgId]
+    );
+    if (vRes.rows.length === 0) throw ApiError.notFound('Version snapshot not found.');
+    const v = vRes.rows[0];
+    const snapshot = typeof v.snapshot === 'string' ? JSON.parse(v.snapshot) : v.snapshot;
+    if (snapshot && snapshot.project) {
+      await client.query(
+        `UPDATE app.projects SET name = $1, canvas_width = $2, canvas_height = $3, frame_rate = $4, duration_ms = $5, updated_at = now()
+         WHERE id = $6`,
+        [snapshot.project.name, snapshot.project.canvas_width, snapshot.project.canvas_height, snapshot.project.frame_rate, snapshot.project.duration_ms, v.project_id]
+      );
+    }
+    return { success: true, message: `Project restored to version snapshot "${v.label || 'Snapshot'}"` };
+  });
+}
+
+async function restoreProject(userId, orgId, id) {
+  const { rowCount } = await withTransaction({ userId, orgId }, (client) =>
+    client.query(`UPDATE app.projects SET deleted_at = NULL WHERE id = $1 AND org_id = $2`, [id, orgId])
+  );
+  if (rowCount === 0) throw ApiError.notFound('Project not found in trash.');
+  return { success: true };
+}
+
 module.exports = {
   listProjects, createProject, getProject, touchLastOpened, updateProject, deleteProject, duplicateProject,
-  createVersion, listVersions, publishTemplate, listPublicTemplates,
+  createVersion, listVersions, listAllOrgVersions, restoreVersion, restoreProject, publishTemplate, listPublicTemplates,
 };

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { HeaderProfile } from '@/components/HeaderProfile';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
@@ -203,8 +204,8 @@ export function SiteHeader() {
                 className={cn(
                   'flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors',
                   openDropdown === 'product'
-                    ? 'text-white bg-ink-800'
-                    : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                    ? 'text-mist-100 bg-ink-800'
+                    : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
                 )}
                 aria-expanded={openDropdown === 'product'}
                 aria-haspopup="menu"
@@ -233,7 +234,7 @@ export function SiteHeader() {
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-xs text-white group-hover:text-brand-300 transition-colors truncate">
+                            <span className="font-semibold text-xs text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors truncate">
                               {item.title}
                             </span>
                             {item.tag && (
@@ -259,8 +260,8 @@ export function SiteHeader() {
               className={cn(
                 'rounded-lg px-3 py-1.5 transition-colors',
                 pathname === '/features'
-                  ? 'text-white bg-ink-800'
-                  : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                  ? 'text-mist-100 bg-ink-800'
+                  : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
               )}
             >
               Features
@@ -271,8 +272,8 @@ export function SiteHeader() {
               className={cn(
                 'rounded-lg px-3 py-1.5 transition-colors',
                 pathname === '/how-it-works'
-                  ? 'text-white bg-ink-800'
-                  : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                  ? 'text-mist-100 bg-ink-800'
+                  : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
               )}
             >
               How It Works
@@ -283,8 +284,8 @@ export function SiteHeader() {
               className={cn(
                 'rounded-lg px-3 py-1.5 transition-colors',
                 pathname === '/templates'
-                  ? 'text-white bg-ink-800'
-                  : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                  ? 'text-mist-100 bg-ink-800'
+                  : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
               )}
             >
               Templates
@@ -295,8 +296,8 @@ export function SiteHeader() {
               className={cn(
                 'rounded-lg px-3 py-1.5 transition-colors',
                 pathname === '/pricing'
-                  ? 'text-white bg-ink-800'
-                  : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                  ? 'text-mist-100 bg-ink-800'
+                  : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
               )}
             >
               Pricing
@@ -310,8 +311,8 @@ export function SiteHeader() {
                 className={cn(
                   'flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors',
                   openDropdown === 'resources'
-                    ? 'text-white bg-ink-800'
-                    : 'text-mist-300 hover:text-white hover:bg-ink-800/50'
+                    ? 'text-mist-100 bg-ink-800'
+                    : 'text-mist-300 hover:text-mist-100 hover:bg-ink-800/50'
                 )}
                 aria-expanded={openDropdown === 'resources'}
                 aria-haspopup="menu"
@@ -339,7 +340,7 @@ export function SiteHeader() {
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <span className="font-semibold text-xs text-white group-hover:text-brand-300 transition-colors block truncate">
+                          <span className="font-semibold text-xs text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors block truncate">
                             {item.title}
                           </span>
                           <p className="text-[11px] text-mist-400 leading-tight mt-0.5">
@@ -357,13 +358,14 @@ export function SiteHeader() {
 
         {/* Right: Authentication-Aware Controls */}
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle />
           {isLoggedIn ? (
             <HeaderProfile />
           ) : (
             <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
-                className="text-xs font-semibold text-mist-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors hover:bg-ink-800/60"
+                className="text-xs font-semibold text-mist-300 hover:text-mist-100 px-3 py-1.5 rounded-lg transition-colors hover:bg-ink-800/60"
               >
                 Sign in
               </Link>
@@ -380,11 +382,12 @@ export function SiteHeader() {
 
         {/* Mobile Hamburger Toggle */}
         <div className="flex md:hidden items-center gap-2">
+          <ThemeToggle />
           {isLoggedIn && <HeaderProfile />}
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-lg p-2 text-mist-300 hover:bg-ink-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="rounded-lg p-2 text-mist-300 hover:bg-ink-800 hover:text-mist-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -401,7 +404,7 @@ export function SiteHeader() {
               <Link
                 href="/editor"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-white bg-brand-500/15 border border-brand-500/30"
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-600 dark:text-brand-300 bg-brand-500/15 border border-brand-500/30"
               >
                 <Film className="h-4 w-4 text-brand-300" />
                 <span>Launch Studio Editor</span>

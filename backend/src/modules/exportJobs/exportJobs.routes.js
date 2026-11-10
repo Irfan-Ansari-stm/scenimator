@@ -31,6 +31,11 @@ router.get('/projects/:projectId/export', requireAuth, requireOrgContext, async 
   res.json(await svc.listExportJobs(req.user.id, req.orgId, req.params.projectId, { limit, offset }));
 });
 
+router.get('/export/jobs', requireAuth, requireOrgContext, async (req, res) => {
+  const { limit, offset } = parsePagination(req.query);
+  res.json(await svc.listAllExportJobs(req.user.id, req.orgId, { limit, offset }));
+});
+
 router.get('/export/:id', requireAuth, requireOrgContext, async (req, res) => {
   res.json(await svc.getExportJob(req.user.id, req.orgId, req.params.id));
 });

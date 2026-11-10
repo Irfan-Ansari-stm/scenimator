@@ -25,11 +25,11 @@ export function SectionHeading({
       )}
     >
       {eyebrow && (
-        <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400">
+        <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400">
           {eyebrow}
         </span>
       )}
-      <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-white">
+      <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-mist-100 dark:text-white">
         {title}
       </h2>
       {subtitle && (
@@ -40,4 +40,3 @@ export function SectionHeading({
     </div>
   );
 }
-

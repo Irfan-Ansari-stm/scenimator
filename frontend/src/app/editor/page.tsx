@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   ArrowRight, 
   Clock, 
@@ -33,8 +33,10 @@ const PRESET_ICONS = {
   '4:5': Film,
 } as const;
 
-export default function EditorEmptyState() {
+function EditorEmptyStateContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const mode = searchParams.get('mode');
   const qc = useQueryClient();
   const { user, ready, orgId, orgs } = useAuth();
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -43,9 +45,9 @@ export default function EditorEmptyState() {
   // Authentication check
   useEffect(() => {
     if (ready && !user) {
-      router.replace('/login?next=/editor');
+      router.replace(mode ? `/login?next=/editor?mode=${mode}` : '/login?next=/editor');
     }
-  }, [ready, user, router]);
+  }, [ready, user, router, mode]);
 
   // Fetch recent projects
   const { data: projects, isLoading: projectsLoading } = useQuery({
@@ -53,6 +55,13 @@ export default function EditorEmptyState() {
     queryFn: () => api.projects.list({ limit: 6, isArchived: false, isTemplate: false }),
     enabled: Boolean(ready && user && orgId),
   });
+
+  // When user is authenticated, redirect directly into the Dashboard Studio Workspace
+  useEffect(() => {
+    if (ready && user) {
+      router.replace(`/dashboard?studio=${mode || 'canvas'}`);
+    }
+  }, [ready, user, mode, router]);
 
   // Fast direct project creation mutation
   const createMutation = useMutation({
@@ -69,7 +78,7 @@ export default function EditorEmptyState() {
     onSuccess: (newProject) => {
       qc.invalidateQueries({ queryKey: ['projects'] });
       toast.success(`Created "${newProject.name}"`);
-      router.push(`/editor/${newProject.id}`);
+      router.push(mode ? `/editor/${newProject.id}?mode=${mode}` : `/editor/${newProject.id}`);
     },
     onError: (err) => {
       setCreatingPreset(null);
@@ -97,7 +106,7 @@ export default function EditorEmptyState() {
   const isBusy = createMutation.isPending;
 
   return (
-    <div className="min-h-screen flex flex-col bg-ink-950 text-white">
+    <div className="min-h-screen flex flex-col bg-ink-950 text-mist-100">
       {/* Studio Top Navigation Bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-800 bg-ink-900/90 px-4 sm:px-6 backdrop-blur">
         <div className="flex items-center gap-4">
@@ -105,20 +114,20 @@ export default function EditorEmptyState() {
           <span className="hidden sm:inline-block h-4 w-px bg-ink-700" />
           <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-mist-400">
             <span className="text-mist-500">Workspace:</span>
-            <span className="font-medium text-white truncate max-w-[160px]">{currentOrg?.name ?? 'Studio'}</span>
+            <span className="font-medium text-mist-100 truncate max-w-[160px]">{currentOrg?.name ?? 'Studio'}</span>
           </span>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-mist-300 hover:text-white transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-mist-300 hover:text-mist-100 transition-colors"
           >
             Dashboard
           </Link>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-mist-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-mist-300 hover:text-mist-100 transition-colors"
           >
             All Projects
           </Link>
@@ -140,7 +149,7 @@ export default function EditorEmptyState() {
               <span>AnimatePro Studio Editor</span>
             </div>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-white">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-mist-100">
               Let&apos;s Get Started
             </h1>
 
@@ -171,7 +180,7 @@ export default function EditorEmptyState() {
 
               <Link
                 href="/projects"
-                className="btn-ghost !px-4 !py-2.5 text-sm font-medium text-mist-300 hover:text-white flex items-center gap-1.5"
+                className="btn-ghost !px-4 !py-2.5 text-sm font-medium text-mist-300 hover:text-mist-100 flex items-center gap-1.5"
               >
                 <FolderOpen className="h-4 w-4" />
                 <span>Open Existing Projects</span>
@@ -184,7 +193,7 @@ export default function EditorEmptyState() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold text-white">Choose a Canvas Preset</h2>
+              <h2 className="font-display text-lg font-semibold text-mist-100">Choose a Canvas Preset</h2>
               <p className="text-xs text-mist-400">Launch directly into the editor with preconfigured aspect ratios</p>
             </div>
             <Link
@@ -218,7 +227,7 @@ export default function EditorEmptyState() {
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-semibold text-sm text-white group-hover:text-brand-300 transition-colors">
+                  <h3 className="mt-3 font-semibold text-sm text-mist-100 group-hover:text-brand-300 transition-colors">
                     {preset.label}
                   </h3>
 
@@ -243,12 +252,12 @@ export default function EditorEmptyState() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-brand-400" />
-              <h2 className="font-display text-lg font-semibold text-white">Recent Projects</h2>
+              <h2 className="font-display text-lg font-semibold text-mist-100">Recent Projects</h2>
             </div>
             {projects && projects.length > 0 && (
               <Link
                 href="/projects"
-                className="text-xs font-medium text-mist-400 hover:text-white transition-colors"
+                className="text-xs font-medium text-mist-400 hover:text-mist-100 transition-colors"
               >
                 View all ({projects.length}) &rarr;
               </Link>
@@ -265,7 +274,7 @@ export default function EditorEmptyState() {
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-800 text-mist-400 border border-ink-700">
                 <FolderOpen className="h-7 w-7" />
               </div>
-              <h3 className="mt-4 font-display text-base font-semibold text-white">
+              <h3 className="mt-4 font-display text-base font-semibold text-mist-100">
                 No projects in this workspace yet
               </h3>
               <p className="mt-1.5 max-w-sm text-xs text-mist-400 leading-relaxed">
@@ -298,5 +307,19 @@ export default function EditorEmptyState() {
         onClose={() => setCustomModalOpen(false)}
       />
     </div>
+  );
+}
+
+export default function EditorEmptyState() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-ink-950">
+          <PageLoader />
+        </div>
+      }
+    >
+      <EditorEmptyStateContent />
+    </Suspense>
   );
 }

@@ -16,6 +16,7 @@ import {
   RotateCw
 } from 'lucide-react';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { useAuth } from '@/lib/auth';
@@ -67,16 +68,18 @@ export default function HowItWorksPage() {
   const { user, ready } = useAuth();
   const isLoggedIn = Boolean(ready && user);
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Header */}
       <section className="relative overflow-hidden pt-20 pb-20 md:pt-28 md:pb-28 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(110,86,255,0.16),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Studio Walkthrough
           </span>
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             From First Sketch to 4K Export in 5 Steps
           </h1>
           <p className="mt-5 text-base sm:text-lg text-mist-300 max-w-2xl mx-auto leading-relaxed">
@@ -122,7 +125,7 @@ export default function HowItWorksPage() {
                       </span>
                     </div>
 
-                    <h2 className="font-display text-2xl font-bold text-white tracking-tight">
+                    <h2 className="font-display text-2xl font-bold text-mist-100 dark:text-white tracking-tight">
                       {step.title}
                     </h2>
                     
@@ -175,34 +178,34 @@ export default function HowItWorksPage() {
 
           <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
             <div className="panel p-4 text-center space-y-2">
-              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-white shadow-sm">
+              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-mist-100 shadow-sm">
                 Space
               </kbd>
-              <div className="text-xs font-semibold text-white">Play / Pause</div>
+              <div className="text-xs font-semibold text-mist-100">Play / Pause</div>
               <div className="text-[11px] text-mist-400">Toggle 60 FPS playback</div>
             </div>
 
             <div className="panel p-4 text-center space-y-2">
-              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-white shadow-sm">
+              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-mist-100 shadow-sm">
                 ← / →
               </kbd>
-              <div className="text-xs font-semibold text-white">Step 1 Frame</div>
+              <div className="text-xs font-semibold text-mist-100">Step 1 Frame</div>
               <div className="text-[11px] text-mist-400">Move playhead frame by frame</div>
             </div>
 
             <div className="panel p-4 text-center space-y-2">
-              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-white shadow-sm">
+              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-mist-100 shadow-sm">
                 Ctrl + D
               </kbd>
-              <div className="text-xs font-semibold text-white">Duplicate Layer</div>
+              <div className="text-xs font-semibold text-mist-100">Duplicate Layer</div>
               <div className="text-[11px] text-mist-400">Clone selected element & rig</div>
             </div>
 
             <div className="panel p-4 text-center space-y-2">
-              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-white shadow-sm">
+              <kbd className="inline-block px-3 py-1.5 rounded bg-ink-800 border border-ink-600 font-mono text-xs text-mist-100 shadow-sm">
                 Ctrl + Z
               </kbd>
-              <div className="text-xs font-semibold text-white">Undo / Redo</div>
+              <div className="text-xs font-semibold text-mist-100">Undo / Redo</div>
               <div className="text-[11px] text-mist-400">Full undo history stack</div>
             </div>
           </div>
@@ -210,7 +213,7 @@ export default function HowItWorksPage() {
           <div className="mt-10 text-center">
             <Link
               href="/docs"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-500 dark:text-brand-300 hover:text-mist-100 transition-colors"
             >
               <span>View complete documentation and shortcuts reference</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -222,7 +225,7 @@ export default function HowItWorksPage() {
       {/* Ready CTA */}
       <section className="py-24">
         <Container className="text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-mist-100 dark:text-white">
             Ready to Try It Yourself?
           </h2>
           <p className="mt-3 text-sm text-mist-400 max-w-lg mx-auto">
@@ -238,7 +241,7 @@ export default function HowItWorksPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

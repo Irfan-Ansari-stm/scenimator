@@ -19,8 +19,8 @@ export function FeatureCard({
   iconTone = 'brand',
 }: FeatureCardProps) {
   const toneClasses = {
-    brand: 'bg-brand-500/15 text-brand-300 border-brand-500/30',
-    key: 'bg-key-500/15 text-key-400 border-key-500/30',
+    brand: 'bg-brand-500/15 text-brand-500 dark:text-brand-300 border-brand-500/30',
+    key: 'bg-key-500/15 text-key-500 dark:text-key-400 border-key-500/30',
     ok: 'bg-ok/15 text-ok border-ok/30',
   };
 
@@ -47,7 +47,7 @@ export function FeatureCard({
         )}
       </div>
 
-      <h3 className="font-display text-lg font-semibold text-white group-hover:text-brand-300 transition-colors">
+      <h3 className="font-display text-lg font-semibold text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
         {title}
       </h3>
 
@@ -57,4 +57,3 @@ export function FeatureCard({
     </div>
   );
 }
-

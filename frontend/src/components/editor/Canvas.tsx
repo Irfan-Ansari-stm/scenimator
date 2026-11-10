@@ -136,7 +136,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
       {/* Floating Canvas Controls Toolbar */}
       <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-ink-600 bg-ink-900/95 p-1 text-xs shadow-lg backdrop-blur-sm z-30">
         <button
-          className="rounded p-1.5 hover:bg-ink-700 text-mist-300 hover:text-white"
+          className="rounded p-1.5 hover:bg-ink-700 text-mist-300 hover:text-mist-100"
           onClick={() => bump(-0.1)}
           aria-label="Zoom out"
           title="Zoom out"
@@ -147,7 +147,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
           {Math.round(scale * 100)}%
         </span>
         <button
-          className="rounded p-1.5 hover:bg-ink-700 text-mist-300 hover:text-white"
+          className="rounded p-1.5 hover:bg-ink-700 text-mist-300 hover:text-mist-100"
           onClick={() => bump(0.1)}
           aria-label="Zoom in"
           title="Zoom in"
@@ -157,7 +157,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
         <button
           className={cn(
             'rounded p-1.5 hover:bg-ink-700 transition-colors',
-            zoom === 'fit' ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-white'
+            zoom === 'fit' ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-mist-100'
           )}
           onClick={() => {
             set({ zoom: 'fit' });
@@ -172,7 +172,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
         <button
           className={cn(
             'rounded p-1.5 hover:bg-ink-700 transition-colors',
-            grid ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-white'
+            grid ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-mist-100'
           )}
           onClick={() => set({ grid: !grid })}
           aria-label="Toggle grid"
@@ -183,7 +183,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
         <button
           className={cn(
             'rounded p-1.5 hover:bg-ink-700 transition-colors',
-            snap ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-white'
+            snap ? 'text-brand-300 bg-ink-800' : 'text-mist-400 hover:text-mist-100'
           )}
           onClick={() => set({ snap: !snap })}
           aria-label="Toggle snapping"
@@ -195,7 +195,7 @@ export function Canvas({ assetMap }: { assetMap: Record<string, any> }) {
         <button
           className={cn(
             'rounded p-1.5 hover:bg-ink-700 transition-colors',
-            isSpaceDown ? 'text-amber-300 bg-amber-500/20' : 'text-mist-400 hover:text-white'
+            isSpaceDown ? 'text-amber-300 bg-amber-500/20' : 'text-mist-400 hover:text-mist-100'
           )}
           onClick={() => setIsSpaceDown(!isSpaceDown)}
           title="Pan Tool (Hold Space + Drag)"

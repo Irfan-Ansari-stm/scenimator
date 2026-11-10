@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, X } from 'lucide-react';
 import { useQueries } from '@tanstack/react-query';
 import { Canvas } from '@/components/editor/Canvas';
@@ -11,6 +11,9 @@ import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { AnimatePanel } from '@/components/editor/AnimatePanel';
 import { EffectsPanel } from '@/components/editor/EffectsPanel';
 import { AiPanel } from '@/components/editor/AiPanel';
+import { RiggingLab } from '@/components/editor/RiggingLab';
+import { CameraManager } from '@/components/editor/CameraManager';
+import { AudioStudio } from '@/components/editor/AudioStudio';
 import { ExportModal } from '@/components/editor/ExportModal';
 import { PublishTemplateModal, VersionsModal } from '@/components/editor/SidePanels';
 import { SceneView } from '@/components/editor/SceneView';
@@ -23,7 +26,15 @@ import { useAuth, canEdit } from '@/lib/auth';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-const RTABS = [['properties', 'Properties'], ['animate', 'Animate'], ['effects', 'Effects'], ['ai', 'AI Animate']] as const;
+const RTABS = [
+  ['properties', 'Properties'],
+  ['animate', 'Animate'],
+  ['rigging', 'Rigging'],
+  ['camera', 'Camera'],
+  ['audio', 'Audio'],
+  ['effects', 'Effects'],
+  ['ai', 'AI Animate'],
+] as const;
 const SHORTCUTS = [
   ['Space', 'Play / pause'],
   ['Ctrl/⌘ Z', 'Undo'],
@@ -41,11 +52,19 @@ const SHORTCUTS = [
   ['?', 'Show shortcuts'],
 ];
 
-export default function EditorPage() {
-  const { id } = useParams<{ id: string }>(); const router = useRouter(); const s = useEditor(); const ui = useUI(); const { ready, user } = useAuth(); const role = useAuth((a) => a.role)();
+function EditorPageContent() {
+  const { id } = useParams<{ id: string }>(); const router = useRouter(); const searchParams = useSearchParams(); const s = useEditor(); const ui = useUI(); const { ready, user } = useAuth(); const role = useAuth((a) => a.role)();
   const [exp, setExp] = useState(false), [ver, setVer] = useState(false), [tpl, setTpl] = useState(false), [nw, setNw] = useState(false), [keys, setKeys] = useState(false);
   useEffect(() => { if (ready && !user) router.replace(`/login?next=/editor/${id}`); }, [ready, user, router, id]);
   useEffect(() => { if (ready && user) s.load(id); /* eslint-disable-next-line */ }, [ready, user, id]);
+
+  // Sync studio mode from query parameters (?mode=rigging / timeline / scenes / audio)
+  useEffect(() => {
+    const mode = searchParams.get('mode');
+    if (mode && ['canvas', 'timeline', 'rigging', 'scenes', 'audio'].includes(mode)) {
+      ui.setStudioMode(mode as any);
+    }
+  }, [searchParams]);
 
   // Viewport tracking for dynamic panel constraints
   const [viewport, setViewport] = useState({ width: 1440, height: 900 });
@@ -331,6 +350,9 @@ export default function EditorPage() {
             <div className="min-h-0 flex-1 overflow-y-auto">
               {ui.rightTab === 'properties' && <PropertiesPanel />}
               {ui.rightTab === 'animate' && <AnimatePanel />}
+              {ui.rightTab === 'rigging' && <RiggingLab />}
+              {ui.rightTab === 'camera' && <CameraManager />}
+              {ui.rightTab === 'audio' && <AudioStudio />}
               {ui.rightTab === 'effects' && <EffectsPanel />}
               {ui.rightTab === 'ai' && <AiPanel />}
             </div>
@@ -347,5 +369,19 @@ export default function EditorPage() {
       <ExportModal open={exp} onClose={() => setExp(false)} /><VersionsModal open={ver} onClose={() => setVer(false)} /><PublishTemplateModal open={tpl} onClose={() => setTpl(false)} /><NewProjectModal open={nw} onClose={() => setNw(false)} />
       <Modal open={keys} onClose={() => setKeys(false)} title="Keyboard shortcuts"><dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">{SHORTCUTS.map(([k, d]) => <div key={k} className="contents"><dt><kbd className="rounded bg-ink-700 px-1.5 py-0.5 text-xs">{k}</kbd></dt><dd className="text-mist-300">{d}</dd></div>)}</dl></Modal>
     </div>
+  );
+}
+
+export default function EditorPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center bg-ink-950">
+          <PageLoader />
+        </div>
+      }
+    >
+      <EditorPageContent />
+    </Suspense>
   );
 }

@@ -278,8 +278,8 @@ export function Timeline() {
                 className={cn(
                   'group flex items-center rounded-md px-2.5 py-1 text-xs transition-colors',
                   isActive
-                    ? 'bg-ink-800 text-white font-medium border border-ink-600 shadow-sm'
-                    : 'text-mist-400 hover:bg-ink-850 hover:text-white'
+                    ? 'bg-ink-800 text-mist-100 font-medium border border-ink-600 shadow-sm'
+                    : 'text-mist-400 hover:bg-ink-850 hover:text-mist-100'
                 )}
               >
                 <button
@@ -302,7 +302,7 @@ export function Timeline() {
                           type="button"
                           disabled={idx === 0}
                           onClick={() => s.updateScene(sc.id, { position: sc.position - 1 })}
-                          className="rounded px-1 py-0.5 text-mist-400 hover:text-white disabled:opacity-30"
+                          className="rounded px-1 py-0.5 text-mist-400 hover:text-mist-100 disabled:opacity-30"
                           title="Move scene left"
                         >
                           ‹
@@ -311,7 +311,7 @@ export function Timeline() {
                           type="button"
                           disabled={idx === scenes.length - 1}
                           onClick={() => s.updateScene(sc.id, { position: sc.position + 1 })}
-                          className="rounded px-1 py-0.5 text-mist-400 hover:text-white disabled:opacity-30"
+                          className="rounded px-1 py-0.5 text-mist-400 hover:text-mist-100 disabled:opacity-30"
                           title="Move scene right"
                         >
                           ›
@@ -332,7 +332,7 @@ export function Timeline() {
                         setEditingScene(sc);
                         setSceneModalOpen(true);
                       }}
-                      className="rounded p-1 text-mist-400 hover:text-white"
+                      className="rounded p-1 text-mist-400 hover:text-mist-100"
                       title="Scene settings (duration, background, transition)"
                     >
                       <Settings className="h-3 w-3" />
@@ -360,7 +360,7 @@ export function Timeline() {
           <button
             type="button"
             onClick={() => s.addScene()}
-            className="flex items-center gap-1 rounded-md border border-dashed border-ink-700 px-2 py-1 text-xs text-mist-400 hover:border-brand-500 hover:text-white"
+            className="flex items-center gap-1 rounded-md border border-dashed border-ink-700 px-2 py-1 text-xs text-mist-400 hover:border-brand-500 hover:text-mist-100"
             title="Add new scene"
           >
             <Plus className="h-3.5 w-3.5 text-brand-400" />
@@ -390,7 +390,7 @@ export function Timeline() {
             onClick={() => setUI({ snap: !snap })}
             className={cn(
               'flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors',
-              snap ? 'bg-brand-500/20 text-brand-300 border border-brand-500/40' : 'text-mist-500 hover:text-white'
+              snap ? 'bg-brand-500/20 text-brand-300 border border-brand-500/40' : 'text-mist-500 hover:text-mist-100'
             )}
             title={snap ? 'Frame snapping enabled' : 'Frame snapping disabled'}
           >
@@ -405,7 +405,7 @@ export function Timeline() {
         {/* Playback buttons */}
         <button
           type="button"
-          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-white"
+          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-mist-100"
           onClick={() => s.setTime(0)}
           title="Jump to start (Home)"
         >
@@ -413,7 +413,7 @@ export function Timeline() {
         </button>
         <button
           type="button"
-          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-white"
+          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-mist-100"
           onClick={() => s.stepFrame(-1)}
           title="Step back 1 frame (←)"
         >
@@ -434,7 +434,7 @@ export function Timeline() {
         </button>
         <button
           type="button"
-          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-white"
+          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-mist-100"
           onClick={() => s.stepFrame(1)}
           title="Step forward 1 frame (→)"
         >
@@ -442,7 +442,7 @@ export function Timeline() {
         </button>
         <button
           type="button"
-          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-white"
+          className="rounded p-1.5 text-mist-300 hover:bg-ink-800 hover:text-mist-100"
           onClick={() => s.setTime(total)}
           title="Jump to end (End)"
         >
@@ -452,7 +452,7 @@ export function Timeline() {
           type="button"
           className={cn(
             'rounded p-1.5 transition-colors',
-            loop ? 'bg-key-400/20 text-key-400 border border-key-400/30' : 'text-mist-400 hover:bg-ink-800 hover:text-white'
+            loop ? 'bg-key-400/20 text-key-400 border border-key-400/30' : 'text-mist-400 hover:bg-ink-800 hover:text-mist-100'
           )}
           onClick={() => s.setLoop(!loop)}
           title="Toggle loop playback"
@@ -489,7 +489,7 @@ export function Timeline() {
         <div className="ml-2 flex items-center gap-1 border-l border-ink-800 pl-3">
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={() => s.jumpToPrevKf()}
             title="Jump to previous keyframe"
           >
@@ -514,7 +514,7 @@ export function Timeline() {
           </button>
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={() => s.jumpToNextKf()}
             title="Jump to next keyframe"
           >
@@ -565,7 +565,7 @@ export function Timeline() {
 
             <button
               type="button"
-              className="rounded p-1 text-mist-300 hover:bg-ink-700 hover:text-white"
+              className="rounded p-1 text-mist-300 hover:bg-ink-700 hover:text-mist-100"
               onClick={() => s.copyKfs()}
               title="Copy keyframes (Ctrl+C)"
             >
@@ -586,7 +586,7 @@ export function Timeline() {
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={() => s.pasteKfs()}
             title="Paste keyframes at playhead (Ctrl+V)"
           >
@@ -595,7 +595,7 @@ export function Timeline() {
           <div className="h-4 w-px bg-ink-800 mx-1" />
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={() => setUI({ tlZoom: Math.max(20, tlZoom - 20) })}
             title="Zoom timeline out"
           >
@@ -603,7 +603,7 @@ export function Timeline() {
           </button>
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={() => setUI({ tlZoom: Math.min(600, tlZoom + 20) })}
             title="Zoom timeline in"
           >
@@ -611,7 +611,7 @@ export function Timeline() {
           </button>
           <button
             type="button"
-            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-white"
+            className="rounded p-1.5 text-mist-400 hover:bg-ink-800 hover:text-mist-100"
             onClick={handleZoomToFit}
             title="Fit timeline to view"
           >
@@ -665,7 +665,7 @@ export function Timeline() {
                   <div
                     className={cn(
                       'group relative flex h-8 items-center gap-1.5 border-b border-ink-800 pr-1 text-xs transition-colors',
-                      isSelected ? 'bg-brand-500/20 text-white font-medium' : 'hover:bg-ink-800/60 text-mist-300'
+                      isSelected ? 'bg-brand-500/20 text-brand-600 dark:text-white font-medium' : 'hover:bg-ink-800/60 text-mist-300'
                     )}
                     style={{ paddingLeft: 6 + depth(o) * 12 }}
                     onClick={() => s.select(o.id)}
@@ -684,7 +684,7 @@ export function Timeline() {
                         e.stopPropagation();
                         setOpen({ ...open, [o.id]: !open[o.id] });
                       }}
-                      className="p-0.5 text-mist-400 hover:text-white"
+                      className="p-0.5 text-mist-400 hover:text-mist-100"
                       title={open[o.id] ? 'Collapse tracks' : 'Expand tracks'}
                     >
                       {open[o.id] ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
@@ -738,7 +738,7 @@ export function Timeline() {
                             s.patchObject(o.id, { isVisible: !o.is_visible });
                           }
                         }}
-                        className="rounded p-1 text-mist-400 hover:text-white hover:bg-ink-700"
+                        className="rounded p-1 text-mist-400 hover:text-mist-100 hover:bg-ink-700"
                         title={o.object_type === 'audio' ? (o.properties?.muted ? 'Unmute audio' : 'Mute audio') : (o.is_visible ? 'Hide layer' : 'Show layer')}
                       >
                         {o.object_type === 'audio' ? (
@@ -761,7 +761,7 @@ export function Timeline() {
                           e.stopPropagation();
                           s.patchObject(o.id, { isLocked: !o.is_locked });
                         }}
-                        className="rounded p-1 text-mist-400 hover:text-white hover:bg-ink-700"
+                        className="rounded p-1 text-mist-400 hover:text-mist-100 hover:bg-ink-700"
                         title={o.is_locked ? 'Unlock layer' : 'Lock layer'}
                       >
                         {o.is_locked ? <Lock className="h-3 w-3 text-key-400" /> : <Unlock className="h-3 w-3 text-mist-600" />}
@@ -775,7 +775,7 @@ export function Timeline() {
                             e.stopPropagation();
                             s.reorder(o.id, 1);
                           }}
-                          className="rounded p-0.5 text-mist-400 hover:text-white"
+                          className="rounded p-0.5 text-mist-400 hover:text-mist-100"
                           title="Bring forward"
                         >
                           <ChevronUp className="h-3 w-3" />
@@ -786,7 +786,7 @@ export function Timeline() {
                             e.stopPropagation();
                             s.reorder(o.id, -1);
                           }}
-                          className="rounded p-0.5 text-mist-400 hover:text-white"
+                          className="rounded p-0.5 text-mist-400 hover:text-mist-100"
                           title="Send backward"
                         >
                           <ChevronDown className="h-3 w-3" />
@@ -797,7 +797,7 @@ export function Timeline() {
                             e.stopPropagation();
                             s.duplicateObject(o.id);
                           }}
-                          className="rounded p-0.5 text-mist-400 hover:text-white"
+                          className="rounded p-0.5 text-mist-400 hover:text-mist-100"
                           title="Duplicate layer"
                         >
                           <Copy className="h-3 w-3" />

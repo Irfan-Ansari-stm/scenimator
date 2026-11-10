@@ -19,6 +19,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { useAuth } from '@/lib/auth';
@@ -94,8 +95,10 @@ export default function ProductPage() {
   const { user, ready } = useAuth();
   const isLoggedIn = Boolean(ready && user);
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-24 md:pt-28 md:pb-32 border-b border-ink-800/80">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(110,86,255,0.18),rgba(255,255,255,0))]" />
@@ -106,9 +109,9 @@ export default function ProductPage() {
             <span>The Professional Browser-Based 2D Animation Studio</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-4xl mx-auto leading-[1.12]">
             Precision Keyframe Animation{' '}
-            <span className="bg-gradient-to-r from-brand-300 via-brand-400 to-amber-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-brand-500 via-brand-600 to-amber-500 dark:from-brand-300 dark:via-brand-400 dark:to-amber-300 bg-clip-text text-transparent">
               Built for Modern Creators
             </span>
           </h1>
@@ -330,7 +333,7 @@ export default function ProductPage() {
                       {cap.tag}
                     </span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-white group-hover:text-brand-300 transition-colors">
+                  <h3 className="font-display text-lg font-bold text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
                     {cap.title}
                   </h3>
                   <p className="mt-2 text-xs text-mist-400 leading-relaxed">
@@ -358,11 +361,11 @@ export default function ProductPage() {
                 key={w.step}
                 className="flex flex-col sm:flex-row items-start gap-5 rounded-xl border border-ink-800 bg-ink-950 p-6 hover:border-ink-700 transition-colors"
               >
-                <div className="font-display text-2xl font-black text-brand-400/80 sm:w-14 shrink-0">
+                <div className="font-display text-2xl font-black text-brand-500 dark:text-brand-400/80 sm:w-14 shrink-0">
                   {w.step}
                 </div>
                 <div className="space-y-1 flex-1">
-                  <h3 className="font-display text-base font-bold text-white">
+                  <h3 className="font-display text-base font-bold text-mist-100">
                     {w.title}
                   </h3>
                   <p className="text-xs text-mist-400 leading-relaxed">
@@ -376,7 +379,7 @@ export default function ProductPage() {
           <div className="mt-10 text-center">
             <Link
               href="/how-it-works"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400 hover:text-brand-300 transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
             >
               <span>Explore the full interactive studio workflow</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -389,7 +392,7 @@ export default function ProductPage() {
       <section className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(110,86,255,0.15),transparent_70%)]" />
         <Container className="relative z-10 text-center">
-          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-2xl mx-auto">
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-2xl mx-auto">
             Ready to Build Your Next Animation?
           </h2>
           <p className="mt-4 text-sm sm:text-base text-mist-400 max-w-lg mx-auto">
@@ -412,7 +415,7 @@ export default function ProductPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

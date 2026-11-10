@@ -76,6 +76,8 @@ function persistLayout(state: {
   }
 }
 
+export type StudioMode = 'canvas' | 'timeline' | 'rigging' | 'scenes' | 'audio';
+
 export interface UI {
   zoom: 'fit' | number;
   grid: boolean;
@@ -88,14 +90,22 @@ export interface UI {
   rightTab: string;
   tlZoom: number;
 
+  // Studio Mode State
+  studioMode: StudioMode;
+  cameraGuides: boolean;
+  rigOverlay: boolean;
+  voiceRecorderOpen: boolean;
+  activeBoneId: string | null;
+
   // Resizable Panel Dimensions
   leftNavWidth: number;
   assetBrowserWidth: number;
   propertiesPanelWidth: number;
   timelineHeight: number;
 
-  set: (p: Partial<Omit<UI, 'set' | 'resetLayout'>>) => void;
+  set: (p: Partial<Omit<UI, 'set' | 'resetLayout' | 'setStudioMode'>>) => void;
   resetLayout: () => void;
+  setStudioMode: (mode: StudioMode) => void;
 }
 
 export const useUI = create<UI>((set, get) => {
@@ -113,10 +123,62 @@ export const useUI = create<UI>((set, get) => {
     rightTab: 'properties',
     tlZoom: 90,
 
+    studioMode: 'canvas',
+    cameraGuides: false,
+    rigOverlay: false,
+    voiceRecorderOpen: false,
+    activeBoneId: null,
+
     leftNavWidth: initial.leftNavWidth ?? PANEL_DEFAULTS.leftNavWidth,
     assetBrowserWidth: initial.assetBrowserWidth ?? PANEL_DEFAULTS.assetBrowserWidth,
     propertiesPanelWidth: initial.propertiesPanelWidth ?? PANEL_DEFAULTS.propertiesPanelWidth,
     timelineHeight: initial.timelineHeight ?? PANEL_DEFAULTS.timelineHeight,
+
+    setStudioMode: (mode: StudioMode) => {
+      switch (mode) {
+        case 'timeline':
+          set({
+            studioMode: 'timeline',
+            timeline: true,
+            timelineHeight: Math.max(get().timelineHeight, 380),
+          });
+          break;
+        case 'rigging':
+          set({
+            studioMode: 'rigging',
+            rigOverlay: true,
+            right: true,
+            rightTab: 'rigging',
+          });
+          break;
+        case 'scenes':
+          set({
+            studioMode: 'scenes',
+            cameraGuides: true,
+            right: true,
+            rightTab: 'camera',
+          });
+          break;
+        case 'audio':
+          set({
+            studioMode: 'audio',
+            timeline: true,
+            left: true,
+            leftTab: 'audio',
+            right: true,
+            rightTab: 'audio',
+          });
+          break;
+        case 'canvas':
+        default:
+          set({
+            studioMode: 'canvas',
+            rigOverlay: false,
+            cameraGuides: false,
+          });
+          break;
+      }
+    },
 
     set: (p) => {
       set(p);

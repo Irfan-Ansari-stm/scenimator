@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Plus, Sparkles, Shield, Users, Key, Activity, Lock, UserCheck, UserX, 
   CheckCircle2, AlertCircle, Eye, Settings, Server, Database, RefreshCw, 
@@ -15,14 +15,17 @@ import {
   Tabs, errMsg, statusTone 
 } from '@/components/ui';
 import { NewProjectModal, ProjectCard } from '@/components/ProjectParts';
+import { DashboardStudioWorkspace, StudioSectionKey } from '@/components/dashboard/DashboardStudioWorkspace';
 import { api, ApiError, session } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fmtDate, fmtDateTime, cn } from '@/lib/utils';
 import type { User, RbacRole, RbacPermission, SystemSetting } from '@/lib/types';
 
-export default function Dashboard() {
+function DashboardContent() {
   const { user, orgId, hasPermission } = useAuth();
   const qc = useQueryClient();
+  const searchParams = useSearchParams();
+  const studioParam = (searchParams.get('studio') || searchParams.get('section')) as StudioSectionKey | null;
   const [projectModalOpen, setProjectModalOpen] = useState(false);
 
   // Determine whether the authenticated user has administrative management privileges
@@ -36,7 +39,15 @@ export default function Dashboard() {
   );
 
   // Tab switch on the dashboard: 'operations' (manage complete app) vs 'studio' (projects & creative canvas)
-  const [activeView, setActiveView] = useState<'operations' | 'studio'>(isPrivileged ? 'operations' : 'studio');
+  const [activeView, setActiveView] = useState<'operations' | 'studio'>(
+    studioParam ? 'studio' : isPrivileged ? 'operations' : 'studio'
+  );
+
+  useEffect(() => {
+    if (studioParam) {
+      setActiveView('studio');
+    }
+  }, [studioParam]);
 
   // Studio queries
   const projects = useQuery({ 
@@ -91,7 +102,7 @@ export default function Dashboard() {
                 onClick={() => setActiveView('operations')}
                 className={cn(
                   'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition',
-                  activeView === 'operations' ? 'bg-brand-500/20 text-brand-300' : 'text-mist-400 hover:text-white'
+                  activeView === 'operations' ? 'bg-brand-500/20 text-brand-600 dark:text-brand-300' : 'text-mist-400 hover:text-mist-100'
                 )}
               >
                 <ShieldCheck className="h-4 w-4" />
@@ -101,7 +112,7 @@ export default function Dashboard() {
                 onClick={() => setActiveView('studio')}
                 className={cn(
                   'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition',
-                  activeView === 'studio' ? 'bg-brand-500/20 text-brand-300' : 'text-mist-400 hover:text-white'
+                  activeView === 'studio' ? 'bg-brand-500/20 text-brand-600 dark:text-brand-300' : 'text-mist-400 hover:text-mist-100'
                 )}
               >
                 <Film className="h-4 w-4" />
@@ -137,6 +148,7 @@ export default function Dashboard() {
         <ApplicationOperationsHub health={healthQuery.data} />
       ) : (
         <StudioDashboard
+          studioSection={studioParam || undefined}
           projects={projects}
           usage={usage}
           sub={sub}
@@ -149,6 +161,14 @@ export default function Dashboard() {
         onClose={() => setProjectModalOpen(false)}
       />
     </>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <DashboardContent />
+    </Suspense>
   );
 }
 
@@ -371,7 +391,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
                   Provision User
                 </button>
               )}
-              <Link href="/admin" className="btn-ghost !py-1.5 !px-3 text-xs flex items-center gap-1 text-mist-400 hover:text-white">
+              <Link href="/admin" className="btn-ghost !py-1.5 !px-3 text-xs flex items-center gap-1 text-mist-400 hover:text-mist-100">
                 Admin Suite
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -412,7 +432,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
                   {usersQuery.data.users.map((u: any) => (
                     <tr key={u.id} className="hover:bg-ink-800/20">
                       <td className="py-2.5 pr-3">
-                        <p className="font-medium text-white">{u.displayName}</p>
+                        <p className="font-medium text-mist-100">{u.displayName}</p>
                         <p className="text-[11px] text-mist-500">{u.email}</p>
                       </td>
                       <td className="py-2.5 pr-3">
@@ -437,7 +457,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             title="View effective permissions"
-                            className="p-1 hover:text-white text-mist-400 rounded"
+                            className="p-1 hover:text-mist-100 text-mist-400 rounded"
                             onClick={() => {
                               setSelectedUser(u);
                               setPermsModalOpen(true);
@@ -517,7 +537,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
               {rolesQuery.data?.slice(0, 5).map((r) => (
                 <div key={r.id} className="flex items-center justify-between text-xs py-1.5 border-b border-ink-800/40 last:border-0">
                   <div>
-                    <span className="font-medium text-white">{r.name}</span>
+                    <span className="font-medium text-mist-100">{r.name}</span>
                     <span className="ml-1.5 font-mono text-[10px] text-mist-500">({r.slug})</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -536,7 +556,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
                 <Settings className="h-4 w-4 text-amber-400" />
                 Security Parameters
               </h2>
-              <Link href="/admin" className="text-xs text-mist-400 hover:text-white">
+              <Link href="/admin" className="text-xs text-mist-400 hover:text-mist-100">
                 All settings
               </Link>
             </div>
@@ -649,7 +669,7 @@ function ApplicationOperationsHub({ health }: { health: any }) {
                 className="flex items-center justify-between p-2.5 rounded border border-ink-700 bg-ink-800/40 hover:bg-ink-800 cursor-pointer"
               >
                 <div>
-                  <p className="text-xs font-semibold text-white">{role.name}</p>
+                  <p className="text-xs font-semibold text-mist-100">{role.name}</p>
                   <p className="text-[11px] text-mist-500">{role.description || role.slug}</p>
                 </div>
                 <input
@@ -707,18 +727,23 @@ function ApplicationOperationsHub({ health }: { health: any }) {
 // STUDIO & ANIMATION PROJECTS VIEW
 // =============================================================================
 function StudioDashboard({
+  studioSection,
   projects,
   usage,
   sub,
   onNewProject,
 }: {
+  studioSection?: StudioSectionKey;
   projects: any;
   usage: any;
   sub: any;
   onNewProject: () => void;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* 1. EMBEDDED DASHBOARD ANIMATION STUDIO WORKSPACE */}
+      <DashboardStudioWorkspace initialSection={studioSection || 'canvas'} />
+
       {/* QUICK PRESET LAUNCHERS */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <button
@@ -729,7 +754,7 @@ function StudioDashboard({
             <span className="text-xs font-semibold uppercase text-brand-400">16:9 Landscape</span>
             <Film className="h-4 w-4 text-mist-500 group-hover:text-brand-300" />
           </div>
-          <p className="mt-1 font-display font-semibold text-white">Full HD Scene</p>
+          <p className="mt-1 font-display font-semibold text-mist-100">Full HD Scene</p>
           <p className="text-[11px] text-mist-500">1920 × 1080 · YouTube & Desktop</p>
         </button>
 
@@ -741,7 +766,7 @@ function StudioDashboard({
             <span className="text-xs font-semibold uppercase text-brand-400">9:16 Portrait</span>
             <Film className="h-4 w-4 text-mist-500 group-hover:text-brand-300" />
           </div>
-          <p className="mt-1 font-display font-semibold text-white">Reels & TikTok</p>
+          <p className="mt-1 font-display font-semibold text-mist-100">Reels & TikTok</p>
           <p className="text-[11px] text-mist-500">1080 × 1920 · Mobile Vertical</p>
         </button>
 
@@ -753,7 +778,7 @@ function StudioDashboard({
             <span className="text-xs font-semibold uppercase text-brand-400">1:1 Square</span>
             <Film className="h-4 w-4 text-mist-500 group-hover:text-brand-300" />
           </div>
-          <p className="mt-1 font-display font-semibold text-white">Social Feed Post</p>
+          <p className="mt-1 font-display font-semibold text-mist-100">Social Feed Post</p>
           <p className="text-[11px] text-mist-500">1080 × 1080 · Instagram Feed</p>
         </button>
 
@@ -765,7 +790,7 @@ function StudioDashboard({
             <span className="text-xs font-semibold uppercase text-brand-400">Pre-Built</span>
             <Sparkles className="h-4 w-4 text-key-400 group-hover:text-key-300" />
           </div>
-          <p className="mt-1 font-display font-semibold text-white">Starter Templates</p>
+          <p className="mt-1 font-display font-semibold text-mist-100">Starter Templates</p>
           <p className="text-[11px] text-mist-500">Characters, rigs & scenes</p>
         </Link>
       </div>

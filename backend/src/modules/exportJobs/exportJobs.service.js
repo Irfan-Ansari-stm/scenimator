@@ -211,6 +211,21 @@ async function listExportJobs(userId, orgId, projectId, { limit, offset }) {
   return rows;
 }
 
+async function listAllExportJobs(userId, orgId, { limit, offset }) {
+  const { rows } = await withTransaction({ userId, orgId }, (client) =>
+    client.query(
+      `SELECT j.*, p.name AS project_name 
+       FROM app.export_jobs j
+       JOIN app.projects p ON p.id = j.project_id
+       WHERE p.org_id = $1
+       ORDER BY j.requested_at DESC 
+       LIMIT $2 OFFSET $3`,
+      [orgId, limit, offset]
+    )
+  );
+  return rows;
+}
+
 async function getExportDownload(id) {
   const { rows } = await serviceQuery(
     `SELECT j.*, p.name AS project_name
@@ -240,4 +255,4 @@ async function getExportDownload(id) {
   };
 }
 
-module.exports = { createExportJob, getExportJob, listExportJobs, getExportDownload };
+module.exports = { createExportJob, getExportJob, listExportJobs, listAllExportJobs, getExportDownload };

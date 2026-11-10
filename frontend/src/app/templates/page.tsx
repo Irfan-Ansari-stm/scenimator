@@ -19,6 +19,7 @@ import {
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { PageLoader, Spinner, errMsg } from '@/components/ui';
@@ -50,16 +51,27 @@ export default function TemplatesPage() {
   // Fetch templates from PostgreSQL via API
   const { data: templates, isLoading, error } = useQuery({
     queryKey: ['public-templates', category, page],
-    queryFn: () => api.projects.templates({
+    queryFn: () => api.templates.list({
       category: category === 'all' ? undefined : category,
       limit: 24,
       page
-    }),
+    }).catch(() => api.projects.templates({
+      category: category === 'all' ? undefined : category,
+      limit: 24,
+      page
+    })),
   });
 
   // Duplicate / Use Template Mutation
   const duplicateMutation = useMutation({
-    mutationFn: (t: Template) => api.projects.duplicate(t.id, t.name),
+    mutationFn: async (t: any) => {
+      try {
+        const res = await api.templates.use(t.id, t.name);
+        return { id: res.projectId || res.project?.id || t.id };
+      } catch {
+        return await api.projects.duplicate(t.id, t.name);
+      }
+    },
     onSuccess: (p) => {
       toast.success('Template cloned into your workspace!');
       router.push(`/editor/${p.id}`);
@@ -89,45 +101,32 @@ export default function TemplatesPage() {
     );
   }) ?? [];
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
-      {/* Hero Header */}
-      <section className="relative overflow-hidden pt-16 pb-16 md:pt-24 md:pb-20 border-b border-ink-800">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.14),transparent)]" />
-        <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
-            Template Library
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
-            Production-Ready Animation Templates
-          </h1>
-          <p className="mt-4 text-sm sm:text-base text-mist-300 max-w-xl mx-auto leading-relaxed">
-            Jumpstart your projects with pre-rigged character cycles, social video formats, and motion transitions. Everything remains 100% editable on your timeline.
-          </p>
-
-          {/* Search Bar */}
-          <div className="mt-8 max-w-md mx-auto relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-mist-500" />
-            <input
-              type="text"
-              placeholder="Search templates by name, style, or format..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-ink-700 bg-ink-900/90 pl-10 pr-4 py-2.5 text-xs text-white placeholder-mist-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors shadow-inner"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-mist-500 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
+    <LayoutWrapper>
+      {isLoggedIn ? (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ink-800 pb-5">
+            <div>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Template Gallery</h1>
+              <p className="text-sm text-mist-400">
+                Production-ready animation scenes, social formats, and characters ready to clone and customize in Studio Canvas.
+              </p>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-mist-500" />
+              <input
+                type="text"
+                placeholder="Search templates..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border border-ink-700 bg-ink-900/90 pl-10 pr-4 py-2 text-xs text-mist-100 placeholder-mist-500 focus:border-brand-500 outline-none"
+              />
+            </div>
           </div>
-
           {/* Category Filter Pills */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
@@ -137,18 +136,77 @@ export default function TemplatesPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  'rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150',
+                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
                   category === cat.id
-                    ? 'border border-brand-500 bg-brand-500/20 text-white shadow-sm shadow-brand-500/20'
-                    : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-white hover:bg-ink-800'
+                    ? 'bg-brand-500 text-white shadow-sm'
+                    : 'bg-ink-800 text-mist-300 hover:bg-ink-700 hover:text-white'
                 )}
               >
                 {cat.label}
               </button>
             ))}
           </div>
-        </Container>
-      </section>
+        </div>
+      ) : (
+        /* Hero Header */
+        <section className="relative overflow-hidden pt-16 pb-16 md:pt-24 md:pb-20 border-b border-ink-800">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.14),transparent)]" />
+          <Container className="relative z-10 text-center">
+            <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
+              Template Library
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
+              Production-Ready Animation Templates
+            </h1>
+            <p className="mt-4 text-sm sm:text-base text-mist-300 max-w-xl mx-auto leading-relaxed">
+              Jumpstart your projects with pre-rigged character cycles, social video formats, and motion transitions. Everything remains 100% editable on your timeline.
+            </p>
+
+            {/* Search Bar */}
+            <div className="mt-8 max-w-md mx-auto relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-mist-500" />
+              <input
+                type="text"
+                placeholder="Search templates by name, style, or format..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border border-ink-700 bg-ink-900/90 pl-10 pr-4 py-2.5 text-xs text-mist-100 placeholder-mist-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors shadow-inner"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-mist-500 hover:text-mist-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setCategory(cat.id);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150',
+                    category === cat.id
+                      ? 'border border-brand-500 bg-brand-500/20 text-brand-600 dark:text-white shadow-sm shadow-brand-500/20'
+                      : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-mist-100 hover:bg-ink-800'
+                  )}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Templates Grid Content */}
       <section className="py-14 md:py-20">
@@ -166,7 +224,7 @@ export default function TemplatesPage() {
               <div className="mx-auto w-12 h-12 rounded-full bg-ink-800 flex items-center justify-center text-mist-400">
                 <LayoutTemplate className="h-6 w-6" />
               </div>
-              <h3 className="font-display text-base font-bold text-white">No Templates Found</h3>
+              <h3 className="font-display text-base font-bold text-mist-100">No Templates Found</h3>
               <p className="text-xs text-mist-400">
                 {search ? `No templates match "${search}". Try clearing your search.` : 'No templates published in this category yet.'}
               </p>
@@ -231,7 +289,7 @@ export default function TemplatesPage() {
                     {/* Template Card Details */}
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div>
-                        <h3 className="font-display text-base font-bold text-white group-hover:text-brand-300 transition-colors">
+                        <h3 className="font-display text-base font-bold text-mist-100 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors">
                           {t.name}
                         </h3>
                         {t.description && (
@@ -308,14 +366,14 @@ export default function TemplatesPage() {
                 <span className="rounded bg-brand-500/20 px-2.5 py-0.5 text-[10px] font-mono text-brand-300 uppercase">
                   {previewTemplate.category || 'General'}
                 </span>
-                <h2 className="mt-2 font-display text-2xl font-bold text-white">
+                <h2 className="mt-2 font-display text-2xl font-bold text-mist-100">
                   {previewTemplate.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewTemplate(null)}
-                className="rounded-lg p-1.5 text-mist-400 hover:text-white hover:bg-ink-800 transition-colors"
+                className="rounded-lg p-1.5 text-mist-400 hover:text-mist-100 hover:bg-ink-800 transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -340,15 +398,15 @@ export default function TemplatesPage() {
             <div className="grid grid-cols-3 gap-3 text-center text-xs">
               <div className="p-3 rounded-xl bg-ink-950 border border-ink-800">
                 <span className="block text-[10px] text-mist-500">Dimensions</span>
-                <span className="font-semibold text-white mt-0.5 block">{previewTemplate.canvas_width || 1920} × {previewTemplate.canvas_height || 1080}</span>
+                <span className="font-semibold text-mist-100 mt-0.5 block">{previewTemplate.canvas_width || 1920} × {previewTemplate.canvas_height || 1080}</span>
               </div>
               <div className="p-3 rounded-xl bg-ink-950 border border-ink-800">
                 <span className="block text-[10px] text-mist-500">Total Usage</span>
-                <span className="font-semibold text-white mt-0.5 block">{previewTemplate.usage_count || 0} times</span>
+                <span className="font-semibold text-mist-100 mt-0.5 block">{previewTemplate.usage_count || 0} times</span>
               </div>
               <div className="p-3 rounded-xl bg-ink-950 border border-ink-800">
                 <span className="block text-[10px] text-mist-500">Playback</span>
-                <span className="font-semibold text-white mt-0.5 block">60 FPS Native</span>
+                <span className="font-semibold text-mist-100 mt-0.5 block">60 FPS Native</span>
               </div>
             </div>
 
@@ -376,7 +434,7 @@ export default function TemplatesPage() {
           </div>
         </div>
       )}
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

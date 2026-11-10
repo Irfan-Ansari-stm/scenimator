@@ -9,9 +9,9 @@ import { fmtBytes } from '@/lib/utils';
 
 export const ASSET_CATS = ['character', 'background', 'prop', 'shape', 'icon', 'text_preset', 'audio', 'font', 'image', 'other'];
 
-export function UploadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function UploadModal({ open, onClose, defaultCategory = 'image' }: { open: boolean; onClose: () => void; defaultCategory?: string }) {
   const qc = useQueryClient(); const ref = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null); const [name, setName] = useState(''); const [category, setCategory] = useState('image'); const [tags, setTags] = useState('');
+  const [file, setFile] = useState<File | null>(null); const [name, setName] = useState(''); const [category, setCategory] = useState(defaultCategory); const [tags, setTags] = useState('');
   const m = useMutation({
     mutationFn: () => api.assets.upload(file!, { category, name, tags }),
     onSuccess: () => { toast.success('Uploaded'); qc.invalidateQueries({ queryKey: ['assets'] }); qc.invalidateQueries({ queryKey: ['usage'] }); setFile(null); setName(''); setTags(''); onClose(); },

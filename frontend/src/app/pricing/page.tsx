@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
 import { PageLoader } from '@/components/ui';
@@ -72,16 +73,18 @@ export default function PricingPage() {
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Hero Header */}
       <section className="relative overflow-hidden pt-20 pb-16 md:pt-28 md:pb-24 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(110,86,255,0.16),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Simple, Transparent Pricing
           </span>
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             Pricing that Scales with Your Creative Output
           </h1>
           <p className="mt-5 text-base sm:text-lg text-mist-300 max-w-2xl mx-auto leading-relaxed">
@@ -123,7 +126,7 @@ export default function PricingPage() {
 
                     <div>
                       <div className="flex items-center justify-between">
-                        <h2 className="font-display text-xl font-bold text-white">{p.display_name}</h2>
+                        <h2 className="font-display text-xl font-bold text-mist-100">{p.display_name}</h2>
                         {p.key === 'starter' && (
                           <span className="rounded bg-ok/15 text-ok px-2 py-0.5 text-xs font-semibold">
                             Free Forever
@@ -132,7 +135,7 @@ export default function PricingPage() {
                       </div>
 
                       <div className="mt-4 flex items-baseline">
-                        <span className="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        <span className="font-display text-3xl sm:text-4xl font-extrabold text-mist-100">
                           {money(p.monthly_price_cents, p.currency)}
                         </span>
                         {Boolean(p.monthly_price_cents) && (
@@ -202,16 +205,16 @@ export default function PricingPage() {
               <thead>
                 <tr className="border-b border-ink-800 bg-ink-900/70 text-mist-400">
                   <th className="py-4 px-6 font-semibold uppercase tracking-wider text-[11px]">Feature</th>
-                  <th className="py-4 px-4 font-semibold text-center text-white">Starter</th>
-                  <th className="py-4 px-4 font-semibold text-center text-brand-300">Pro</th>
-                  <th className="py-4 px-4 font-semibold text-center text-white">Studio</th>
-                  <th className="py-4 px-4 font-semibold text-center text-amber-300">Enterprise</th>
+                  <th className="py-4 px-4 font-semibold text-center text-mist-100">Starter</th>
+                  <th className="py-4 px-4 font-semibold text-center text-brand-500 dark:text-brand-300">Pro</th>
+                  <th className="py-4 px-4 font-semibold text-center text-mist-100">Studio</th>
+                  <th className="py-4 px-4 font-semibold text-center text-amber-500 dark:text-amber-300">Enterprise</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-800/60">
                 {COMPARISON_ROWS.map((row) => (
                   <tr key={row.feature} className="hover:bg-ink-900/40 transition-colors">
-                    <td className="py-3.5 px-6 font-medium text-white">{row.feature}</td>
+                    <td className="py-3.5 px-6 font-medium text-mist-100">{row.feature}</td>
                     {(['starter', 'pro', 'studio', 'enterprise'] as const).map((col) => {
                       const val = row[col];
                       return (
@@ -256,7 +259,7 @@ export default function PricingPage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-sm font-semibold text-white hover:text-brand-300 transition-colors"
+                    className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-sm font-semibold text-mist-100 hover:text-brand-500 dark:hover:text-brand-300 transition-colors"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown className={cn('h-4 w-4 text-mist-400 transition-transform duration-200', isOpen && 'rotate-180')} />
@@ -276,7 +279,7 @@ export default function PricingPage() {
       {/* Ready to Build CTA */}
       <section className="py-20 border-t border-ink-800 bg-ink-900/50">
         <Container className="text-center">
-          <h2 className="font-display text-3xl font-extrabold text-white">
+          <h2 className="font-display text-3xl font-extrabold text-mist-100">
             Start Animating for Free Today
           </h2>
           <p className="mt-3 text-xs sm:text-sm text-mist-400 max-w-md mx-auto">
@@ -292,6 +295,6 @@ export default function PricingPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }

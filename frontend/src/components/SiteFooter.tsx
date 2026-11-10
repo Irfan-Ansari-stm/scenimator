@@ -38,40 +38,40 @@ export function SiteFooter() {
 
           {/* Product Column */}
           <div className="space-y-3">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-mist-100">
               Product
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/product" className="hover:text-white transition-colors">
+                <Link href="/product" className="hover:text-mist-100 transition-colors">
                   Product Overview
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="hover:text-white transition-colors flex items-center gap-1.5">
+                <Link href="/features" className="hover:text-mist-100 transition-colors flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5 text-brand-400" />
                   <span>Core Features</span>
                 </Link>
               </li>
               <li>
-                <Link href="/how-it-works" className="hover:text-white transition-colors">
+                <Link href="/how-it-works" className="hover:text-mist-100 transition-colors">
                   How It Works
                 </Link>
               </li>
               <li>
-                <Link href="/templates" className="hover:text-white transition-colors flex items-center gap-1.5">
+                <Link href="/templates" className="hover:text-mist-100 transition-colors flex items-center gap-1.5">
                   <LayoutTemplate className="h-3.5 w-3.5 text-brand-400" />
                   <span>Template Library</span>
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-white transition-colors flex items-center gap-1.5">
+                <Link href="/pricing" className="hover:text-mist-100 transition-colors flex items-center gap-1.5">
                   <CreditCard className="h-3.5 w-3.5 text-brand-400" />
                   <span>Plans & Pricing</span>
                 </Link>
               </li>
               <li>
-                <Link href="/editor" className="hover:text-white transition-colors flex items-center gap-1.5">
+                <Link href="/editor" className="hover:text-mist-100 transition-colors flex items-center gap-1.5">
                   <Film className="h-3.5 w-3.5 text-brand-400" />
                   <span>Studio Editor</span>
                 </Link>
@@ -81,32 +81,32 @@ export function SiteFooter() {
 
           {/* Workflow & Resources Column */}
           <div className="space-y-3">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-mist-100">
               Resources & Help
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/docs" className="hover:text-white transition-colors">
+                <Link href="/docs" className="hover:text-mist-100 transition-colors">
                   Documentation
                 </Link>
               </li>
               <li>
-                <Link href="/docs#shortcuts" className="hover:text-white transition-colors">
+                <Link href="/docs#shortcuts" className="hover:text-mist-100 transition-colors">
                   Keyboard Shortcuts
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="hover:text-white transition-colors">
+                <Link href="/help" className="hover:text-mist-100 transition-colors">
                   Help Center & FAQ
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" className="hover:text-mist-100 transition-colors">
                   Contact Studio
                 </Link>
               </li>
               <li>
-                <Link href="/docs#api" className="hover:text-white transition-colors">
+                <Link href="/docs#api" className="hover:text-mist-100 transition-colors">
                   API & Webhooks
                 </Link>
               </li>
@@ -115,7 +115,7 @@ export function SiteFooter() {
 
           {/* Legal & Account Column */}
           <div className="space-y-3">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-mist-100">
               Security & Legal
             </h3>
             <ul className="space-y-2 text-xs">
@@ -123,7 +123,7 @@ export function SiteFooter() {
                 <button
                   type="button"
                   onClick={() => setLegalType('privacy')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-mist-100 transition-colors text-left"
                 >
                   Privacy Policy
                 </button>
@@ -132,23 +132,23 @@ export function SiteFooter() {
                 <button
                   type="button"
                   onClick={() => setLegalType('terms')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-mist-100 transition-colors text-left"
                 >
                   Terms of Service
                 </button>
               </li>
               <li>
-                <Link href="/settings" className="hover:text-white transition-colors">
+                <Link href="/settings" className="hover:text-mist-100 transition-colors">
                   Account Settings
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-white transition-colors">
+                <Link href="/login" className="hover:text-mist-100 transition-colors">
                   Sign in
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className="hover:text-white transition-colors">
+                <Link href="/signup" className="hover:text-mist-100 transition-colors">
                   Create Account
                 </Link>
               </li>

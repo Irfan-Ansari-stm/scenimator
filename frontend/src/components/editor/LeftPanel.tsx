@@ -63,7 +63,7 @@ export function LeftPanel() {
             className={cn(
               'flex flex-col items-center gap-0.5 py-2 px-1 text-center transition-colors',
               leftNavWidth < 74 ? 'text-[9px]' : 'text-[10px]',
-              leftTab === id ? 'bg-brand-500/15 text-white font-medium' : 'text-mist-500 hover:text-white'
+              leftTab === id ? 'bg-brand-500/15 text-brand-600 dark:text-brand-300 font-medium' : 'text-mist-500 hover:text-mist-100'
             )}
             title={label}
             aria-pressed={leftTab === id}
@@ -97,7 +97,18 @@ export function LeftPanel() {
         {leftTab === 'assets' && <AssetsPanel />}
         {leftTab === 'text' && <TextPanel />}
         {leftTab === 'shapes' && <ShapesPanel />}
-        {leftTab === 'audio' && <AssetGrid category="audio" />}
+        {leftTab === 'audio' && (
+          <div className="flex flex-col h-full overflow-hidden">
+            <button
+              className="btn-primary mb-2.5 w-full !py-1.5 text-xs flex items-center justify-center gap-1.5 shadow-sm"
+              onClick={() => set({ right: true, rightTab: 'audio', studioMode: 'audio' })}
+            >
+              <AudioLines className="h-3.5 w-3.5" />
+              <span>Record Voiceover / Audio Studio</span>
+            </button>
+            <AssetGrid category="audio" />
+          </div>
+        )}
         {leftTab === 'uploads' && (
           <>
             <button className="btn-primary mb-2 w-full !py-1.5 text-xs" onClick={() => setUp(true)}>

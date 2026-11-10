@@ -19,12 +19,12 @@ const ALL_SECTIONS = [
     label: 'Animation Studio & Editor',
     icon: 'Film',
     pages: [
-      { id: 'studio_canvas', label: 'Studio Canvas', href: '/editor' },
-      { id: 'timeline', label: 'Timeline & Keyframes', href: '/editor?mode=timeline' },
-      { id: 'rigging', label: 'Character Rigging Lab', href: '/editor?mode=rigging' },
-      { id: 'scenes', label: 'Scene & Camera Manager', href: '/editor?mode=scenes' },
-      { id: 'audio', label: 'Audio & Voice Tracks', href: '/editor?mode=audio' },
-      { id: 'exports', label: 'Export & Render Queue', href: '/projects?tab=exports' }
+      { id: 'studio_canvas', label: 'Studio Canvas', href: '/dashboard?studio=canvas' },
+      { id: 'timeline', label: 'Timeline & Keyframes', href: '/dashboard?studio=timeline' },
+      { id: 'rigging', label: 'Character Rigging Lab', href: '/dashboard?studio=rigging' },
+      { id: 'scenes', label: 'Scene & Camera Manager', href: '/dashboard?studio=scenes' },
+      { id: 'audio', label: 'Audio & Voice Tracks', href: '/dashboard?studio=audio' },
+      { id: 'exports', label: 'Export & Render Queue', href: '/dashboard?studio=exports' }
     ]
   },
   {
@@ -32,11 +32,11 @@ const ALL_SECTIONS = [
     label: 'AI Animate & Creative Suite',
     icon: 'Sparkles',
     pages: [
-      { id: 'prompt_to_anim', label: 'Prompt-to-Animation', href: '/editor?panel=ai' },
-      { id: 'ai_presets', label: 'AI Motion Presets', href: '/templates?category=ai-motion' },
-      { id: 'ai_jobs', label: 'AI Generation Queue', href: '/admin?tab=moderation&type=ai' },
-      { id: 'ai_models', label: 'AI Models & Guardrails', href: '/admin?tab=settings&section=ai' },
-      { id: 'ai_credits', label: 'AI Credit Metering', href: '/billing?tab=usage' }
+      { id: 'prompt_to_anim', label: 'Prompt-to-Animation', href: '/ai/prompt-to-animation' },
+      { id: 'ai_presets', label: 'AI Motion Presets', href: '/ai/motion-presets' },
+      { id: 'ai_jobs', label: 'AI Generation Queue', href: '/ai/generation-queue' },
+      { id: 'ai_models', label: 'AI Models & Guardrails', href: '/ai/models-guardrails' },
+      { id: 'ai_credits', label: 'AI Credit Metering', href: '/ai/credit-metering' }
     ]
   },
   {
@@ -46,7 +46,7 @@ const ALL_SECTIONS = [
     pages: [
       { id: 'all_projects', label: 'All Projects', href: '/projects' },
       { id: 'shared_projects', label: 'Shared with Me', href: '/projects?filter=shared' },
-      { id: 'templates', label: 'Template Gallery', href: '/templates' },
+      { id: 'templates', label: 'Template Gallery', href: '/projects?tab=templates' },
       { id: 'versions', label: 'Version History', href: '/projects?tab=versions' },
       { id: 'archive', label: 'Archived Projects', href: '/projects?filter=archived' },
       { id: 'trash', label: 'Trash & Recovery', href: '/projects?tab=trash' }
@@ -58,12 +58,12 @@ const ALL_SECTIONS = [
     icon: 'ImageIcon',
     pages: [
       { id: 'library', label: 'Asset Library', href: '/assets' },
-      { id: 'characters', label: 'Characters & Rigged Avatars', href: '/assets?category=characters' },
-      { id: 'backgrounds', label: 'Backgrounds & Scenery', href: '/assets?category=backgrounds' },
-      { id: 'props', label: 'Props & Objects', href: '/assets?category=props' },
-      { id: 'audio_clips', label: 'Sound FX & Audio Clips', href: '/assets?category=audio' },
-      { id: 'uploads', label: 'Media Uploads', href: '/assets?tab=mine' },
-      { id: 'stock_providers', label: 'Stock Providers (Pexels / Lottie)', href: '/admin?tab=assets' }
+      { id: 'characters', label: 'Characters & Rigged Avatars', href: '/assets/characters' },
+      { id: 'backgrounds', label: 'Backgrounds & Scenery', href: '/assets/backgrounds' },
+      { id: 'props', label: 'Props & Objects', href: '/assets/props' },
+      { id: 'audio_clips', label: 'Sound FX & Audio Clips', href: '/assets/audio' },
+      { id: 'uploads', label: 'Media Uploads', href: '/assets/uploads' },
+      { id: 'stock_providers', label: 'Stock Providers (Pexels / Lottie)', href: '/assets/stock-providers' }
     ]
   },
   {
@@ -71,11 +71,11 @@ const ALL_SECTIONS = [
     label: 'Presets & Design System',
     icon: 'Palette',
     pages: [
-      { id: 'text_presets', label: 'Typography & Text Presets', href: '/admin?tab=text-presets' },
-      { id: 'shapes', label: 'Vector Shapes Library', href: '/admin?tab=shapes' },
-      { id: 'elements', label: 'Graphic Elements & Stickers', href: '/admin?tab=elements' },
-      { id: 'effects', label: 'Visual Effects & Shaders', href: '/editor?panel=effects' },
-      { id: 'motion_presets', label: 'Motion Easing & Transitions', href: '/editor?panel=animate' }
+      { id: 'typography', label: 'Typography & Text Presets', href: '/presets/typography' },
+      { id: 'vector_shapes', label: 'Vector Shapes Library', href: '/presets/vector-shapes' },
+      { id: 'graphic_elements', label: 'Graphic Elements & Stickers', href: '/presets/graphic-elements' },
+      { id: 'visual_effects', label: 'Visual Effects & Shaders', href: '/presets/visual-effects' },
+      { id: 'motion_easing', label: 'Motion Easing & Transitions', href: '/presets/motion-easing' }
     ]
   },
   {
@@ -83,10 +83,10 @@ const ALL_SECTIONS = [
     label: 'Render & Export Engine',
     icon: 'Video',
     pages: [
-      { id: 'active_renders', label: 'Active Render Jobs', href: '/projects?tab=exports' },
-      { id: 'render_nodes', label: 'Render Farm & Workers', href: '/admin?tab=health' },
-      { id: 'codecs', label: 'Export Codecs & Presets', href: '/admin?tab=settings' },
-      { id: 'cdn_storage', label: 'Storage & CDN Delivery', href: '/admin?tab=health' }
+      { id: 'active_renders', label: 'Active Render Jobs', href: '/render/active-jobs' },
+      { id: 'render_nodes', label: 'Render Farm & Workers', href: '/render/workers' },
+      { id: 'codecs', label: 'Export Codecs & Presets', href: '/render/export-presets' },
+      { id: 'cdn_storage', label: 'Storage & CDN Delivery', href: '/render/storage-delivery' }
     ]
   },
   {
@@ -99,7 +99,7 @@ const ALL_SECTIONS = [
       { id: 'teams', label: 'Departments & Teams', href: '/organization?tab=teams' },
       { id: 'sso', label: 'SSO & SAML Authentication', href: '/organization?tab=sso' },
       { id: 'scim', label: 'SCIM User Provisioning', href: '/organization?tab=scim' },
-      { id: 'isolation', label: 'Multi-Tenant Isolation', href: '/organization?tab=general' }
+      { id: 'isolation', label: 'Multi-Tenant Isolation', href: '/organization?tab=isolation' }
     ]
   },
   {
@@ -107,11 +107,11 @@ const ALL_SECTIONS = [
     label: 'User Management',
     icon: 'Users',
     pages: [
-      { id: 'all_users', label: 'All Users Directory', href: '/admin?tab=users' },
-      { id: 'sessions', label: 'Active User Sessions', href: '/admin?tab=dashboard' },
-      { id: 'invite', label: 'Invitations & Onboarding', href: '/organization?tab=members' },
-      { id: 'suspended', label: 'Suspended Accounts', href: '/admin?tab=users&filter=suspended' },
-      { id: 'credential_reset', label: 'Password & Security Resets', href: '/admin?tab=users' }
+      { id: 'all_users', label: 'All Users Directory', href: '/users' },
+      { id: 'sessions', label: 'Active User Sessions', href: '/users?tab=sessions' },
+      { id: 'invite', label: 'Invitations & Onboarding', href: '/users?tab=invitations' },
+      { id: 'suspended', label: 'Suspended Accounts', href: '/users?tab=suspended' },
+      { id: 'credential_reset', label: 'Password & Security Resets', href: '/users?tab=security-resets' }
     ]
   },
   {

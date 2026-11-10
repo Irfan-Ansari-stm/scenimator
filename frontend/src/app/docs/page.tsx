@@ -18,8 +18,10 @@ import {
   Check
 } from 'lucide-react';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
+import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 const SECTIONS = [
@@ -47,17 +49,21 @@ const SHORTCUTS = [
 ];
 
 export default function DocsPage() {
+  const { user, ready } = useAuth();
+  const isLoggedIn = Boolean(ready && user);
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   const [activeTab, setActiveTab] = useState('quickstart');
 
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-16 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.14),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Documentation & Studio Reference
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             AnimatePro Handbook & API
           </h1>
           <p className="mt-4 text-sm sm:text-base text-mist-300 max-w-xl mx-auto leading-relaxed">
@@ -83,8 +89,8 @@ export default function DocsPage() {
                   className={cn(
                     'w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors',
                     activeTab === sec.id
-                      ? 'bg-brand-500/20 text-brand-300 font-semibold'
-                      : 'text-mist-400 hover:text-white hover:bg-ink-800'
+                      ? 'bg-brand-500/20 text-brand-600 dark:text-brand-300 font-semibold'
+                      : 'text-mist-400 hover:text-mist-100 hover:bg-ink-800'
                   )}
                 >
                   {sec.label}
@@ -107,7 +113,7 @@ export default function DocsPage() {
               {activeTab === 'quickstart' && (
                 <div className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Studio Quick Start Guide</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Studio Quick Start Guide</h2>
                     <p className="mt-2 text-xs text-mist-400 leading-relaxed">
                       Learn the fundamentals of creating, staging, and exporting animations in under five minutes.
                     </p>
@@ -115,28 +121,28 @@ export default function DocsPage() {
 
                   <div className="space-y-4 text-xs text-mist-300 leading-relaxed">
                     <div className="p-4 rounded-xl border border-ink-800 bg-ink-950 space-y-2">
-                      <h3 className="font-bold text-white text-sm">1. Canvas Dimensions & Scene Setup</h3>
+                      <h3 className="font-bold text-mist-100 text-sm">1. Canvas Dimensions & Scene Setup</h3>
                       <p>
                         When creating a new project in the editor, choose your canvas aspect ratio: 16:9 (1920×1080) for widescreen desktop or YouTube video, 9:16 (1080×1920) for Instagram Reels or TikTok, 1:1 for square social posts, or 4:5 for portrait feeds.
                       </p>
                     </div>
 
                     <div className="p-4 rounded-xl border border-ink-800 bg-ink-950 space-y-2">
-                      <h3 className="font-bold text-white text-sm">2. Adding Layers and Articulation Rigs</h3>
+                      <h3 className="font-bold text-mist-100 text-sm">2. Adding Layers and Articulation Rigs</h3>
                       <p>
                         Use the Left Tools panel to add vector shapes, paths, text labels, or imported SVG assets. Organize layers with the Layers list. Place rotational pivot points by dragging the center crosshair to joints like shoulders or elbows.
                       </p>
                     </div>
 
                     <div className="p-4 rounded-xl border border-ink-800 bg-ink-950 space-y-2">
-                      <h3 className="font-bold text-white text-sm">3. Dropping Keyframe Diamonds</h3>
+                      <h3 className="font-bold text-mist-100 text-sm">3. Dropping Keyframe Diamonds</h3>
                       <p>
-                        Move the playhead to any frame and change layer properties (Position X/Y, Rotation, Scale, Opacity). A diamond keyframe is automatically inserted on that property track. Press <kbd className="px-1.5 py-0.5 rounded bg-ink-800 border border-ink-700 font-mono text-[11px] text-white">Space</kbd> to preview the animation in real time.
+                        Move the playhead to any frame and change layer properties (Position X/Y, Rotation, Scale, Opacity). A diamond keyframe is automatically inserted on that property track. Press <kbd className="px-1.5 py-0.5 rounded bg-ink-800 border border-ink-700 font-mono text-[11px] text-mist-100">Space</kbd> to preview the animation in real time.
                       </p>
                     </div>
 
                     <div className="p-4 rounded-xl border border-ink-800 bg-ink-950 space-y-2">
-                      <h3 className="font-bold text-white text-sm">4. Exporting Video Master Files</h3>
+                      <h3 className="font-bold text-mist-100 text-sm">4. Exporting Video Master Files</h3>
                       <p>
                         Click the Export button on the top right. Choose your format: MP4 (H.264) for maximum compatibility, WebM for transparent alpha animations on websites, or animated GIF for social loops.
                       </p>
@@ -149,7 +155,7 @@ export default function DocsPage() {
               {activeTab === 'shortcuts' && (
                 <div id="shortcuts" className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Keyboard Shortcuts Reference</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Keyboard Shortcuts Reference</h2>
                     <p className="mt-2 text-xs text-mist-400">
                       Master hotkeys to navigate the timeline and edit keyframes without lifting your hands from the keyboard.
                     </p>
@@ -172,7 +178,7 @@ export default function DocsPage() {
                                 {s.key}
                               </kbd>
                             </td>
-                            <td className="py-3 px-4 font-semibold text-white">{s.action}</td>
+                            <td className="py-3 px-4 font-semibold text-mist-100">{s.action}</td>
                             <td className="py-3 px-4 text-mist-400">{s.desc}</td>
                           </tr>
                         ))}
@@ -186,7 +192,7 @@ export default function DocsPage() {
               {activeTab === 'rigging' && (
                 <div className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Character Rigging & Joint Articulation</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Character Rigging & Joint Articulation</h2>
                     <p className="mt-2 text-xs text-mist-400">
                       Build parent-child bone articulation hierarchies for organic character poses and fluid locomotion.
                     </p>
@@ -197,7 +203,7 @@ export default function DocsPage() {
                       In AnimatePro, every layer can act as a parent or child in a skeletal hierarchy. When a parent node rotates or translates, all linked children preserve their local offset relative to the parent’s coordinate space.
                     </p>
                     <div className="p-4 rounded-xl bg-ink-950 border border-ink-800 space-y-2">
-                      <span className="font-mono text-brand-300 font-bold block text-[11px]">Parent-Child Linking Example:</span>
+                      <span className="font-mono text-brand-500 dark:text-brand-300 font-bold block text-[11px]">Parent-Child Linking Example:</span>
                       <pre className="font-mono text-[11px] text-mist-400 overflow-x-auto p-2 bg-ink-900 rounded">
 {`Torso (Root Body)
  ├── Head (Pivot: Neck joint)
@@ -215,7 +221,7 @@ export default function DocsPage() {
               {activeTab === 'physics' && (
                 <div className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Easing Curves & Motion Physics</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Easing Curves & Motion Physics</h2>
                     <p className="mt-2 text-xs text-mist-400">
                       Fine-tune acceleration, friction, and bounce dynamics using the Cubic Bezier inspector.
                     </p>
@@ -223,27 +229,27 @@ export default function DocsPage() {
 
                   <div className="space-y-4 text-xs text-mist-300 leading-relaxed">
                     <p>
-                      AnimatePro uses standardized mathematical cubic bezier curves <code className="font-mono text-brand-300">cubic-bezier(x1, y1, x2, y2)</code> for velocity interpolation between keyframe timestamps.
+                      AnimatePro uses standardized mathematical cubic bezier curves <code className="font-mono text-brand-500 dark:text-brand-300">cubic-bezier(x1, y1, x2, y2)</code> for velocity interpolation between keyframe timestamps.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                       <div className="p-3 rounded-lg bg-ink-950 border border-ink-800">
-                        <span className="font-bold text-white block">Linear</span>
+                        <span className="font-bold text-mist-100 block">Linear</span>
                         <span className="font-mono text-[11px] text-mist-400">(0.0, 0.0, 1.0, 1.0)</span>
                         <p className="mt-1 text-[11px] text-mist-500">Constant velocity with zero acceleration.</p>
                       </div>
                       <div className="p-3 rounded-lg bg-ink-950 border border-ink-800">
-                        <span className="font-bold text-white block">Ease In-Out</span>
+                        <span className="font-bold text-mist-100 block">Ease In-Out</span>
                         <span className="font-mono text-[11px] text-mist-400">(0.42, 0.0, 0.58, 1.0)</span>
                         <p className="mt-1 text-[11px] text-mist-500">Gradual startup accelerating into smooth deceleration.</p>
                       </div>
                       <div className="p-3 rounded-lg bg-ink-950 border border-ink-800">
-                        <span className="font-bold text-white block">Spring Elastic</span>
-                        <span className="font-mono text-[11px] text-brand-300">(0.68, -0.55, 0.27, 1.55)</span>
+                        <span className="font-bold text-mist-100 block">Spring Elastic</span>
+                        <span className="font-mono text-[11px] text-brand-500 dark:text-brand-300">(0.68, -0.55, 0.27, 1.55)</span>
                         <p className="mt-1 text-[11px] text-mist-500">Snappy overshoot that oscillates back into resting position.</p>
                       </div>
                       <div className="p-3 rounded-lg bg-ink-950 border border-ink-800">
-                        <span className="font-bold text-white block">Bounce Decay</span>
-                        <span className="font-mono text-[11px] text-amber-300">Physics Simulation</span>
+                        <span className="font-bold text-mist-100 block">Bounce Decay</span>
+                        <span className="font-mono text-[11px] text-amber-500 dark:text-amber-300">Physics Simulation</span>
                         <p className="mt-1 text-[11px] text-mist-500">Simulates physical gravity impacts and rebounds.</p>
                       </div>
                     </div>
@@ -255,7 +261,7 @@ export default function DocsPage() {
               {activeTab === 'effects' && (
                 <div className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Stackable Timeline Effects</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Stackable Timeline Effects</h2>
                     <p className="mt-2 text-xs text-mist-400">
                       Layer real-time hardware-accelerated SVG filter graphs on any timeline track.
                     </p>
@@ -287,7 +293,7 @@ export default function DocsPage() {
               {activeTab === 'api' && (
                 <div id="api" className="panel p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Developer REST API & Webhooks</h2>
+                    <h2 className="font-display text-2xl font-bold text-mist-100">Developer REST API & Webhooks</h2>
                     <p className="mt-2 text-xs text-mist-400">
                       Automate video generation, fetch project data, and integrate AnimatePro into CI/CD pipelines.
                     </p>
@@ -315,7 +321,7 @@ POST   /api/v1/ai/generate         # Generate keyframes from text prompt
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

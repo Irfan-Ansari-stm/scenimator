@@ -29,7 +29,17 @@ router.get('/', async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const isTemplate = req.query.isTemplate === undefined ? undefined : req.query.isTemplate === 'true';
   const isArchived = req.query.isArchived === undefined ? undefined : req.query.isArchived === 'true';
-  res.json(await svc.listProjects(req.user.id, req.orgId, { isTemplate, isArchived, limit, offset }));
+  const filter = req.query.filter || req.query.tab;
+  const isTrash = req.query.isTrash === 'true' || filter === 'trash';
+  res.json(await svc.listProjects(req.user.id, req.orgId, { isTemplate, isArchived, filter, isTrash, limit, offset }));
+});
+
+router.get('/versions', async (req, res) => {
+  res.json(await svc.listAllOrgVersions(req.user.id, req.orgId));
+});
+
+router.post('/versions/:id/restore', async (req, res) => {
+  res.json(await svc.restoreVersion(req.user.id, req.orgId, req.params.id));
 });
 
 router.post('/', validate({ body: createSchema }), async (req, res) => {
@@ -49,6 +59,10 @@ router.patch('/:id', validate({ body: updateSchema }), async (req, res) => {
 router.delete('/:id', async (req, res) => {
   await svc.deleteProject(req.user.id, req.orgId, req.params.id);
   res.status(204).send();
+});
+
+router.post('/:id/restore', async (req, res) => {
+  res.json(await svc.restoreProject(req.user.id, req.orgId, req.params.id));
 });
 
 router.post('/:id/duplicate', validate({ body: z.object({ name: z.string().min(1).max(200).optional() }) }), async (req, res) => {

@@ -17,8 +17,10 @@ import {
   X
 } from 'lucide-react';
 import { PublicLayout } from '@/components/marketing/PublicLayout';
+import { AppShell } from '@/components/AppShell';
 import { Container } from '@/components/marketing/Container';
 import { SectionHeading } from '@/components/marketing/SectionHeading';
+import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 interface HelpCategory {
@@ -108,6 +110,10 @@ const CATEGORIES: HelpCategory[] = [
 ];
 
 export default function HelpPage() {
+  const { user, ready } = useAuth();
+  const isLoggedIn = Boolean(ready && user);
+  const LayoutWrapper = isLoggedIn ? AppShell : PublicLayout;
+
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [openFaq, setOpenFaq] = useState<string | null>(null);
@@ -127,15 +133,15 @@ export default function HelpPage() {
   }).filter(Boolean) as HelpCategory[];
 
   return (
-    <PublicLayout>
+    <LayoutWrapper>
       {/* Hero Header */}
       <section className="relative overflow-hidden pt-16 pb-16 md:pt-24 md:pb-20 border-b border-ink-800">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(110,86,255,0.14),transparent)]" />
         <Container className="relative z-10 text-center">
-          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-400 mb-3">
+          <span className="inline-block font-display text-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-400 mb-3">
             Help Center & Support
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-mist-100 dark:text-white max-w-3xl mx-auto">
             How Can We Help You Animate?
           </h1>
           <p className="mt-4 text-sm sm:text-base text-mist-300 max-w-xl mx-auto leading-relaxed">
@@ -150,13 +156,13 @@ export default function HelpPage() {
               placeholder="Search help topics (e.g. keyframes, export, transparency)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-ink-700 bg-ink-900/90 pl-10 pr-4 py-2.5 text-xs text-white placeholder-mist-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors shadow-inner"
+              className="w-full rounded-xl border border-ink-700 bg-ink-900/90 pl-10 pr-4 py-2.5 text-xs text-mist-100 placeholder-mist-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors shadow-inner"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-mist-500 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-mist-500 hover:text-mist-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -171,8 +177,8 @@ export default function HelpPage() {
               className={cn(
                 'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
                 activeCategory === 'all'
-                  ? 'border border-brand-500 bg-brand-500/20 text-white'
-                  : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-white hover:bg-ink-800'
+                  ? 'border border-brand-500 bg-brand-500/20 text-brand-600 dark:text-white'
+                  : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-mist-100 hover:bg-ink-800'
               )}
             >
               All Topics
@@ -185,8 +191,8 @@ export default function HelpPage() {
                 className={cn(
                   'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
                   activeCategory === cat.id
-                    ? 'border border-brand-500 bg-brand-500/20 text-white'
-                    : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-white hover:bg-ink-800'
+                    ? 'border border-brand-500 bg-brand-500/20 text-brand-600 dark:text-white'
+                    : 'border border-ink-800 bg-ink-900/60 text-mist-400 hover:text-mist-100 hover:bg-ink-800'
                 )}
               >
                 {cat.title}
@@ -203,7 +209,7 @@ export default function HelpPage() {
             {filteredCategories.length === 0 ? (
               <div className="rounded-2xl border border-ink-800 bg-ink-900/40 p-12 text-center max-w-md mx-auto space-y-3">
                 <HelpCircle className="h-8 w-8 text-mist-500 mx-auto" />
-                <h3 className="font-display text-base font-bold text-white">No Matching Questions</h3>
+                <h3 className="font-display text-base font-bold text-mist-100">No Matching Questions</h3>
                 <p className="text-xs text-mist-400">
                   Try searching with different terms or check our documentation.
                 </p>
@@ -224,7 +230,7 @@ export default function HelpPage() {
                       <div className="rounded-lg bg-brand-500/15 p-2 text-brand-400">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <h2 className="font-display text-lg font-bold text-white">
+                      <h2 className="font-display text-lg font-bold text-mist-100">
                         {cat.title}
                       </h2>
                     </div>
@@ -240,7 +246,7 @@ export default function HelpPage() {
                             <button
                               type="button"
                               onClick={() => setOpenFaq(isOpen ? null : faq.q)}
-                              className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-semibold text-white hover:text-brand-300 transition-colors"
+                              className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-semibold text-mist-100 hover:text-brand-500 dark:hover:text-brand-300 transition-colors"
                             >
                               <span>{faq.q}</span>
                               <ChevronDown className={cn('h-4 w-4 text-mist-400 shrink-0 ml-3 transition-transform duration-200', isOpen && 'rotate-180')} />
@@ -266,7 +272,7 @@ export default function HelpPage() {
       <section className="py-16 border-t border-ink-800 bg-ink-900/40">
         <Container size="narrow" className="text-center space-y-4">
           <Mail className="h-8 w-8 text-brand-400 mx-auto" />
-          <h2 className="font-display text-2xl font-bold text-white">Still Have Questions?</h2>
+          <h2 className="font-display text-2xl font-bold text-mist-100">Still Have Questions?</h2>
           <p className="text-xs sm:text-sm text-mist-400 max-w-md mx-auto">
             Our animation engineers and support team are ready to help you with technical setups, workspace inquiries, or bug reports.
           </p>
@@ -281,7 +287,7 @@ export default function HelpPage() {
           </div>
         </Container>
       </section>
-    </PublicLayout>
+    </LayoutWrapper>
   );
 }
 

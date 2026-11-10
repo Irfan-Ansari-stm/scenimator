@@ -26,6 +26,10 @@ class AssetProviderManager {
     return this.providers.get(key);
   }
 
+  getProvider(key) {
+    return this.providers.get(key);
+  }
+
   async listProviders() {
     const { rows } = await serviceQuery(`
       SELECT key, name, description, is_enabled, supported_types, attribution_text, website_url, updated_at,

@@ -106,6 +106,66 @@ router.get('/featured', optionalAuth, async (req, res) => {
   res.status(200).json(featured);
 });
 
+// GET /api/assets/stats - Dynamic Real Database Statistics
+router.get('/stats', optionalAuth, async (req, res) => {
+  const stats = await svc.getAssetStats(req.user?.id, req.orgId);
+  res.status(200).json(stats);
+});
+
+// GET /api/assets/characters - Dedicated Characters & Rigged Avatars Submenu
+router.get('/characters', optionalAuth, async (req, res) => {
+  req.query.category = 'character';
+  return handleAssetSearch(req, res);
+});
+
+// GET /api/assets/backgrounds - Dedicated Backgrounds & Scenery Submenu
+router.get('/backgrounds', optionalAuth, async (req, res) => {
+  req.query.category = 'background';
+  return handleAssetSearch(req, res);
+});
+
+// GET /api/assets/props - Dedicated Props & Objects Submenu
+router.get('/props', optionalAuth, async (req, res) => {
+  req.query.category = 'prop';
+  return handleAssetSearch(req, res);
+});
+
+// GET /api/assets/audio - Dedicated Sound FX & Audio Clips Submenu
+router.get('/audio', optionalAuth, async (req, res) => {
+  req.query.category = 'audio';
+  return handleAssetSearch(req, res);
+});
+
+// GET /api/assets/favorites - User favorites list
+router.get('/favorites', requireAuth, async (req, res) => {
+  const favorites = await svc.listFavorites(req.user.id);
+  res.status(200).json(favorites);
+});
+
+// GET /api/assets/folders - Folders list
+router.get('/folders', optionalAuth, async (req, res) => {
+  const folders = await svc.listFolders(req.orgId);
+  res.status(200).json(folders);
+});
+
+// POST /api/assets/folders - Create folder
+router.post('/folders', requireAuth, requireOrgContext, async (req, res) => {
+  const folder = await svc.createFolder(req.orgId, req.user.id, req.body);
+  res.status(201).json(folder);
+});
+
+// DELETE /api/assets/folders/:folderId - Delete folder
+router.delete('/folders/:folderId', requireAuth, requireOrgContext, async (req, res) => {
+  await svc.deleteFolder(req.orgId, req.params.folderId);
+  res.status(200).json({ success: true });
+});
+
+// POST /api/assets/bulk-actions - Bulk deletion, tagging, categorization, move to folder
+router.post('/bulk-actions', requireAuth, requireOrgContext, async (req, res) => {
+  const result = await svc.bulkActions(req.user.id, req.orgId, req.body);
+  res.status(200).json(result);
+});
+
 // GET /api/assets/:id/preview - Return SVG markup or preview data
 router.get('/:id/preview', optionalAuth, async (req, res) => {
   const { id } = req.params;
@@ -408,6 +468,48 @@ router.patch(
 router.delete('/:id', async (req, res) => {
   await svc.deleteAsset(req.user.id, req.orgId, req.params.id);
   res.status(204).send();
+});
+
+// POST /api/assets/:id/duplicate - Duplicate asset
+router.post('/:id/duplicate', async (req, res) => {
+  const duplicated = await svc.duplicateAsset(req.user.id, req.orgId, req.params.id);
+  res.status(201).json(duplicated);
+});
+
+// POST /api/assets/:id/favorite - Toggle favorite
+router.post('/:id/favorite', async (req, res) => {
+  const result = await svc.toggleFavorite(req.user.id, req.params.id);
+  res.status(200).json(result);
+});
+
+// DELETE /api/assets/:id/favorite - Remove favorite
+router.delete('/:id/favorite', async (req, res) => {
+  await svc.toggleFavorite(req.user.id, req.params.id);
+  res.status(200).json({ isFavorited: false });
+});
+
+// PUT /api/assets/:id/rig - Update Character Rig & Bone Hierarchy
+router.put('/:id/rig', async (req, res) => {
+  const updated = await svc.updateRig(req.user.id, req.orgId, req.params.id, req.body);
+  res.status(200).json(updated);
+});
+
+// POST /api/assets/:id/apply-to-scene - Animation Studio Scene background integration
+router.post('/:id/apply-to-scene', async (req, res) => {
+  const result = await svc.applyToScene(req.user.id, req.orgId, req.params.id, req.body);
+  res.status(200).json(result);
+});
+
+// POST /api/assets/:id/insert-to-canvas - Studio Canvas prop/object insertion
+router.post('/:id/insert-to-canvas', async (req, res) => {
+  const result = await svc.insertToCanvas(req.user.id, req.orgId, req.params.id, req.body);
+  res.status(200).json(result);
+});
+
+// POST /api/assets/:id/add-to-timeline - Audio & Voice Tracks timeline integration
+router.post('/:id/add-to-timeline', async (req, res) => {
+  const result = await svc.addToTimeline(req.user.id, req.orgId, req.params.id, req.body);
+  res.status(200).json(result);
 });
 
 // =============================================================================

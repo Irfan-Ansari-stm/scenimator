@@ -165,6 +165,45 @@ export const api = {
     mfaDisable: () => request<void>('/auth/mfa/disable', { method: 'POST' }),
   },
   users: {
+    stats: () => request<T.UserStats>('/users/stats'),
+    directory: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; users: T.UserDirectoryItem[] }>('/users', { query: q }),
+    details: (id: string) => request<T.UserDetails>(`/users/${id}`),
+    createUser: (b: { email: string; password: string; displayName: string; roleIds?: string[]; orgId?: string; workspaceId?: string; departmentId?: string; teamId?: string; isActive?: boolean }) => request<T.UserDetails>('/users', { method: 'POST', body: b }),
+    updateProfile: (id: string, b: { displayName?: string; avatarUrl?: string | null; email?: string }) => request<T.UserDetails>(`/users/${id}`, { method: 'PATCH', body: b }),
+    updateStatusFull: (id: string, b: { status: string; reason?: string; adminNotes?: string }) => request<T.UserDetails>(`/users/${id}/status`, { method: 'PATCH', body: b }),
+    suspend: (id: string, b: { reason: string; adminNotes?: string; expiresAt?: string | null }) => request<T.UserDetails>(`/users/${id}/suspend`, { method: 'POST', body: b }),
+    restore: (id: string, b?: { restorationNotes?: string }) => request<T.UserDetails>(`/users/${id}/restore`, { method: 'POST', body: b }),
+    suspensionHistory: (id: string) => request<any[]>(`/users/${id}/suspension-history`),
+    assignMembership: (id: string, b: { orgId?: string; workspaceId?: string; teamId?: string; role?: string }) => request<T.UserDetails>(`/users/${id}/assign-membership`, { method: 'POST', body: b }),
+    bulkAction: (b: { userIds: string[]; action: string; roleIds?: string[]; reason?: string }) => request<{ modified: number; errors: any[] }>('/users/bulk-action', { method: 'POST', body: b }),
+    
+    // Sessions
+    sessionStats: () => request<T.SessionStats>('/users/sessions/stats'),
+    listSessions: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; sessions: T.UserSessionItem[] }>('/users/sessions', { query: q }),
+    revokeSession: (id: string) => request<{ success: boolean; message: string }>(`/users/sessions/${id}/revoke`, { method: 'POST' }),
+    revokeAllSessions: (userId: string) => request<{ success: boolean; count: number }>(`/users/${userId}/revoke-sessions`, { method: 'POST' }),
+    bulkRevokeSessions: (sessionIds: string[]) => request<{ success: boolean; revokedCount: number }>('/users/sessions/bulk-revoke', { method: 'POST', body: { sessionIds } }),
+
+    // Invitations
+    invitationStats: () => request<T.InvitationStats>('/users/invitations/stats'),
+    listInvitations: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; invitations: T.UserInvitationItem[] }>('/users/invitations', { query: q }),
+    createInvitation: (b: { emails: string | string[]; orgId?: string; workspaceId?: string; departmentId?: string; teamId?: string; role?: string; expiresDays?: number; welcomeMessage?: string }) => request<{ success: boolean; count: number; invitations: any[] }>('/users/invitations', { method: 'POST', body: b }),
+    resendInvitation: (id: string) => request<{ success: boolean; invitation: any; rawToken: string; inviteUrl: string }>(`/users/invitations/${id}/resend`, { method: 'POST' }),
+    revokeInvitation: (id: string) => request<{ success: boolean; message: string }>(`/users/invitations/${id}/revoke`, { method: 'POST' }),
+
+    // Suspended
+    suspendedStats: () => request<T.SuspendedStats>('/users/suspended/stats'),
+    listSuspended: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; users: T.SuspendedUserItem[] }>('/users/suspended', { query: q }),
+
+    // Security & Resets
+    securityStats: () => request<T.SecurityResetStats>('/users/security/stats'),
+    listSecurityResets: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; requests: T.PasswordResetRequestItem[] }>('/users/security/resets', { query: q }),
+    initiatePasswordReset: (userId: string) => request<{ success: boolean; message: string; resetUrl: string; rawToken: string; expiresAt: string }>(`/users/${userId}/password-reset`, { method: 'POST' }),
+    revokeResetToken: (id: string) => request<{ success: boolean; message: string }>(`/users/security/reset-tokens/${id}/revoke`, { method: 'POST' }),
+    forcePasswordChange: (userId: string, mustChange: boolean) => request<{ success: boolean; message: string }>(`/users/${userId}/force-password-change`, { method: 'POST', body: { mustChange } }),
+    adminResetMfa: (userId: string) => request<{ success: boolean; message: string }>(`/users/${userId}/reset-mfa`, { method: 'POST' }),
+
+    // Legacy compatibility methods
     list: (q?: Q) => request<{ total: number; users: T.User[] }>('/users', { query: q }),
     get: (id: string) => request<T.User>(`/users/${id}`),
     create: (b: { email: string; password: string; displayName: string; roleIds?: string[]; isActive?: boolean }) => request<T.User>('/users', { method: 'POST', body: b }),
@@ -208,21 +247,64 @@ export const api = {
   },
   orgs: {
     list: () => request<T.Org[]>('/organizations'),
-    create: (b: { name: string; dataResidency?: 'us' | 'eu' | 'uk' }) => request<T.Org>('/organizations', { method: 'POST', body: b }),
+    stats: (orgId?: string) => request<T.OrgStats>('/organizations/stats', { query: orgId ? { orgId } : undefined }),
+    create: (b: { name: string; dataResidency?: 'us' | 'eu' | 'uk'; description?: string }) => request<T.Org>('/organizations', { method: 'POST', body: b }),
     get: (id: string) => request<T.Org>(`/organizations/${id}`),
-    update: (id: string, b: { name?: string; brandColor?: string; logoUrl?: string; dataResidency?: string }) => request<T.Org>(`/organizations/${id}`, { method: 'PATCH', body: b }),
+    update: (id: string, b: { name?: string; brandColor?: string; logoUrl?: string; dataResidency?: string; description?: string; status?: 'active' | 'suspended' | 'archived' }) => request<T.Org>(`/organizations/${id}`, { method: 'PATCH', body: b }),
     remove: (id: string) => request<void>(`/organizations/${id}`, { method: 'DELETE' }),
+    
+    // Workspaces
+    workspaces: (id: string) => request<T.Workspace[]>(`/organizations/${id}/workspaces`),
+    createWorkspace: (id: string, b: { name: string; description?: string; brandColor?: string }) => request<T.Workspace>(`/organizations/${id}/workspaces`, { method: 'POST', body: b }),
+    updateWorkspace: (id: string, wsId: string, b: { name?: string; description?: string; brandColor?: string; status?: 'active' | 'archived'; ownerId?: string }) => request<T.Workspace>(`/organizations/${id}/workspaces/${wsId}`, { method: 'PATCH', body: b }),
+    deleteWorkspace: (id: string, wsId: string) => request<void>(`/organizations/${id}/workspaces/${wsId}`, { method: 'DELETE' }),
+    workspaceMembers: (id: string, wsId: string) => request<T.WorkspaceMember[]>(`/organizations/${id}/workspaces/${wsId}/members`),
+    transferOwnership: (id: string, wsId: string, newOwnerId: string) => request<{ success: boolean; message: string }>(`/organizations/${id}/workspaces/${wsId}/transfer-ownership`, { method: 'POST', body: { newOwnerId } }),
+
+    // Members & Invitations
     members: (id: string) => request<T.Member[]>(`/organizations/${id}/members`),
-    invite: (id: string, b: { email: string; role?: T.Role }) => request<any>(`/organizations/${id}/members`, { method: 'POST', body: b }),
+    invite: (id: string, b: { email: string; role?: T.Role; workspaceId?: string }) => request<any>(`/organizations/${id}/members`, { method: 'POST', body: b }),
     setRole: (id: string, memberId: string, role: T.Role) => request<any>(`/organizations/${id}/members/${memberId}`, { method: 'PATCH', body: { role } }),
     removeMember: (id: string, memberId: string) => request<void>(`/organizations/${id}/members/${memberId}`, { method: 'DELETE' }),
-    sso: (id: string) => request<T.Sso[]>(`/organizations/${id}/sso`),
-    createSso: (id: string, b: { provider: string; domain: string; metadata?: Record<string, unknown>; isEnforced?: boolean }) => request<T.Sso>(`/organizations/${id}/sso`, { method: 'POST', body: b }),
-    updateSso: (id: string, ssoId: string, b: Record<string, unknown>) => request<T.Sso>(`/organizations/${id}/sso/${ssoId}`, { method: 'PATCH', body: b }),
+    invitations: (id: string) => request<T.OrgInvitation[]>(`/organizations/${id}/invitations`),
+    revokeInvitation: (id: string, invId: string) => request<void>(`/organizations/${id}/invitations/${invId}`, { method: 'DELETE' }),
+
+    // Departments & Teams
+    departments: (id: string) => request<T.Department[]>(`/organizations/${id}/departments`),
+    createDepartment: (id: string, b: { name: string; description?: string; managerId?: string }) => request<T.Department>(`/organizations/${id}/departments`, { method: 'POST', body: b }),
+    updateDepartment: (id: string, deptId: string, b: { name?: string; description?: string; managerId?: string }) => request<T.Department>(`/organizations/${id}/departments/${deptId}`, { method: 'PATCH', body: b }),
+    deleteDepartment: (id: string, deptId: string) => request<void>(`/organizations/${id}/departments/${deptId}`, { method: 'DELETE' }),
+    teams: (id: string, departmentId?: string) => request<T.Team[]>(`/organizations/${id}/teams`, { query: departmentId ? { departmentId } : undefined }),
+    createTeam: (id: string, b: { name: string; description?: string; departmentId?: string; leaderId?: string }) => request<T.Team>(`/organizations/${id}/teams`, { method: 'POST', body: b }),
+    updateTeam: (id: string, teamId: string, b: { name?: string; description?: string; departmentId?: string; leaderId?: string }) => request<T.Team>(`/organizations/${id}/teams/${teamId}`, { method: 'PATCH', body: b }),
+    deleteTeam: (id: string, teamId: string) => request<void>(`/organizations/${id}/teams/${teamId}`, { method: 'DELETE' }),
+    teamMembers: (id: string, teamId: string) => request<T.TeamMember[]>(`/organizations/${id}/teams/${teamId}/members`),
+    addTeamMember: (id: string, teamId: string, b: { memberUserId: string; role?: 'lead' | 'member' }) => request<T.TeamMember>(`/organizations/${id}/teams/${teamId}/members`, { method: 'POST', body: b }),
+    removeTeamMember: (id: string, teamId: string, memberUserId: string) => request<void>(`/organizations/${id}/teams/${teamId}/members/${memberUserId}`, { method: 'DELETE' }),
+
+    // SSO
+    sso: (id: string) => request<T.SsoConnection[]>(`/organizations/${id}/sso`),
+    createSso: (id: string, b: Partial<T.SsoConnection>) => request<T.SsoConnection>(`/organizations/${id}/sso`, { method: 'POST', body: b }),
+    updateSso: (id: string, ssoId: string, b: Partial<T.SsoConnection>) => request<T.SsoConnection>(`/organizations/${id}/sso/${ssoId}`, { method: 'PATCH', body: b }),
     deleteSso: (id: string, ssoId: string) => request<void>(`/organizations/${id}/sso/${ssoId}`, { method: 'DELETE' }),
+    testSso: (id: string, ssoId: string) => request<{ success: boolean; provider: string; connectionName: string; checks: any[]; timestamp: string }>(`/organizations/${id}/sso/${ssoId}/test`, { method: 'POST' }),
+    rotateSsoCert: (id: string, ssoId: string, newCert: string) => request<{ success: boolean; message: string }>(`/organizations/${id}/sso/${ssoId}/rotate-certificate`, { method: 'POST', body: { newCert } }),
+    ssoEvents: (id: string) => request<T.SsoLoginEvent[]>(`/organizations/${id}/sso-events`),
+
+    // SCIM
     scim: (id: string) => request<T.ScimToken[]>(`/organizations/${id}/scim-tokens`),
     createScim: (id: string) => request<T.ScimToken>(`/organizations/${id}/scim-tokens`, { method: 'POST' }),
     revokeScim: (id: string, tid: string) => request<void>(`/organizations/${id}/scim-tokens/${tid}`, { method: 'DELETE' }),
+    scimConfig: (id: string) => request<T.ScimConfig>(`/organizations/${id}/scim`),
+    updateScimConfig: (id: string, b: Partial<T.ScimConfig>) => request<T.ScimConfig>(`/organizations/${id}/scim`, { method: 'PATCH', body: b }),
+    scimLogs: (id: string) => request<T.ScimLog[]>(`/organizations/${id}/scim-logs`),
+
+    // Multi-Tenant Isolation
+    isolationReport: (id: string) => request<T.TenantIsolationReport>(`/organizations/${id}/security/isolation`),
+    getIsolation: (id: string) => request<T.TenantIsolationReport>(`/organizations/${id}/security/isolation`),
+    testIsolation: (id: string) => request<{ orgId: string; timestamp: string; overallStatus: string; results: any[] }>(`/organizations/${id}/security/test-isolation`, { method: 'POST' }),
+
+    // API Keys & Webhooks
     apiKeys: (id: string) => request<T.ApiKey[]>(`/organizations/${id}/api-keys`),
     createApiKey: (id: string, b: { name: string; scopes?: string[] }) => request<T.ApiKey>(`/organizations/${id}/api-keys`, { method: 'POST', body: b }),
     revokeApiKey: (id: string, kid: string) => request<void>(`/organizations/${id}/api-keys/${kid}`, { method: 'DELETE' }),
@@ -240,23 +322,67 @@ export const api = {
     usage: (id: string) => request<T.Usage>(`/organizations/${id}/usage`),
   },
   assets: {
+    stats: () => request<T.AssetStats>('/assets/stats'),
     search: (q?: Q) => request<T.AssetSearchResult>('/assets/search', { ...O, query: q }),
+    characters: (q?: Q) => request<T.AssetSearchResult>('/assets/characters', { ...O, query: q }),
+    backgrounds: (q?: Q) => request<T.AssetSearchResult>('/assets/backgrounds', { ...O, query: q }),
+    props: (q?: Q) => request<T.AssetSearchResult>('/assets/props', { ...O, query: q }),
+    audio: (q?: Q) => request<T.AssetSearchResult>('/assets/audio', { ...O, query: q }),
     categories: () => request<{ category: string; count: number }[]>('/assets/categories'),
     providers: () => request<T.AssetProviderItem[]>('/assets/providers'),
     featured: (limit = 12) => request<T.CreativeAsset[]>('/assets/featured', { ...O, query: { limit } }),
     import: (b: Partial<T.CreativeAsset>) => request<{ success: boolean; asset: T.Asset; message: string }>('/assets/import', j('POST', b)),
-    list: (q: Q) => request<T.Asset[]>('/assets', { ...O, query: q }),
+    list: (q?: Q) => request<T.Asset[]>('/assets', { ...O, query: q }),
     mine: (q?: Q) => request<T.Asset[]>('/assets/my-uploads', { ...O, query: q }),
+    favorites: () => request<T.CreativeAsset[]>('/assets/favorites'),
+    toggleFavorite: (id: string) => request<{ isFavorited: boolean }>(`/assets/${id}/favorite`, j('POST')),
+    folders: () => request<T.AssetFolder[]>('/assets/folders'),
+    createFolder: (b: { name: string; color?: string; parentId?: string }) => request<T.AssetFolder>('/assets/folders', j('POST', b)),
+    deleteFolder: (folderId: string) => request<{ success: boolean }>(`/assets/folders/${folderId}`, j('DELETE')),
     get: (id: string) => request<T.CreativeAsset>(`/assets/${id}`, O),
     use: (id: string) => request<any>(`/assets/${id}/use`, j('POST')),
+    duplicate: (id: string) => request<T.CreativeAsset>(`/assets/${id}/duplicate`, j('POST')),
     preview: (id: string) => request<any>(`/assets/${id}/preview`, O),
-    upload: (file: File, b: { category: string; name: string; tags?: string }) => { const f = new FormData(); f.append('category', b.category); f.append('name', b.name); if (b.tags) f.append('tags', b.tags); f.append('file', file); return request<T.Asset>('/assets/upload', { method: 'POST', form: f, ...O }); },
-    update: (id: string, b: { name?: string; tags?: string[]; description?: string; isFeatured?: boolean }) => request<T.Asset>(`/assets/${id}`, j('PATCH', b)),
+    upload: (file: File, b: { category: string; name: string; tags?: string; folderId?: string }) => {
+      const f = new FormData();
+      f.append('category', b.category);
+      f.append('name', b.name);
+      if (b.tags) f.append('tags', b.tags);
+      if (b.folderId) f.append('folderId', b.folderId);
+      f.append('file', file);
+      return request<T.Asset>('/assets/upload', { method: 'POST', form: f, ...O });
+    },
+    update: (id: string, b: { name?: string; tags?: string[]; description?: string; isFeatured?: boolean; folderId?: string; category?: string; subcategory?: string }) => request<T.Asset>(`/assets/${id}`, j('PATCH', b)),
     remove: (id: string) => request<void>(`/assets/${id}`, j('DELETE')),
+    bulkActions: (b: { action: string; assetIds: string[]; data?: any }) => request<any>('/assets/bulk-actions', j('POST', b)),
+    updateRig: (id: string, b: any) => request<any>(`/assets/${id}/rig`, j('PUT', b)),
+    applyToScene: (id: string, b: { projectId: string; sceneId: string; mode?: string; opacity?: number }) => request<{ success: boolean; scene: any; asset: any }>(`/assets/${id}/apply-to-scene`, j('POST', b)),
+    insertToCanvas: (id: string, b: { projectId: string; sceneId: string; positionX?: number; positionY?: number; scaleX?: number; scaleY?: number; rotation?: number }) => request<{ success: boolean; object: any; asset: any }>(`/assets/${id}/insert-to-canvas`, j('POST', b)),
+    addToTimeline: (id: string, b: { projectId: string; sceneId: string; startTimeMs?: number; durationMs?: number; volume?: number }) => request<{ success: boolean; audioTrack: any; asset: any }>(`/assets/${id}/add-to-timeline`, j('POST', b)),
     adminAll: (q?: Q) => request<{ data: any[]; total: number; limit: number; offset: number }>('/assets/admin/all', { admin: true, query: q }),
     adminUpdate: (id: string, b: Record<string, any>) => request<any>(`/assets/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
     adminProviders: () => request<T.AssetProviderItem[]>('/assets/admin/providers', { admin: true }),
     adminUpdateProvider: (key: string, b: { isEnabled?: boolean; apiKey?: string; name?: string; description?: string }) => request<T.AssetProviderItem>(`/assets/admin/providers/${key}`, { method: 'PATCH', body: b, admin: true }),
+  },
+  uploads: {
+    list: (q?: Q) => request<{ items: T.MediaUploadItem[]; total: number; limit: number; offset: number }>('/uploads', { ...O, query: q }),
+    uploadFiles: (files: File[], b?: { category?: string; folderId?: string }) => {
+      const f = new FormData();
+      files.forEach((file) => f.append('files', file));
+      if (b?.category) f.append('category', b.category);
+      if (b?.folderId) f.append('folderId', b.folderId);
+      return request<{ success: boolean; count: number; items: Array<{ upload: T.MediaUploadItem; asset: T.Asset }> }>('/uploads', { method: 'POST', form: f, ...O });
+    },
+    get: (id: string) => request<T.MediaUploadItem>(`/uploads/${id}`, O),
+    cancel: (id: string) => request<any>(`/uploads/${id}/cancel`, j('POST')),
+    retry: (id: string) => request<any>(`/uploads/${id}/retry`, j('POST')),
+  },
+  stock: {
+    providers: () => request<T.AssetProviderItem[]>('/stock/providers'),
+    testProvider: (key: string) => request<T.StockProviderTestResult>(`/stock/providers/${key}/test`, j('POST')),
+    searchPexels: (q?: Q) => request<T.AssetSearchResult>('/stock/pexels/search', { ...O, query: q }),
+    searchLottie: (q?: Q) => request<T.AssetSearchResult>('/stock/lottie/search', { ...O, query: q }),
+    import: (b: any) => request<{ success: boolean; asset: T.Asset; message: string }>('/stock/import', j('POST', b)),
   },
   projects: {
     list: (q?: Q) => request<T.Project[]>('/projects', { ...O, query: q }),
@@ -267,6 +393,9 @@ export const api = {
     remove: (id: string) => request<void>(`/projects/${id}`, j('DELETE')),
     duplicate: (id: string, name?: string) => request<T.Project>(`/projects/${id}/duplicate`, j('POST', { name })),
     versions: (id: string) => request<T.Version[]>(`/projects/${id}/versions`, O),
+    listAllVersions: () => request<Array<{ id: string; project_id: string; project_name: string; label: string; creator_name: string; created_at: string }>>('/projects/versions', O),
+    restoreVersion: (id: string) => request<{ success: boolean; message: string }>(`/projects/versions/${id}/restore`, j('POST')),
+    restore: (id: string) => request<{ success: boolean }>(`/projects/${id}/restore`, j('POST')),
     createVersion: (id: string, label?: string) => request<T.Version>(`/projects/${id}/versions`, j('POST', { label })),
     publishTemplate: (id: string, b: { category: string; description?: string; isPublic?: boolean }) => request<any>(`/projects/${id}/publish-template`, j('POST', b)),
   },
@@ -319,9 +448,69 @@ export const api = {
     adminAll: () => request<T.ElementPresetItem[]>('/elements/admin/all', { admin: true }),
     adminUpdate: (id: string, b: Partial<T.ElementPresetItem>) => request<T.ElementPresetItem>(`/elements/admin/${id}`, { method: 'PATCH', body: b, admin: true }),
   },
+  presets: {
+    summary: () => request<T.PresetSummary>('/presets/summary'),
+    userFavorites: () => request<Array<{ preset_id: string; preset_type: string }>>('/presets/user/favorites'),
+    favorite: (id: string) => request<{ favorited: boolean; presetId: string }>(`/presets/${id}/favorite`, j('POST')),
+    duplicate: (id: string) => request<T.DesignPresetItem>(`/presets/${id}/duplicate`, j('POST')),
+    apply: (id: string, b: { projectId?: string; sceneId?: string; objectId?: string; keyframeIds?: string[]; trackId?: string }) =>
+      request<any>(`/presets/${id}/apply`, j('POST', b)),
+    create: (b: Partial<T.DesignPresetItem>) => request<T.DesignPresetItem>('/presets', j('POST', b)),
+    update: (id: string, b: Partial<T.DesignPresetItem>) => request<T.DesignPresetItem>(`/presets/${id}`, j('PUT', b)),
+    delete: (id: string) => request<void>(`/presets/${id}`, j('DELETE')),
+
+    typography: {
+      list: (q?: Q) => request<T.DesignPresetListResponse>('/presets/typography', { ...O, query: q }),
+      categories: () => request<T.PresetCategoryItem[]>('/presets/typography/categories'),
+      get: (id: string) => request<T.DesignPresetItem>(`/presets/typography/${id}`),
+    },
+    vectorShapes: {
+      list: (q?: Q) => request<T.DesignPresetListResponse>('/presets/vector-shapes', { ...O, query: q }),
+      categories: () => request<T.PresetCategoryItem[]>('/presets/vector-shapes/categories'),
+      get: (id: string) => request<T.DesignPresetItem>(`/presets/vector-shapes/${id}`),
+    },
+    graphicElements: {
+      list: (q?: Q) => request<T.DesignPresetListResponse>('/presets/graphic-elements', { ...O, query: q }),
+      categories: () => request<T.PresetCategoryItem[]>('/presets/graphic-elements/categories'),
+      get: (id: string) => request<T.DesignPresetItem>(`/presets/graphic-elements/${id}`),
+    },
+    visualEffects: {
+      list: (q?: Q) => request<T.DesignPresetListResponse>('/presets/visual-effects', { ...O, query: q }),
+      categories: () => request<T.PresetCategoryItem[]>('/presets/visual-effects/categories'),
+      get: (id: string) => request<T.DesignPresetItem>(`/presets/visual-effects/${id}`),
+      validateShader: (b: { vertexShader?: string; fragmentShader: string; uniforms?: Record<string, any> }) =>
+        request<{ valid: boolean; errors: string[] }>('/presets/shaders/validate', j('POST', b)),
+    },
+    motion: {
+      list: (q?: Q) => request<T.DesignPresetListResponse>('/presets/motion-easing', { ...O, query: q }),
+      categories: () => request<T.PresetCategoryItem[]>('/presets/motion-easing/categories'),
+      get: (id: string) => request<T.DesignPresetItem>(`/presets/motion-easing/${id}`),
+      transitions: () => request<T.DesignPresetItem[]>('/presets/transitions'),
+    },
+    fonts: {
+      list: (q?: { category?: string; search?: string }) => request<T.FontAssetItem[]>('/presets/fonts', { ...O, query: q }),
+      toggle: (id: string) => request<T.FontAssetItem>(`/presets/fonts/${id}/toggle`, { method: 'PATCH' }),
+      delete: (id: string) => request<void>(`/presets/fonts/${id}`, j('DELETE')),
+      upload: (formData: FormData) =>
+        fetch(`${API_URL}/presets/fonts`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${session.access || ''}`,
+            ...(session.orgId ? { 'x-org-id': session.orgId } : {}),
+          },
+          body: formData,
+        }).then(async (r) => {
+          if (!r.ok) {
+            const err = await r.json().catch(() => ({}));
+            throw new Error(err.error || 'Failed to upload font');
+          }
+          return r.json();
+        }),
+    },
+  },
   scenes: {
     list: (pid: string) => request<T.Scene[]>(`/projects/${pid}/scenes`, O),
-    create: (pid: string, b: { name?: string; position?: number; durationMs?: number }) => request<T.Scene>(`/projects/${pid}/scenes`, j('POST', b)),
+    create: (pid: string, b: { name?: string; position?: number; durationMs?: number; transitionType?: string; transitionDurationMs?: number; backgroundColor?: string }) => request<T.Scene>(`/projects/${pid}/scenes`, j('POST', b)),
     update: (id: string, b: { name?: string; position?: number; durationMs?: number; transitionType?: string; transitionDurationMs?: number; backgroundColor?: string }) => request<T.Scene>(`/scenes/${id}`, j('PATCH', b)),
     duplicate: (id: string) => request<T.Scene>(`/scenes/${id}/duplicate`, j('POST')),
     remove: (id: string) => request<void>(`/scenes/${id}`, j('DELETE')),
@@ -365,13 +554,43 @@ export const api = {
     remove: (id: string) => request<void>(`/effects/${id}`, j('DELETE')),
   },
   ai: {
-    generate: (pid: string, b: { prompt: string; objectId?: string; animationType?: string; motionStyle?: string; motionIntensity?: number; durationMs?: number; preserveProportions?: boolean; loopRequested?: boolean }) => request<T.AiRequest>(`/projects/${pid}/ai-animate`, j('POST', b)),
+    generate: (pidOrBody: string | { projectId: string; prompt: string; negativePrompt?: string; objectId?: string; animationType?: string; motionStyle?: string; motionIntensity?: number; durationMs?: number; preserveProportions?: boolean; loopRequested?: boolean; modelKey?: string; creditCost?: number }, b?: any) => {
+      if (typeof pidOrBody === 'string') {
+        return request<T.AiRequest>(`/projects/${pidOrBody}/ai-animate`, j('POST', b));
+      }
+      return request<T.AiRequest>('/ai/generate', j('POST', pidOrBody));
+    },
     list: (pid: string, q?: Q) => request<T.AiRequest[]>(`/projects/${pid}/ai-animate`, { ...O, query: q }),
     get: (id: string) => request<T.AiRequest>(`/ai-animate/${id}`, O),
+    listQueue: (q?: { status?: string; projectId?: string; search?: string; limit?: number; offset?: number }) =>
+      request<T.AiQueueResponse>('/ai/generations', { ...O, query: q as Record<string, string | number | boolean | undefined> }),
+    getJob: (id: string) => request<T.AiJobItem>(`/ai/generations/${id}`, O),
+    retryJob: (id: string) => request<T.AiRequest>(`/ai/generations/${id}/retry`, j('POST')),
+    cancelJob: (id: string) => request<T.AiRequest>(`/ai/generations/${id}/cancel`, j('POST')),
+    listPresets: (q?: { category?: string; search?: string; limit?: number; offset?: number }) =>
+      request<T.AiPreset[]>('/ai/presets', { ...O, query: q as Record<string, string | number | boolean | undefined> }),
+    createPreset: (b: { name: string; category?: string; description?: string; animationType?: string; property: string; easing?: string; durationMs?: number; intensity?: number; keyframesPayload?: Array<{ timeMs: number; value: number }> }) =>
+      request<T.AiPreset>('/ai/presets', j('POST', b)),
+    deletePreset: (id: string) => request<{ success: boolean }>(`/ai/presets/${id}`, j('DELETE')),
+    applyPreset: (presetId: string, b: { projectId: string; objectId: string; loopMode?: string }) =>
+      request<{ success: boolean; trackId: string; presetName: string; keyframesApplied: number }>(`/ai/presets/${presetId}/apply`, j('POST', b)),
+    listProviders: () => request<T.AiProvider[]>('/ai/providers', O),
+    updateProvider: (key: string, b: Partial<T.AiProvider>) => request<T.AiProvider>(`/ai/providers/${key}`, j('PATCH', b)),
+    testProvider: (key: string) => request<{ status: string; latencyMs: number; checkedAt: string; provider: string; message: string }>(`/ai/providers/${key}/test`, j('POST')),
+    listModels: () => request<T.AiModel[]>('/ai/models', O),
+    updateModel: (key: string, b: Partial<T.AiModel>) => request<T.AiModel>(`/ai/models/${key}`, j('PATCH', b)),
+    getGuardrails: () => request<T.AiGuardrails>('/ai/guardrails', O),
+    updateGuardrails: (b: Partial<T.AiGuardrails>) => request<T.AiGuardrails>('/ai/guardrails', j('PATCH', b)),
+    getCredits: () => request<T.AiCreditSummary>('/ai/credits', O),
+    listCreditTransactions: (q?: { limit?: number; offset?: number }) =>
+      request<T.AiCreditTransaction[]>('/ai/credits/transactions', { ...O, query: q as Record<string, string | number | boolean | undefined> }),
+    allocateCredits: (b: { amount: number; description?: string; transactionType?: string }) =>
+      request<T.AiCreditTransaction>('/ai/credits/allocate', j('POST', b)),
   },
   exports: {
     create: (pid: string, b: { format: string; resolutionWidth?: number; resolutionHeight?: number; quality?: string; idempotencyKey?: string }) => request<T.ExportJob>(`/projects/${pid}/export`, j('POST', b)),
     list: (pid: string, q?: Q) => request<T.ExportJob[]>(`/projects/${pid}/export`, { ...O, query: q }),
+    listAll: (q?: Q) => request<T.ExportJob[]>('/export/jobs', { ...O, query: q }),
     get: (id: string) => request<T.ExportJob>(`/export/${id}`, O),
   },
   comments: {
@@ -410,5 +629,60 @@ export const api = {
     updateDashboardAccess: (roleId: string, sections: { key: string; isEnabled: boolean; allowedPages: string[] }[]) => request<{ success: boolean; message: string }>(`/admin/dashboard-access/${roleId}`, { method: 'PUT', body: { sections }, admin: true }),
     systemHealth: () => request<T.SystemHealthData>('/admin/system/health', { admin: true }),
     overviewMetrics: () => request<T.OverviewMetricsData>('/admin/overview-metrics', { admin: true }),
+  },
+  render: {
+    summary: () => request<T.RenderSummary>('/render/summary', O),
+    jobs: {
+      list: (q?: Q) => request<{ jobs: T.RenderJobItem[]; total: number; limit: number; offset: number }>('/render/jobs', { ...O, query: q }),
+      get: (id: string) => request<T.RenderJobItem>(`/render/jobs/${id}`, O),
+      create: (b: {
+        projectId: string;
+        presetId?: string;
+        format?: string;
+        resolutionWidth?: number;
+        resolutionHeight?: number;
+        fps?: number;
+        quality?: string;
+        videoCodec?: string;
+        audioCodec?: string;
+        sceneIds?: string[];
+        priority?: number;
+        idempotencyKey?: string;
+      }) => request<T.RenderJobItem>('/render/jobs', j('POST', b)),
+      cancel: (id: string) => request<{ success: boolean; message: string }>(`/render/jobs/${id}/cancel`, j('POST')),
+      retry: (id: string) => request<T.RenderJobItem>(`/render/jobs/${id}/retry`, j('POST')),
+      delete: (id: string) => request<{ success: boolean; message: string }>(`/render/jobs/${id}`, j('DELETE')),
+      downloadUrl: (id: string) => `${API_URL}/render/jobs/${id}/download`,
+    },
+    workers: {
+      list: () => request<T.RenderWorkerItem[]>('/render/workers', O),
+      get: (id: string) => request<T.RenderWorkerItem>(`/render/workers/${id}`, O),
+      register: (b: Partial<T.RenderWorkerItem>) => request<T.RenderWorkerItem>('/render/workers/register', j('POST', b)),
+      update: (id: string, b: Partial<T.RenderWorkerItem>) => request<T.RenderWorkerItem>(`/render/workers/${id}`, j('PUT', b)),
+      delete: (id: string) => request<{ success: boolean }>(`/render/workers/${id}`, j('DELETE')),
+    },
+    codecs: {
+      get: () => request<T.CodecCapabilityInfo>('/render/codecs', O),
+    },
+    presets: {
+      list: (q?: Q) => request<T.ExportPresetItem[]>('/render/export-presets', { ...O, query: q }),
+      get: (id: string) => request<T.ExportPresetItem>(`/render/export-presets/${id}`, O),
+      create: (b: Partial<T.ExportPresetItem>) => request<T.ExportPresetItem>('/render/export-presets', j('POST', b)),
+      update: (id: string, b: Partial<T.ExportPresetItem>) => request<T.ExportPresetItem>(`/render/export-presets/${id}`, j('PUT', b)),
+      duplicate: (id: string) => request<T.ExportPresetItem>(`/render/export-presets/${id}/duplicate`, j('POST')),
+      delete: (id: string) => request<{ success: boolean }>(`/render/export-presets/${id}`, j('DELETE')),
+    },
+    storage: {
+      usage: () => request<{ usage: any; providers: T.StorageProviderItem[]; cdnEndpoint: string; cacheStatus: string; hitRatioPct: number }>('/render/storage/usage', O),
+      objects: (q?: Q) => request<{ objects: T.StorageObjectItem[]; total: number; limit: number; offset: number }>('/render/storage/objects', { ...O, query: q }),
+      deleteObject: (id: string) => request<{ success: boolean }>(`/render/storage/objects/${id}`, j('DELETE')),
+      providers: () => request<T.StorageProviderItem[]>('/render/storage/providers', O),
+      createProvider: (b: Partial<T.StorageProviderItem>) => request<T.StorageProviderItem>('/render/storage/providers', j('POST', b)),
+      updateProvider: (id: string, b: Partial<T.StorageProviderItem>) => request<T.StorageProviderItem>(`/render/storage/providers/${id}`, j('PUT', b)),
+    },
+    cdn: {
+      config: () => request<{ cdnDomain: string; cacheControl: string; signedUrlExpirySeconds: number; invalidationActive: boolean; lastInvalidatedAt: string }>('/render/cdn/config', O),
+      invalidate: (b: { paths: string[] }) => request<{ success: boolean; invalidationId: string; paths: string[]; status: string; submittedAt: string }>('/render/cdn/invalidate', j('POST', b)),
+    },
   },
 };

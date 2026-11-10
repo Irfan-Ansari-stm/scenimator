@@ -29,7 +29,7 @@ export function SceneView({ interactive, scale = 1, assetMap }: { interactive: b
   const [drag, setDrag] = useState<Drag>(null); const [live, setLive] = useState<Record<string, number>>({});
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const [menu, setMenu] = useState<{ x: number; y: number; obj: Obj } | null>(null);
-  const grid = useUI((u) => u.grid);
+  const { grid, cameraGuides, rigOverlay, activeBoneId, set: setUI } = useUI();
   const total = scenes.find((x) => x.id === sceneId)?.duration_ms ?? project?.duration_ms ?? 10000;
   const children = useMemo(() => { const m: Record<string, Obj[]> = {}; objects.forEach((o) => { const k = o.parent_object_id && objects.some((p) => p.id === o.parent_object_id) ? o.parent_object_id : 'root'; (m[k] ||= []).push(o); }); Object.values(m).forEach((a) => a.sort((x, y) => x.z_index - y.z_index)); return m; }, [objects]);
   const cameraObj = objects.find((o) => o.object_type === 'camera');
@@ -252,6 +252,123 @@ export function SceneView({ interactive, scale = 1, assetMap }: { interactive: b
           </g>
           {vigOn && <rect width={W} height={H} fill="url(#vig)" pointerEvents="none" />}
           {interactive && grid && <g pointerEvents="none" stroke="#000" strokeOpacity={0.12}>{Array.from({ length: Math.floor(W / 100) }, (_, i) => <line key={'v' + i} x1={(i + 1) * 100} x2={(i + 1) * 100} y1={0} y2={H} />)}{Array.from({ length: Math.floor(H / 100) }, (_, i) => <line key={'h' + i} y1={(i + 1) * 100} y2={(i + 1) * 100} x1={0} x2={W} />)}</g>}
+          {/* Visual Skeleton Rigging Overlay */}
+          {interactive && (rigOverlay || activeBoneId) && (
+            <g pointerEvents="none">
+              {objects
+                .filter((o) => o.object_type === 'character_part' && o.parent_object_id)
+                .map((bone) => {
+                  const parent = objects.find((p) => p.id === bone.parent_object_id);
+                  if (!parent) return null;
+                  const px = parent.position_x + parent.width / 2;
+                  const py = parent.position_y + parent.height / 2;
+                  const bx = parent.position_x + bone.position_x + bone.width / 2;
+                  const by = parent.position_y + bone.position_y + bone.height / 2;
+                  const isCurrent = bone.id === selectedId || bone.id === activeBoneId;
+
+                  return (
+                    <g key={`rig-${bone.id}`}>
+                      {/* Bone connecting line */}
+                      <line
+                        x1={px}
+                        y1={py}
+                        x2={bx}
+                        y2={by}
+                        stroke={isCurrent ? '#FBBF24' : '#818CF8'}
+                        strokeWidth={isCurrent ? 3 / scale : 2 / scale}
+                        strokeDasharray={isCurrent ? undefined : `${4 / scale} ${3 / scale}`}
+                      />
+                      {/* Joint circles */}
+                      <circle
+                        cx={bx}
+                        cy={by}
+                        r={Math.max(4, 7 / scale)}
+                        fill={isCurrent ? '#FBBF24' : '#6366F1'}
+                        stroke="#FFFFFF"
+                        strokeWidth={1.5 / scale}
+                      />
+                      <circle
+                        cx={px}
+                        cy={py}
+                        r={Math.max(3, 5 / scale)}
+                        fill="#A797FF"
+                        stroke="#FFFFFF"
+                        strokeWidth={1 / scale}
+                      />
+                      {isCurrent && (
+                        <text
+                          x={bx + 10 / scale}
+                          y={by + 4 / scale}
+                          fill="#FBBF24"
+                          fontSize={Math.max(10, 12 / scale)}
+                          fontWeight="bold"
+                        >
+                          {bone.name}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+            </g>
+          )}
+
+          {/* Camera Viewport & Framing Guides Overlay */}
+          {interactive && cameraGuides && (
+            <g pointerEvents="none">
+              {/* Rule of Thirds */}
+              <line x1={W / 3} y1={0} x2={W / 3} y2={H} stroke="#F59E0B" strokeOpacity={0.35} strokeWidth={1 / scale} strokeDasharray={`${6 / scale} ${4 / scale}`} />
+              <line x1={(2 * W) / 3} y1={0} x2={(2 * W) / 3} y2={H} stroke="#F59E0B" strokeOpacity={0.35} strokeWidth={1 / scale} strokeDasharray={`${6 / scale} ${4 / scale}`} />
+              <line x1={0} y1={H / 3} x2={W} y2={H / 3} stroke="#F59E0B" strokeOpacity={0.35} strokeWidth={1 / scale} strokeDasharray={`${6 / scale} ${4 / scale}`} />
+              <line x1={0} y1={(2 * H) / 3} x2={W} y2={(2 * H) / 3} stroke="#F59E0B" strokeOpacity={0.35} strokeWidth={1 / scale} strokeDasharray={`${6 / scale} ${4 / scale}`} />
+
+              {/* Action Safe Zone (90%) */}
+              <rect
+                x={W * 0.05}
+                y={H * 0.05}
+                width={W * 0.9}
+                height={H * 0.9}
+                fill="none"
+                stroke="#F59E0B"
+                strokeOpacity={0.4}
+                strokeWidth={1.5 / scale}
+                strokeDasharray={`${8 / scale} ${6 / scale}`}
+              />
+
+              {/* Title Safe Zone (80%) */}
+              <rect
+                x={W * 0.1}
+                y={H * 0.1}
+                width={W * 0.8}
+                height={H * 0.8}
+                fill="none"
+                stroke="#F59E0B"
+                strokeOpacity={0.6}
+                strokeWidth={1.5 / scale}
+              />
+
+              {/* Camera Framing HUD Label */}
+              <rect
+                x={12 / scale}
+                y={12 / scale}
+                width={220 / scale}
+                height={26 / scale}
+                rx={4 / scale}
+                fill="#18181B"
+                fillOpacity={0.85}
+              />
+              <text
+                x={20 / scale}
+                y={29 / scale}
+                fill="#FBBF24"
+                fontSize={11 / scale}
+                fontWeight="600"
+                fontFamily="monospace"
+              >
+                ● REC FRAME · {W}×{H} · {zoom.toFixed(2)}x
+              </text>
+            </g>
+          )}
+
           {/* Smart Alignment Guides */}
           {guides.x !== undefined && (
             <line x1={guides.x} y1={0} x2={guides.x} y2={H} stroke="#FF2E93" strokeWidth={1.5 / scale} strokeDasharray="6 4" pointerEvents="none" />
