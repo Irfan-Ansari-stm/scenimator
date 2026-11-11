@@ -7,7 +7,7 @@ import { PageLoader } from '@/components/ui';
 export default function TimelineRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/dashboard?studio=timeline');
+    router.replace('/studio/timeline');
   }, [router]);
   return <PageLoader />;
 }

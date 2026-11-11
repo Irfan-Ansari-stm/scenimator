@@ -521,6 +521,69 @@ export type EffectType =
   | 'vignette' | 'duotone' | 'background_blur'
   | 'blur' | 'motion_blur' | 'bloom'
   | 'transition' | 'compositing';
+export interface RigBone {
+  id: string;
+  name: string;
+  parentId: string | null;
+  length: number;
+  restAngle: number;
+  currentAngle?: number;
+  minAngle?: number;
+  maxAngle?: number;
+  x?: number;
+  y?: number;
+  linkedObjectId?: string | null;
+  ikTarget?: boolean;
+}
+
+export interface RigConstraint {
+  id: string;
+  name: string;
+  type: 'ik' | 'angle_limit' | 'parent' | 'aim';
+  targetBoneId: string;
+  sourceBoneId?: string;
+  params: Record<string, any>;
+}
+
+export interface CharacterRig {
+  id: string;
+  project_id: string;
+  scene_id: string | null;
+  root_object_id: string | null;
+  root_object_name?: string | null;
+  name: string;
+  rig_type: 'humanoid' | 'cartoon' | 'animal' | 'facial' | 'custom';
+  bones: RigBone[];
+  constraints: RigConstraint[];
+  poses: Record<string, Record<string, number>>;
+  validation_status: { valid: boolean; errors: string[]; validatedAt?: string };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AudioTrack {
+  id: string;
+  project_id: string;
+  scene_id: string | null;
+  object_id: string | null;
+  name: string;
+  track_type: 'voice' | 'music' | 'sfx' | 'dialogue' | 'ambient';
+  src: string;
+  start_time_ms: number;
+  duration_ms: number;
+  trim_start_ms: number;
+  trim_end_ms: number;
+  volume: number;
+  pan: number;
+  muted: boolean;
+  solo: boolean;
+  effects: Array<{ type: string; params: Record<string, any> }>;
+  markers: Array<{ id: string; time_ms: number; label: string; phoneme?: string }>;
+  tts_config?: { provider: string; voice: string; text: string; generated_at?: string } | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Effect { id: string; object_id: string | null; scene_id: string | null; effect_type: EffectType; is_enabled: boolean; params: Record<string, any> }
 export interface EffectPreset {
   id: string;

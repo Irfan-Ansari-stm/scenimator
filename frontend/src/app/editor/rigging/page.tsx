@@ -7,7 +7,7 @@ import { PageLoader } from '@/components/ui';
 export default function RiggingRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/dashboard?studio=rigging');
+    router.replace('/studio/character-rigging');
   }, [router]);
   return <PageLoader />;
 }

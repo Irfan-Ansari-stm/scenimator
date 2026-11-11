@@ -19,12 +19,12 @@ const ALL_SECTIONS = [
     label: 'Animation Studio & Editor',
     icon: 'Film',
     pages: [
-      { id: 'studio_canvas', label: 'Studio Canvas', href: '/dashboard?studio=canvas' },
-      { id: 'timeline', label: 'Timeline & Keyframes', href: '/dashboard?studio=timeline' },
-      { id: 'rigging', label: 'Character Rigging Lab', href: '/dashboard?studio=rigging' },
-      { id: 'scenes', label: 'Scene & Camera Manager', href: '/dashboard?studio=scenes' },
-      { id: 'audio', label: 'Audio & Voice Tracks', href: '/dashboard?studio=audio' },
-      { id: 'exports', label: 'Export & Render Queue', href: '/dashboard?studio=exports' }
+      { id: 'studio_canvas', label: 'Studio Canvas', href: '/studio/canvas' },
+      { id: 'timeline', label: 'Timeline & Keyframes', href: '/studio/timeline' },
+      { id: 'rigging', label: 'Character Rigging Lab', href: '/studio/character-rigging' },
+      { id: 'scenes', label: 'Scene & Camera Manager', href: '/studio/scene-camera' },
+      { id: 'audio', label: 'Audio & Voice Tracks', href: '/studio/audio' },
+      { id: 'exports', label: 'Export & Render Queue', href: '/studio/render-queue' }
     ]
   },
   {

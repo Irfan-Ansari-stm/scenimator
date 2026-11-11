@@ -7,7 +7,7 @@ import { PageLoader } from '@/components/ui';
 export default function ExportsRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/dashboard?studio=exports');
+    router.replace('/studio/render-queue');
   }, [router]);
   return <PageLoader />;
 }

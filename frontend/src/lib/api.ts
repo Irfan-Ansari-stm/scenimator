@@ -1111,4 +1111,46 @@ export const api = {
       request<T.PersonalApiTokenCreateResult>(`/account/api-tokens/${id}/regenerate`, { method: 'POST', body: b || {} }),
     getApiTokenUsage: (id: string) => request<T.PersonalApiTokenUsageItem[]>(`/account/api-tokens/${id}/usage`),
   },
+  studio: {
+    // Projects
+    getProject: (projectId: string) => request<any>(`/studio/projects/${projectId}`, O),
+    updateProject: (projectId: string, b: any) => request<any>(`/studio/projects/${projectId}`, j('PUT', b)),
+    createProject: (b: any) => request<any>('/studio/projects', j('POST', b)),
+    duplicateProject: (projectId: string, b?: any) => request<any>(`/studio/projects/${projectId}/duplicate`, j('POST', b || {})),
+
+    // Canvas
+    getCanvas: (projectId: string) => request<any>(`/studio/projects/${projectId}/canvas`, O),
+    updateCanvas: (projectId: string, b: any) => request<any>(`/studio/projects/${projectId}/canvas`, j('PUT', b)),
+
+    // Timeline
+    getTimeline: (projectId: string) => request<any>(`/studio/projects/${projectId}/timeline`, O),
+    updateTimeline: (projectId: string, b: any) => request<any>(`/studio/projects/${projectId}/timeline`, j('PUT', b)),
+    upsertKeyframes: (projectId: string, keyframes: any[]) => request<any[]>(`/studio/projects/${projectId}/keyframes`, j('POST', { keyframes })),
+
+    // Character Rigging
+    listRigs: (projectId: string) => request<T.CharacterRig[]>(`/studio/projects/${projectId}/rigs`, O),
+    createRig: (projectId: string, b: any) => request<T.CharacterRig>(`/studio/projects/${projectId}/rigs`, j('POST', b)),
+    updateRig: (rigId: string, b: any) => request<T.CharacterRig>(`/studio/rigs/${rigId}`, j('PUT', b)),
+    deleteRig: (rigId: string) => request<{ success: boolean }>(`/studio/rigs/${rigId}`, { method: 'DELETE', ...O }),
+
+    // Scenes
+    listScenes: (projectId: string) => request<T.Scene[]>(`/studio/projects/${projectId}/scenes`, O),
+    createScene: (projectId: string, b: any) => request<T.Scene>(`/studio/projects/${projectId}/scenes`, j('POST', b)),
+    updateScene: (sceneId: string, b: any) => request<T.Scene>(`/studio/scenes/${sceneId}`, j('PUT', b)),
+    deleteScene: (sceneId: string) => request<{ success: boolean }>(`/studio/scenes/${sceneId}`, { method: 'DELETE', ...O }),
+
+    // Audio
+    listAudio: (projectId: string) => request<T.AudioTrack[]>(`/studio/projects/${projectId}/audio`, O),
+    createAudio: (projectId: string, b: any) => request<T.AudioTrack>(`/studio/projects/${projectId}/audio`, j('POST', b)),
+    updateAudio: (audioId: string, b: any) => request<T.AudioTrack>(`/studio/audio/${audioId}`, j('PUT', b)),
+    deleteAudio: (audioId: string) => request<{ success: boolean }>(`/studio/audio/${audioId}`, { method: 'DELETE', ...O }),
+
+    // Render
+    listRenders: (projectId: string) => request<T.ExportJob[]>(`/studio/projects/${projectId}/renders`, O),
+    submitRender: (projectId: string, b: any) => request<T.ExportJob>(`/studio/projects/${projectId}/renders`, j('POST', b)),
+    getRender: (jobId: string) => request<any>(`/studio/renders/${jobId}`, O),
+    cancelRender: (jobId: string) => request<{ success: boolean }>(`/studio/renders/${jobId}/cancel`, j('POST')),
+    retryRender: (jobId: string) => request<{ success: boolean }>(`/studio/renders/${jobId}/retry`, j('POST')),
+    downloadRenderUrl: (jobId: string) => `${API_URL}/studio/renders/${jobId}/download`,
+  },
 };

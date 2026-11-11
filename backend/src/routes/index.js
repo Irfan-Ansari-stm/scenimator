@@ -27,6 +27,7 @@ router.use('/analytics', require('../modules/analytics/analytics.routes'));
 router.use('/templates', require('../modules/templates/templates.routes'));
 router.use('/presets', require('../modules/presets/presets.routes'));
 router.use('/render', require('../modules/render/render.routes'));
+router.use('/studio', require('../modules/studio/studio.routes'));
 router.use('/text-presets', require('../modules/textPresets/textPresets.routes'));
 router.use('/shapes', require('../modules/shapes/shapes.routes'));
 router.use('/elements', require('../modules/elements/elements.routes'));

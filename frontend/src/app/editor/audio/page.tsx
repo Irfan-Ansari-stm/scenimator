@@ -7,7 +7,7 @@ import { PageLoader } from '@/components/ui';
 export default function AudioRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/dashboard?studio=audio');
+    router.replace('/studio/audio');
   }, [router]);
   return <PageLoader />;
 }

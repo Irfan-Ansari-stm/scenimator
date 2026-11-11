@@ -66,12 +66,12 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'Film',
     isEnabled: true,
     pages: [
-      { id: 'studio_canvas', label: 'Studio Canvas', href: '/dashboard?studio=canvas' },
-      { id: 'timeline', label: 'Timeline & Keyframes', href: '/dashboard?studio=timeline' },
-      { id: 'rigging', label: 'Character Rigging Lab', href: '/dashboard?studio=rigging' },
-      { id: 'scenes', label: 'Scene & Camera Manager', href: '/dashboard?studio=scenes' },
-      { id: 'audio', label: 'Audio & Voice Tracks', href: '/dashboard?studio=audio' },
-      { id: 'exports', label: 'Export & Render Queue', href: '/dashboard?studio=exports' },
+      { id: 'studio_canvas', label: 'Studio Canvas', href: '/studio/canvas' },
+      { id: 'timeline', label: 'Timeline & Keyframes', href: '/studio/timeline' },
+      { id: 'rigging', label: 'Character Rigging Lab', href: '/studio/character-rigging' },
+      { id: 'scenes', label: 'Scene & Camera Manager', href: '/studio/scene-camera' },
+      { id: 'audio', label: 'Audio & Voice Tracks', href: '/studio/audio' },
+      { id: 'exports', label: 'Export & Render Queue', href: '/studio/render-queue' },
     ],
   },
   {
@@ -456,13 +456,21 @@ export function AppShell({ children }: { children: ReactNode }) {
     if ((href === '/moderation/prompt-safety' || href === '/admin?tab=moderation&filter=prompts') && (path === '/moderation/prompt-safety' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && searchParams?.get('filter') === 'prompts'))) return true;
     if ((href === '/moderation/dmca' || href === '/admin?tab=moderation&filter=dmca') && (path === '/moderation/dmca' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && searchParams?.get('filter') === 'dmca'))) return true;
 
-    // Compatibility check for /dashboard studio subroutes
-    if (href === '/dashboard?studio=canvas' && (path === '/editor/canvas' || (path === '/dashboard' && searchParams?.get('studio') === 'canvas'))) return true;
-    if (href === '/dashboard?studio=timeline' && (path === '/editor/timeline' || (path === '/dashboard' && searchParams?.get('studio') === 'timeline'))) return true;
-    if (href === '/dashboard?studio=rigging' && (path === '/editor/rigging' || (path === '/dashboard' && searchParams?.get('studio') === 'rigging'))) return true;
-    if (href === '/dashboard?studio=scenes' && (path === '/editor/scenes' || (path === '/dashboard' && searchParams?.get('studio') === 'scenes'))) return true;
-    if (href === '/dashboard?studio=audio' && (path === '/editor/audio' || (path === '/dashboard' && searchParams?.get('studio') === 'audio'))) return true;
-    if (href === '/dashboard?studio=exports' && (path === '/editor/exports' || (path === '/dashboard' && searchParams?.get('studio') === 'exports'))) return true;
+    // Compatibility and active checks for Animation Studio & Editor subroutes
+    if (href === '/studio/canvas' && (path === '/studio/canvas' || path === '/editor/canvas' || (path === '/dashboard' && searchParams?.get('studio') === 'canvas'))) return true;
+    if (href === '/studio/timeline' && (path === '/studio/timeline' || path === '/editor/timeline' || (path === '/dashboard' && searchParams?.get('studio') === 'timeline'))) return true;
+    if (href === '/studio/character-rigging' && (path === '/studio/character-rigging' || path === '/studio/rigging' || path === '/editor/rigging' || (path === '/dashboard' && searchParams?.get('studio') === 'rigging'))) return true;
+    if (href === '/studio/scene-camera' && (path === '/studio/scene-camera' || path === '/studio/scenes' || path === '/editor/scenes' || (path === '/dashboard' && searchParams?.get('studio') === 'scenes'))) return true;
+    if (href === '/studio/audio' && (path === '/studio/audio' || path === '/editor/audio' || (path === '/dashboard' && searchParams?.get('studio') === 'audio'))) return true;
+    if (href === '/studio/render-queue' && (path === '/studio/render-queue' || path === '/studio/exports' || path === '/editor/exports' || (path === '/dashboard' && searchParams?.get('studio') === 'exports'))) return true;
+
+    // Fallback checks for legacy /dashboard?studio=...
+    if (href === '/dashboard?studio=canvas' && (path === '/studio/canvas' || path === '/editor/canvas' || (path === '/dashboard' && searchParams?.get('studio') === 'canvas'))) return true;
+    if (href === '/dashboard?studio=timeline' && (path === '/studio/timeline' || path === '/editor/timeline' || (path === '/dashboard' && searchParams?.get('studio') === 'timeline'))) return true;
+    if (href === '/dashboard?studio=rigging' && (path === '/studio/character-rigging' || path === '/studio/rigging' || path === '/editor/rigging' || (path === '/dashboard' && searchParams?.get('studio') === 'rigging'))) return true;
+    if (href === '/dashboard?studio=scenes' && (path === '/studio/scene-camera' || path === '/studio/scenes' || path === '/editor/scenes' || (path === '/dashboard' && searchParams?.get('studio') === 'scenes'))) return true;
+    if (href === '/dashboard?studio=audio' && (path === '/studio/audio' || path === '/editor/audio' || (path === '/dashboard' && searchParams?.get('studio') === 'audio'))) return true;
+    if (href === '/dashboard?studio=exports' && (path === '/studio/render-queue' || path === '/studio/exports' || path === '/editor/exports' || (path === '/dashboard' && searchParams?.get('studio') === 'exports'))) return true;
 
     if (path !== baseHref) return false;
 

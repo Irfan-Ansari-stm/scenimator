@@ -416,11 +416,11 @@ export function DashboardStudioWorkspace({ initialSection = 'canvas', onSectionC
 
           {activeProject && (
             <Link
-              href={`/editor/${activeProject.id}?mode=${activeTab}`}
+              href={`/studio/${activeTab === 'rigging' ? 'character-rigging' : activeTab === 'scenes' ? 'scene-camera' : activeTab === 'exports' ? 'render-queue' : activeTab}?projectId=${activeProject.id}`}
               className="btn-key !py-1.5 !px-3 text-xs flex items-center gap-1.5 shadow-md"
-              title="Open this module in full-screen standalone editor"
+              title="Open inside dedicated Studio workspace"
             >
-              <span>Full-Screen Studio</span>
+              <span>Full Studio Workspace</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           )}
