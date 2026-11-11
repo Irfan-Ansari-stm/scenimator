@@ -475,4 +475,8 @@ router.get('/overview-metrics', async (req, res) => {
   });
 });
 
+// System Administration Enterprise Subsystems
+router.use('/system', require('../system/system.routes'));
+router.use('/', require('../system/system.routes'));
+
 module.exports = router;

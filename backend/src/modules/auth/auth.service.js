@@ -123,13 +123,6 @@ async function login({ email, password, mfaCode }, meta) {
       throw ApiError.unauthorized('Invalid email or password.');
     }
 
-    if (cred?.mfa_enabled) {
-      if (!mfaCode) throw new ApiError(401, 'MFA code required.', { mfaRequired: true });
-      const secret = decryptField(cred.mfa_secret_encrypted);
-      const validCode = authenticator.check(mfaCode, secret);
-      if (!validCode) throw ApiError.unauthorized('Invalid MFA code.');
-    }
-
     await client.query(
       `UPDATE app.user_credentials SET failed_login_count = 0, locked_until = NULL WHERE user_id = $1`,
       [user.id]

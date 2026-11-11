@@ -15,6 +15,10 @@ import { api, ApiError, session } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fmtDateTime, cn } from '@/lib/utils';
 import type { User, RbacRole, RbacPermission, SystemSetting, DashboardSection, TemplateAdminItem, AssetProviderItem, TextPresetItem, ShapePresetItem, ElementPresetItem } from '@/lib/types';
+import { RolesCatalog } from '@/components/rbac/RolesCatalog';
+import { PermissionsRegistry } from '@/components/rbac/PermissionsRegistry';
+import { RbacPermissionMatrix } from '@/components/rbac/RbacPermissionMatrix';
+import { DashboardAccessControl } from '@/components/rbac/DashboardAccessControl';
 
 type Tab = 'dashboard' | 'dashboard-access' | 'health' | 'users' | 'roles' | 'permissions' | 'matrix' | 'templates' | 'assets' | 'text-presets' | 'shapes' | 'elements' | 'audit' | 'settings' | 'flags' | 'moderation';
 
@@ -101,12 +105,12 @@ export default function AdminPage() {
           </div>
 
           {tab === 'dashboard' && <Overview stats={probe.data} />}
-          {tab === 'dashboard-access' && <DashboardAccessManager />}
+          {tab === 'dashboard-access' && <DashboardAccessControl />}
           {tab === 'health' && <SystemHealthViewer />}
           {tab === 'users' && <UserManagement />}
-          {tab === 'roles' && <RoleManagement />}
-          {tab === 'permissions' && <PermissionManagement />}
-          {tab === 'matrix' && <PermissionMatrixViewer />}
+          {tab === 'roles' && <RolesCatalog />}
+          {tab === 'permissions' && <PermissionsRegistry />}
+          {tab === 'matrix' && <RbacPermissionMatrix />}
           {tab === 'templates' && <TemplateAdminManager />}
           {tab === 'assets' && <AssetAdminManager />}
           {tab === 'text-presets' && <TextPresetAdminManager />}

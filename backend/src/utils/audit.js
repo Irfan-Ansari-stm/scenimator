@@ -8,10 +8,17 @@ const { serviceQuery } = require('../db/context');
  *  in production this would also alert on repeated failures. */
 async function logAction({ orgId = null, actorUserId = null, actorIsAdmin = false, action, targetType = null, targetId = null, metadata = {}, ip = null }) {
   try {
+    let validActorId = null;
+    if (actorUserId) {
+      try {
+        const u = await serviceQuery(`SELECT id FROM app.users WHERE id = $1`, [actorUserId]);
+        if (u.rows.length > 0) validActorId = u.rows[0].id;
+      } catch {}
+    }
     await serviceQuery(
       `INSERT INTO app.audit_logs (org_id, actor_user_id, actor_is_admin, action, target_type, target_id, metadata, ip_address)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [orgId, actorUserId, actorIsAdmin, action, targetType, targetId, JSON.stringify(metadata), ip]
+      [orgId, validActorId, actorIsAdmin, action, targetType, targetId, JSON.stringify(metadata), ip]
     );
   } catch (err) {
     // eslint-disable-next-line no-console

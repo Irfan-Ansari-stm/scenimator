@@ -370,6 +370,10 @@ export interface SuspendedStats {
   recent_30d: number;
   temporary_suspensions: number;
   permanent_suspensions: number;
+  totalSuspended?: number;
+  suspendedLast30Days?: number;
+  temporarySuspensions?: number;
+  permanentBans?: number;
 }
 
 export interface SuspendedUserItem {
@@ -390,6 +394,11 @@ export interface SuspendedUserItem {
     expiresAt?: string | null;
     isPermanent: boolean;
   } | null;
+  suspension_reason?: string;
+  suspension_admin_notes?: string;
+  suspended_by_name?: string;
+  suspended_at?: string;
+  suspension_expires_at?: string | null;
 }
 
 export interface SecurityResetStats {
@@ -400,6 +409,10 @@ export interface SecurityResetStats {
   revokedResetTokens: number;
   mfaEnrolledUsers: number;
   recentPasswordChanges: number;
+  totalRequests?: number;
+  pendingRequests?: number;
+  completedRequests?: number;
+  forcedPasswordChanges?: number;
 }
 
 export interface PasswordResetRequestItem {
@@ -413,6 +426,15 @@ export interface PasswordResetRequestItem {
   completedAt?: string | null;
   createdAt: string;
   ipAddress: string;
+  expires_at?: string;
+  created_at?: string;
+  completed_at?: string | null;
+  user_id?: string;
+  user_name?: string;
+  displayName?: string;
+  display_name?: string;
+  ip_address?: string;
+  requested_by_name?: string;
 }
 
 export interface Member { 
@@ -787,7 +809,160 @@ export interface AiQueueResponse {
 }
 export interface ExportJob { id: string; project_id: string; format: string; resolution_width: number | null; resolution_height: number | null; quality: string; status: string; progress_pct: number; output_url: string | null; output_file_size_bytes: number | null; error_message: string | null; requested_at: string; completed_at: string | null }
 export interface Comment { id: string; project_id: string; object_id: string | null; time_ms: number | null; author_id: string; author_name: string; body: string; resolved_at: string | null; created_at: string }
-export interface Notification { id: string; notification_type: string; payload: Record<string, any>; read_at: string | null; created_at: string }
+export interface Notification {
+  id: string;
+  notification_type: string;
+  title?: string;
+  description?: string;
+  category?: string;
+  priority?: 'low' | 'normal' | 'high' | 'urgent';
+  action_url?: string | null;
+  resource_type?: string | null;
+  resource_id?: string | null;
+  delivery_status?: string;
+  payload: Record<string, any>;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationStats {
+  total: number;
+  unread: number;
+  read: number;
+  high_priority: number;
+  security_alerts: number;
+  studio_alerts: number;
+  billing_alerts: number;
+}
+
+export interface NotificationUserSettings {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  pushEnabled: boolean;
+  webhookEnabled: boolean;
+  notificationSound: boolean;
+  emailFrequency: 'instant' | 'daily_digest' | 'weekly_digest' | 'never';
+  digestFrequency: 'daily' | 'weekly';
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  quietHoursTimezone: string;
+}
+
+export interface NotificationCategoryPref {
+  categoryId: string;
+  label: string;
+  isCritical: boolean;
+  inApp: boolean;
+  email: boolean;
+  push: boolean;
+  webhook: boolean;
+  priorityThreshold: 'low' | 'normal' | 'high' | 'urgent';
+}
+
+export interface NotificationPreferencesResponse {
+  settings: NotificationUserSettings;
+  categories: NotificationCategoryPref[];
+}
+
+export interface SystemAnnouncement {
+  id: string;
+  title: string;
+  description: string | null;
+  content: string;
+  category: 'general' | 'maintenance' | 'product_update' | 'new_feature' | 'security_advisory' | 'service_disruption' | 'policy_update';
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  target_audience: 'all_users' | 'all_admins' | 'org_admins' | 'specific_orgs' | 'specific_users';
+  target_org_ids?: string[];
+  target_user_ids?: string[];
+  status: 'draft' | 'scheduled' | 'published' | 'archived';
+  is_pinned: boolean;
+  author_id?: string;
+  author_name?: string;
+  published_at?: string | null;
+  scheduled_at?: string | null;
+  expires_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  is_read?: boolean;
+  read_count?: number;
+}
+
+export interface AnnouncementStats {
+  total: number;
+  published: number;
+  draft: number;
+  scheduled: number;
+  archived: number;
+  pinned: number;
+  totalReads: number;
+}
+
+export interface EmailDeliveryLog {
+  id: string;
+  recipient_email: string;
+  recipient_user_id: string | null;
+  subject: string;
+  template_slug: string | null;
+  category: string;
+  provider: string;
+  provider_message_id: string | null;
+  status: 'queued' | 'sending' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'deferred' | 'opened' | 'clicked';
+  error_message: string | null;
+  failure_reason: string | null;
+  retry_count: number;
+  max_retries: number;
+  metadata?: Record<string, any>;
+  provider_response?: Record<string, any>;
+  sent_at: string;
+  delivered_at: string | null;
+  opened_at: string | null;
+  clicked_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmailDeliveryStats {
+  total_emails: number;
+  delivered: number;
+  sent: number;
+  bounced: number;
+  failed: number;
+  opened: number;
+  queued: number;
+  delivery_rate_pct: number;
+}
+
+export interface WebhookDeliveryLog {
+  id: string;
+  webhook_id: string | null;
+  org_id: string | null;
+  endpoint_url: string;
+  event_type: string;
+  delivery_attempt: number;
+  http_status_code: number | null;
+  duration_ms: number | null;
+  status: 'pending' | 'delivered' | 'failed' | 'retrying' | 'disabled';
+  request_headers?: Record<string, any>;
+  request_payload?: Record<string, any>;
+  response_headers?: Record<string, any>;
+  response_body?: string | null;
+  failure_details?: string | null;
+  next_retry_at?: string | null;
+  created_at: string;
+  delivered_at: string | null;
+}
+
+export interface WebhookDeliveryStats {
+  total_deliveries: number;
+  delivered: number;
+  failed: number;
+  retrying: number;
+  pending: number;
+  avg_duration_ms: number;
+  success_rate_pct: number;
+}
+
 export interface NotifPref { notificationType: string; isEnabled: boolean }
 export interface Sso { id: string; provider: string; domain: string; is_enforced: boolean; is_active?: boolean; created_at: string }
 export interface ApiKey { id: string; name: string; key_prefix: string; scopes: string[]; last_used_at: string | null; created_at: string; revoked_at: string | null; key?: string }
@@ -1322,5 +1497,1861 @@ export interface RenderSummary {
     uptimeSeconds: number;
   };
 }
+
+// =============================================================================
+// ROLE & PERMISSION MANAGEMENT (RBAC) TYPES
+// =============================================================================
+
+export interface RbacRoleStats {
+  totalRoles: number;
+  systemRoles: number;
+  customRoles: number;
+  activeRoles: number;
+  inactiveRoles: number;
+  totalAssignments: number;
+  unassignedRoles: number;
+  orgsUsingCustomRoles: number;
+}
+
+export interface RbacRoleItem {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  scope: 'platform' | 'organization' | 'workspace';
+  is_system: boolean;
+  is_active: boolean;
+  org_id: string | null;
+  workspace_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  creator_name?: string | null;
+  organization_name?: string | null;
+  workspace_name?: string | null;
+  user_count: number;
+  permission_count: number;
+}
+
+export interface RbacRoleDetails extends RbacRoleItem {
+  permissions: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    module: string;
+    resource: string;
+    action: string;
+    description: string | null;
+    is_system: boolean;
+  }>;
+  users: Array<{
+    id: string;
+    email: string;
+    displayName: string;
+    avatarUrl: string | null;
+    isActive: boolean;
+    assignedAt: string;
+  }>;
+  stats: {
+    totalUsers: number;
+    totalPermissions: number;
+  };
+}
+
+export interface RbacRoleHistoryEntry {
+  id: string;
+  changeType: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  actorName: string | null;
+  details: Record<string, any>;
+  createdAt: string;
+}
+
+export interface RbacPermissionStats {
+  totalPermissions: number;
+  activePermissions: number;
+  inactivePermissions: number;
+  systemPermissions: number;
+  customPermissions: number;
+  assignedPermissions: number;
+  unassignedPermissions: number;
+  modulesCount: number;
+  modulesBreakdown: Array<{ module: string; count: number }>;
+}
+
+export interface RbacPermissionItem {
+  id: string;
+  name: string;
+  slug: string;
+  resource: string;
+  action: string;
+  module: string;
+  description: string | null;
+  is_system: boolean;
+  is_active: boolean;
+  created_at: string;
+  assigned_roles_count: number;
+  assigned_roles?: Array<{ id: string; name: string; slug: string; is_system: boolean }>;
+}
+
+export interface RbacMatrixData {
+  roles: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    scope: string;
+    is_system: boolean;
+    is_active: boolean;
+    permission_count: number;
+    user_count: number;
+  }>;
+  permissions: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    resource: string;
+    action: string;
+    module: string;
+    description: string | null;
+  }>;
+  modules: Record<string, Array<{
+    id: string;
+    name: string;
+    slug: string;
+    resource: string;
+    action: string;
+    module: string;
+    description: string | null;
+  }>>;
+  matrix: Record<string, Record<string, 'allow' | 'deny'>>;
+}
+
+export interface RbacDashboardAccessSection {
+  key: string;
+  label: string;
+  icon: string;
+  isEnabled: boolean;
+  pages: Array<{ id: string; label: string; href: string }>;
+  allPages: Array<{ id: string; label: string; href: string }>;
+  allowedPages: string[];
+}
+
+export interface RbacDashboardAccessData {
+  role: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    is_system: boolean;
+  };
+  sections: RbacDashboardAccessSection[];
+  isLocked: boolean;
+}
+
+// =============================================================================
+// BILLING & SUBSCRIPTION TYPES
+// =============================================================================
+
+export interface BillingPlanStats {
+  totalPlans: number;
+  activePlans: number;
+  freePlans: number;
+  paidPlans: number;
+  totalSubscriptions: number;
+  activeSubscribers: number;
+  trialSubscribers: number;
+  canceledSubscribers: number;
+  annualSubscriptions: number;
+  monthlySubscriptions: number;
+  mrrCents: number;
+  arrCents: number;
+  mrrFormatted: string;
+  arrFormatted: string;
+}
+
+export interface BillingPlanItem {
+  id: string;
+  key: string;
+  display_name: string;
+  monthly_price_cents: number;
+  annual_price_cents: number;
+  currency: string;
+  description: string;
+  trial_days: number;
+  ai_generation_limit: number | null;
+  export_minutes_limit: number | null;
+  storage_limit_mb: number | null;
+  render_quota_minutes: number | null;
+  max_resolution: string;
+  seat_limit: number | null;
+  workspace_limit: number | null;
+  support_level: string;
+  features: string[];
+  is_public: boolean;
+  is_active: boolean;
+  sort_order: number;
+  subscriber_count?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BillingSubscriptionItem {
+  id: string;
+  org_id: string;
+  plan_id: string;
+  status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'paused';
+  payment_provider: string;
+  billing_interval: 'month' | 'year';
+  current_period_start: string;
+  current_period_end: string;
+  trial_start?: string | null;
+  trial_end?: string | null;
+  cancel_at_period_end: boolean;
+  canceled_at?: string | null;
+  plan_key: string;
+  plan_name: string;
+  monthly_price_cents: number;
+  annual_price_cents?: number;
+  currency: string;
+  ai_generation_limit?: number | null;
+  export_minutes_limit?: number | null;
+  storage_limit_mb?: number | null;
+  render_quota_minutes?: number | null;
+  max_resolution?: string;
+  seat_limit?: number | null;
+  workspace_limit?: number | null;
+  support_level?: string;
+  features?: string[];
+}
+
+export interface BillingInvoiceStats {
+  totalInvoices: number;
+  paidCount: number;
+  openCount: number;
+  voidCount: number;
+  uncollectibleCount: number;
+  grossRevenueCents: number;
+  netRevenueCents: number;
+  totalRefundedCents: number;
+  outstandingCents: number;
+  grossRevenueFormatted: string;
+  netRevenueFormatted: string;
+  totalRefundedFormatted: string;
+  outstandingFormatted: string;
+}
+
+export interface BillingInvoiceItem {
+  id: string;
+  invoice_number: string;
+  org_id: string;
+  subscription_id?: string | null;
+  customer_name?: string | null;
+  customer_email?: string | null;
+  subtotal_cents: number;
+  tax_cents: number;
+  discount_cents: number;
+  amount_due_cents: number;
+  amount_paid_cents: number;
+  amount_remaining_cents: number;
+  currency: string;
+  status: 'paid' | 'open' | 'void' | 'uncollectible';
+  payment_method: string;
+  due_date?: string | null;
+  paid_at?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  line_items: Array<{
+    description: string;
+    quantity: number;
+    unitPriceCents: number;
+    totalCents: number;
+  }>;
+  billing_details?: Record<string, any>;
+  notes?: string | null;
+  refund_reason?: string | null;
+  refunded_at?: string | null;
+  created_at: string;
+  issued_at?: string;
+}
+
+export interface BillingUsageStats {
+  subscription: {
+    status: string;
+    billingInterval: string;
+    periodStart: string;
+    periodEnd: string;
+  };
+  metrics: {
+    aiCredits: {
+      used: number;
+      limit: number;
+      percentUsed: number;
+      isOverQuota: boolean;
+      unit: string;
+    };
+    renderMinutes: {
+      used: number;
+      limit: number;
+      percentUsed: number;
+      isOverQuota: boolean;
+      unit: string;
+    };
+    storageMb: {
+      used: number;
+      limit: number;
+      percentUsed: number;
+      isOverQuota: boolean;
+      unit: string;
+    };
+    seats: {
+      used: number;
+      limit: number;
+      percentUsed: number;
+      unit: string;
+    };
+    workspaces: {
+      used: number;
+      limit: number;
+      percentUsed: number;
+      unit: string;
+    };
+  };
+  burnRate: {
+    periodDaysTotal: number;
+    daysElapsed: number;
+    daysRemaining: number;
+    projectedEndCredits: number;
+  };
+}
+
+export interface BillingUsageEvent {
+  id: string;
+  org_id: string;
+  metric_type: 'ai_credits' | 'render_minutes' | 'storage_mb';
+  quantity: number;
+  actor_user_id?: string | null;
+  target_id?: string | null;
+  description?: string | null;
+  metadata?: Record<string, any>;
+  created_at: string;
+}
+
+export interface BillingGatewayConfig {
+  providers: Array<{
+    id: string;
+    key: string;
+    provider_key?: string;
+    name: string;
+    is_active: boolean;
+    is_test_mode: boolean;
+    publishable_key: string;
+    supported_currencies: string[];
+    supported_methods: string[];
+    config_metadata: Record<string, any>;
+    has_secret_key: boolean;
+    has_webhook_secret: boolean;
+  }>;
+  webhookUrl: string;
+}
+
+export interface BillingLicenseStats {
+  totalLicenses: number;
+  activeLicenses: number;
+  expiredLicenses: number;
+  suspendedLicenses: number;
+  expiringIn30Days: number;
+  totalSeatsCommitted: number;
+  totalSeatsAssigned: number;
+  totalSeatsAvailable: number;
+  annualContractValueCents: number;
+  acvFormatted: string;
+}
+
+export interface BillingLicenseSeat {
+  id: string;
+  license_id: string;
+  user_id: string;
+  seat_role: 'admin' | 'editor' | 'viewer';
+  assigned_at: string;
+  user_email: string;
+  user_name: string;
+}
+
+export interface BillingLicenseItem {
+  id: string;
+  name: string;
+  contract_number: string;
+  org_id: string;
+  org_name?: string;
+  org_slug?: string;
+  total_seats: number;
+  assigned_seats_count: number;
+  available_seats_count: number;
+  status: 'active' | 'expired' | 'suspended';
+  starts_at: string;
+  expires_at: string;
+  annual_value_cents: number;
+  currency: string;
+  features: string[];
+  dedicated_support: boolean;
+  custom_sla: boolean;
+  notes?: string;
+  seats?: BillingLicenseSeat[];
+  created_at: string;
+  updated_at: string;
+}
+
+// =============================================================================
+// API & DEVELOPER PLATFORM TYPES
+// =============================================================================
+
+export interface ApiKeyStats {
+  totalKeys: number;
+  activeKeys: number;
+  revokedKeys: number;
+  expiredKeys: number;
+  requestsToday: number;
+  failedRequestsToday: number;
+  avgDurationMs: number;
+  lastActivityAt?: string | null;
+}
+
+export interface ApiKeyItem {
+  id: string;
+  org_id: string;
+  workspace_id?: string | null;
+  name: string;
+  key_prefix: string;
+  key_secret_prefix: string;
+  scopes: string[];
+  rate_limit_rpm: number;
+  last_used_at?: string | null;
+  last_used_ip?: string | null;
+  expires_at?: string | null;
+  is_active: boolean;
+  revoked_at?: string | null;
+  revoked_reason?: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_name?: string;
+  workspace_name?: string;
+  requests_30d?: number;
+}
+
+export interface ApiKeyCreatedResponse extends ApiKeyItem {
+  secret: string; // Plaintext token returned ONLY ONCE!
+}
+
+export interface ApiKeyScope {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface WebhookStats {
+  totalEndpoints: number;
+  activeEndpoints: number;
+  disabledEndpoints: number;
+  totalDeliveries: number;
+  successfulDeliveries: number;
+  failedDeliveries: number;
+  pendingDeliveries: number;
+  avgLatencyMs: number;
+}
+
+export interface WebhookItem {
+  id: string;
+  org_id: string;
+  workspace_id?: string | null;
+  url: string;
+  description?: string;
+  signing_secret?: string;
+  signingSecretMasked?: string;
+  event_types: string[];
+  is_active: boolean;
+  retry_limit: number;
+  timeout_seconds: number;
+  last_delivery_at?: string | null;
+  last_delivery_status?: string | null;
+  created_at: string;
+  updated_at: string;
+  workspace_name?: string;
+  total_deliveries?: number;
+  successful_deliveries?: number;
+}
+
+export interface WebhookDeliveryItem {
+  id: string;
+  webhook_id: string;
+  event_id?: string | null;
+  event_type: string;
+  payload: Record<string, any>;
+  status: 'pending' | 'delivered' | 'failed' | 'retrying';
+  response_status?: number | null;
+  response_body?: string | null;
+  error_message?: string | null;
+  latency_ms: number;
+  attempt_count: number;
+  max_attempts: number;
+  delivered_at?: string | null;
+  created_at: string;
+  webhook_url?: string;
+  webhook_description?: string;
+}
+
+export interface WebhookEventItem {
+  event: string;
+  category: string;
+  description: string;
+}
+
+export interface OpenApiSpecData {
+  openapi: string;
+  info: {
+    title: string;
+    version: string;
+    description: string;
+  };
+  servers: Array<{
+    url: string;
+    description: string;
+  }>;
+  paths: Record<string, Record<string, any>>;
+  components?: Record<string, any>;
+}
+
+export interface ApiExplorerResult {
+  status: number;
+  durationMs: number;
+  headers: Record<string, string>;
+  body: any;
+  endpoint: string;
+  method: string;
+}
+
+export interface RateLimitStats {
+  requestsToday: number;
+  allowedToday: number;
+  rejectedToday: number;
+  serverErrorsToday: number;
+  activeKeysToday: number;
+  requestsThisMonth: number;
+  rejectedThisMonth: number;
+  monthlyQuota: number;
+  monthlyQuotaUsedPct: number;
+  currentRpmCeiling: number;
+  currentBurstCeiling: number;
+}
+
+export interface RateLimitPolicyItem {
+  id: string;
+  name: string;
+  scope_type: 'plan' | 'org' | 'api_key' | 'default';
+  target_id: string;
+  requests_per_minute: number;
+  requests_per_hour: number;
+  requests_per_day: number;
+  monthly_quota: number;
+  burst_limit: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  requestsPerMinute?: number;
+  requestsPerHour?: number;
+  requestsPerDay?: number;
+  monthlyQuota?: number;
+  burstLimit?: number;
+  isActive?: boolean;
+}
+
+export interface RateLimitUsageData {
+  timeRange: string;
+  timeline: Array<{
+    time_bucket: string;
+    total_requests: number;
+    successful_requests: number;
+    throttled_requests: number;
+    avg_duration_ms: number;
+  }>;
+  topEndpoints: Array<{
+    endpoint: string;
+    method: string;
+    request_count: number;
+    throttled_count: number;
+    avg_latency_ms: number;
+  }>;
+  topKeys: Array<{
+    id: string;
+    name: string;
+    key_prefix: string;
+    request_count: number;
+    throttled_count: number;
+  }>;
+}
+
+// =============================================================================
+// SECURITY & COMPLIANCE INTERFACES
+// =============================================================================
+
+export interface SecurityAuditSummary {
+  totalEvents: number;
+  eventsToday: number;
+  loginSuccess: number;
+  loginFailed: number;
+  suspiciousActivities: number;
+  permissionDenied: number;
+  passwordChanges: number;
+  mfaChanges: number;
+  criticalEvents: number;
+  activeAlerts: number;
+  categories: Array<{ category: string; count: number }>;
+}
+
+export interface SecurityAuditLogItem {
+  id: string;
+  org_id?: string;
+  actor_user_id?: string;
+  actor_is_admin?: boolean;
+  action: string;
+  target_type?: string;
+  target_id?: string;
+  metadata?: any;
+  ip_address?: string;
+  created_at: string;
+  actor_email?: string;
+  actor_name?: string;
+  organization_name?: string;
+  category: string;
+  result: 'success' | 'failure';
+  severity: string;
+}
+
+export interface SecuritySessionStats {
+  totalActiveSessions: number;
+  activeUsers: number;
+  expiredSessions: number;
+  recentlyRevoked: number;
+  mfaEnabledUsers: number;
+  mfaEnrollmentRate: number;
+  failedMfaChallenges: number;
+  suspiciousSessions: number;
+}
+
+export interface SecuritySessionItem {
+  id: string;
+  maskedId: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  avatarUrl?: string;
+  ipAddress: string;
+  userAgent: string;
+  browser: string;
+  os: string;
+  device: string;
+  locationEstimate: string;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+  mfaVerified: boolean;
+  status: 'active' | 'revoked' | 'expired';
+}
+
+export interface SecurityPolicyStats {
+  totalPolicies: number;
+  activePolicies: number;
+  disabledPolicies: number;
+  policyViolations: number;
+  lastPolicyUpdate: string;
+  complianceStatus: string;
+}
+
+export interface SecurityPolicyItem {
+  id: string;
+  org_id?: string;
+  name: string;
+  slug: string;
+  category: 'auth' | 'mfa' | 'session' | 'access_control' | 'network' | 'data_security';
+  description?: string;
+  is_enabled: boolean;
+  is_system: boolean;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  rules: Record<string, any>;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  created_by_email?: string;
+}
+
+export interface SecurityPolicyViolationItem {
+  id: string;
+  violation_type: string;
+  severity: string;
+  details: any;
+  ip_address?: string;
+  resolved: boolean;
+  created_at: string;
+  policy_name?: string;
+  policy_category?: string;
+  user_email?: string;
+}
+
+export interface DataResidencyInfo {
+  id: string;
+  org_id: string;
+  region: string;
+  storage_location: string;
+  processing_location: string;
+  backup_region: string;
+  migration_status: string;
+  last_verified_at: string;
+  notes?: string;
+  regionDetails: {
+    name: string;
+    code: string;
+    storageLocation: string;
+    processingLocation: string;
+    backupRegion: string;
+    jurisdiction: string;
+    badge: string;
+  };
+  availableRegions: Array<{
+    name: string;
+    code: string;
+    storageLocation: string;
+    processingLocation: string;
+    backupRegion: string;
+    jurisdiction: string;
+    badge: string;
+  }>;
+  stats: {
+    privacyRequestsTotal: number;
+    activeConsentRecords: number;
+    retentionPoliciesActive: number;
+  };
+}
+
+export interface PrivacyRequestItem {
+  id: string;
+  org_id?: string;
+  user_id: string;
+  request_type: 'access_export' | 'rectification' | 'erasure_deletion' | 'restriction' | 'portability';
+  status: 'submitted' | 'identity_verification' | 'under_review' | 'approved' | 'processing' | 'completed' | 'rejected';
+  due_date: string;
+  rejection_reason?: string;
+  export_file_url?: string;
+  legal_hold_exempt: boolean;
+  created_at: string;
+  updated_at: string;
+  completed_at?: string;
+  user_email: string;
+  user_name: string;
+  reviewer_email?: string;
+}
+
+export interface ConsentRecordItem {
+  id: string;
+  user_id: string;
+  purpose: string;
+  granted: boolean;
+  consent_source: string;
+  ip_address?: string;
+  user_agent?: string;
+  created_at: string;
+  withdrawn_at?: string;
+}
+
+export interface DataRetentionPolicyItem {
+  id: string;
+  data_category: string;
+  retention_days: number;
+  action_after_retention: 'archive' | 'hard_delete' | 'anonymize';
+  is_active: boolean;
+  legal_hold_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// ============================================================================
+// CONTENT MODERATION & SAFETY TYPES
+// ============================================================================
+
+export interface ModerationStats {
+  totalCases: number;
+  pendingReviews: number;
+  inProgressReviews: number;
+  highPriority: number;
+  criticalViolations: number;
+  approvedCases: number;
+  rejectedCases: number;
+  escalatedCases: number;
+  avgResolutionTime: number;
+  resolvedToday: number;
+}
+
+export interface ModerationCase {
+  id: string;
+  case_number: string;
+  org_id?: string;
+  target_type: string;
+  target_id: string;
+  content_title: string;
+  content_type: string;
+  thumbnail_url?: string;
+  preview_data?: Record<string, any>;
+  submitted_by?: string;
+  detection_source: string;
+  violation_category: string;
+  risk_severity: 'informational' | 'low' | 'medium' | 'high' | 'critical';
+  status: 'pending' | 'under_review' | 'awaiting_info' | 'escalated' | 'approved' | 'rejected' | 'removed' | 'restored' | 'closed';
+  assigned_moderator_id?: string;
+  assigned_at?: string;
+  sla_deadline?: string;
+  is_escalated: boolean;
+  escalated_to?: string;
+  escalation_reason?: string;
+  resolution_time_sec?: number;
+  created_at: string;
+  updated_at: string;
+  resolved_at?: string;
+  organization_name?: string;
+  submitter_name?: string;
+  submitter_email?: string;
+  moderator_name?: string;
+  moderator_email?: string;
+}
+
+export interface ModerationCaseDetails extends ModerationCase {
+  notes?: Array<{
+    id: string;
+    case_id: string;
+    author_id: string;
+    author_name?: string;
+    note: string;
+    is_internal: boolean;
+    created_at: string;
+  }>;
+  decisions?: Array<{
+    id: string;
+    case_id: string;
+    action: string;
+    previous_status?: string;
+    new_status: string;
+    reason: string;
+    moderator_id?: string;
+    moderator_name?: string;
+    evidence_summary?: Record<string, any>;
+    created_at: string;
+  }>;
+  appeals?: Array<{
+    id: string;
+    case_id: string;
+    appellant_id: string;
+    appellant_name?: string;
+    appeal_reason: string;
+    evidence_urls?: string[];
+    status: string;
+    reviewed_by?: string;
+    review_decision?: string;
+    created_at: string;
+  }>;
+}
+
+export interface FlaggedAssetsStats {
+  totalFlagged: number;
+  flaggedImages: number;
+  flaggedVideos: number;
+  flaggedAudio: number;
+  flaggedCharacters: number;
+  flaggedTemplates: number;
+  pendingReviews: number;
+  removedAssets: number;
+  restoredAssets: number;
+  repeatedViolations: number;
+}
+
+export interface FlaggedAssetItem {
+  id: string;
+  asset_id: string;
+  case_id?: string;
+  org_id?: string;
+  asset_type: string;
+  asset_name: string;
+  owner_id?: string;
+  detection_source: string;
+  violation_category: string;
+  severity: string;
+  review_status: string;
+  quarantine_reason?: string;
+  is_quarantined: boolean;
+  is_public_restricted: boolean;
+  is_gallery_removed: boolean;
+  repeat_count: number;
+  last_action?: string;
+  moderator_id?: string;
+  created_at: string;
+  updated_at: string;
+  thumbnail_url?: string;
+  preview_url?: string;
+  mime_type?: string;
+  file_size_bytes?: number;
+  width?: number;
+  height?: number;
+  is_public_template_asset?: boolean;
+  organization_name?: string;
+  owner_name?: string;
+  owner_email?: string;
+  moderator_name?: string;
+  real_asset_name?: string;
+  category?: string;
+  uploaded_at?: string;
+}
+
+export interface PromptSafetyStats {
+  totalScanned: number;
+  safePrompts: number;
+  flaggedPrompts: number;
+  blockedPrompts: number;
+  manualReviewRequired: number;
+  falsePositives: number;
+  detectionRate: number;
+}
+
+export interface PromptViolationItem {
+  id: string;
+  violation_code: string;
+  user_id?: string;
+  org_id?: string;
+  job_id?: string;
+  prompt_raw: string;
+  prompt_masked: string;
+  detection_category: string;
+  severity: string;
+  detection_source: string;
+  classifier_version: string;
+  confidence_score: number;
+  is_blocked: boolean;
+  is_false_positive: boolean;
+  review_status: string;
+  assigned_reviewer_id?: string;
+  internal_notes?: string;
+  policy_recommendation?: string;
+  reviewed_at?: string;
+  created_at: string;
+  organization_name?: string;
+  user_name?: string;
+  user_email?: string;
+  reviewer_name?: string;
+}
+
+export interface SafetyPolicyItem {
+  id: string;
+  key: string;
+  name: string;
+  category: string;
+  description?: string;
+  severity_level: string;
+  action_type: string;
+  is_enabled: boolean;
+  confidence_threshold: number;
+  keywords: string[];
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DmcaStats {
+  totalNotices: number;
+  newNotices: number;
+  pendingReview: number;
+  validatedNotices: number;
+  rejectedNotices: number;
+  activeTakedowns: number;
+  counterNotices: number;
+  restoredContent: number;
+  overdueCases: number;
+  avgResolutionDays: number;
+}
+
+export interface DmcaNoticeItem {
+  id: string;
+  notice_number: string;
+  org_id?: string;
+  complainant_name: string;
+  complainant_email: string;
+  complainant_company?: string;
+  complainant_phone?: string;
+  copyrighted_work_description: string;
+  original_work_url?: string;
+  target_type: string;
+  target_id: string;
+  alleged_infringing_url?: string;
+  infringement_explanation: string;
+  status: string;
+  takedown_status: string;
+  counter_notice_status: string;
+  assigned_reviewer_id?: string;
+  response_deadline: string;
+  electronic_signature: string;
+  rejection_reason?: string;
+  legal_notes?: string;
+  created_at: string;
+  updated_at: string;
+  closed_at?: string;
+  organization_name?: string;
+  reviewer_name?: string;
+  asset_name?: string;
+  asset_thumbnail?: string;
+  asset_owner_name?: string;
+  asset_owner_email?: string;
+}
+
+export interface DmcaNoticeDetails extends DmcaNoticeItem {
+  evidence?: Array<{
+    id: string;
+    notice_id: string;
+    file_name: string;
+    file_url: string;
+    evidence_type: string;
+    created_at: string;
+  }>;
+  counterNotices?: Array<{
+    id: string;
+    notice_id: string;
+    respondent_name: string;
+    respondent_email: string;
+    respondent_address: string;
+    respondent_phone: string;
+    defense_explanation: string;
+    status: string;
+    created_at: string;
+  }>;
+  actions?: Array<{
+    id: string;
+    notice_id: string;
+    action_type: string;
+    performed_by_name?: string;
+    reason: string;
+    created_at: string;
+  }>;
+}
+
+export interface AnalyticsKpi {
+  id: string;
+  title: string;
+  value: number;
+  formattedValue: string;
+  changePct: number;
+  trend: 'up' | 'down' | 'neutral';
+  periodLabel: string;
+  subtext: string;
+  targetUrl?: string;
+}
+
+export interface AnalyticsTrendPoint {
+  date: string;
+  newUsers: number;
+  newProjects: number;
+  aiRequests: number;
+  aiSuccess: number;
+  aiFailed: number;
+  renderJobs: number;
+  renderSuccess: number;
+  renderFailed: number;
+}
+
+export interface PlatformOverviewData {
+  kpis: AnalyticsKpi[];
+  trends: {
+    daily: AnalyticsTrendPoint[];
+    totals: {
+      newUsers: number;
+      newProjects: number;
+      aiRequests: number;
+      renderJobs: number;
+    };
+  };
+  dateRange: {
+    range: string;
+    startDate: string;
+    endDate: string;
+    durationDays: number;
+  };
+  lastUpdated: string;
+}
+
+export interface StudioRenderMetricsData {
+  studio: {
+    totalProjects: number;
+    activeProjects: number;
+    projectsCreated: number;
+    projectsEdited: number;
+    totalScenes: number;
+    totalKeyframes: number;
+    totalObjects: number;
+    charactersUsed: number;
+    estimatedSessions: number;
+    avgEditingDurationMins: number;
+  };
+  render: {
+    totalRenders: number;
+    queued: number;
+    processing: number;
+    completed: number;
+    failed: number;
+    cancelled: number;
+    successRate: number;
+    avgDurationSec: number;
+    avgQueueWaitSec: number;
+    totalStorageGb: number;
+    workers: Array<{
+      id: string;
+      name: string;
+      hostname: string;
+      status: string;
+      current_jobs: number;
+      max_concurrency: number;
+      utilization_pct: number;
+    }>;
+    formatDistribution: Array<{ format: string; count: number }>;
+    resolutionDistribution: Array<{ resolution_bucket: string; count: number }>;
+    timeline: Array<{
+      date: string;
+      total: number;
+      succeeded: number;
+      failed: number;
+      avgDurationSec: number;
+    }>;
+  };
+  lastUpdated: string;
+}
+
+export interface RenderJobListItem {
+  id: string;
+  project_id: string;
+  project_name: string;
+  user_name: string;
+  user_email: string;
+  organization_name: string;
+  format: string;
+  resolution_width?: number;
+  resolution_height?: number;
+  quality?: string;
+  status: string;
+  progress_pct: number;
+  render_duration_ms?: number;
+  error_message?: string;
+  output_url?: string;
+  output_file_size_bytes?: number;
+  requested_at: string;
+  started_at?: string;
+  completed_at?: string;
+  worker_name?: string;
+  preset_name?: string;
+}
+
+export interface RenderJobsResponse {
+  jobs: RenderJobListItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface AiModelStat {
+  model_key: string;
+  model_name: string;
+  credit_cost: number;
+  is_enabled: boolean;
+  total_usage: number;
+  succeeded: number;
+  failed: number;
+  tokens_consumed: number;
+  failureRate: number;
+}
+
+export interface AiUtilizationData {
+  overview: {
+    totalRequests: number;
+    successfulRequests: number;
+    failedRequests: number;
+    pendingRequests: number;
+    successRate: number;
+    totalCreditsConsumed: number;
+    remainingQuotaCredits: number;
+    monthlyQuota: number;
+    avgDurationSec: number;
+    avgCreditsPerGeneration: number;
+    avgLatencyMs: number;
+  };
+  models: AiModelStat[];
+  animationTypes: Array<{ animation_type: string; count: number; tokens: number }>;
+  timeline: Array<{
+    date: string;
+    requests: number;
+    succeeded: number;
+    failed: number;
+    creditsConsumed: number;
+  }>;
+  lastUpdated: string;
+}
+
+export interface AiGenerationListItem {
+  id: string;
+  prompt: string;
+  animation_type: string;
+  motion_style: string;
+  motion_intensity: number;
+  duration_ms: number;
+  status: string;
+  tokens_used?: number;
+  error_message?: string;
+  requested_at: string;
+  completed_at?: string;
+  duration_seconds: number;
+  project_name: string;
+  user_name: string;
+  user_email: string;
+  organization_name: string;
+}
+
+export interface AiGenerationsResponse {
+  generations: AiGenerationListItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface UserCohort {
+  cohort: string;
+  userCount: number;
+  day1: number | null;
+  day7: number | null;
+  day14: number | null;
+  day30: number | null;
+  day60: number | null;
+  day90: number | null;
+}
+
+export interface UserGrowthData {
+  overview: {
+    totalUsers: number;
+    newUsers: number;
+    activeUsers: number;
+    inactiveUsers: number;
+    dau: number;
+    wau: number;
+    mau: number;
+    returningUsers: number;
+    suspendedUsers: number;
+    verifiedUsers: number;
+    invitedUsers: number;
+    activationRate: number;
+    day1Retention: number;
+    day7Retention: number;
+    day30Retention: number;
+    churnRate: number;
+  };
+  growthTimeline: Array<{
+    date: string;
+    newUsers: number;
+    verified: number;
+    newWorkspaces: number;
+    cumulativeUsers: number;
+  }>;
+  cohorts: UserCohort[];
+  lastUpdated: string;
+}
+
+export interface UserAnalyticsListItem {
+  id: string;
+  email: string;
+  display_name: string;
+  is_active: boolean;
+  is_platform_admin: boolean;
+  status: string;
+  created_at: string;
+  last_login_at?: string;
+  organization_name: string;
+  subscription_plan: string;
+  projects_count: number;
+  ai_generations_count: number;
+  render_jobs_count: number;
+  engagementScore: number;
+  engagementCategory: 'champion' | 'active' | 'casual' | 'at_risk' | 'dormant' | 'suspended';
+}
+
+export interface UserAnalyticsResponse {
+  users: UserAnalyticsListItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface SystemIncident {
+  id: string;
+  service_name: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  title: string;
+  description: string;
+  first_detected: string;
+  last_updated: string;
+  resolved_at?: string;
+  duration_seconds: number;
+  affected_component: string;
+  status: 'open' | 'acknowledged' | 'investigating' | 'resolved';
+  resolution_details?: string;
+}
+
+export interface SystemIncidentsResponse {
+  incidents: SystemIncident[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface SystemHealthData {
+  overallStatus: 'healthy' | 'warning' | 'degraded' | 'critical';
+  metrics: {
+    apiUptime: number;
+    apiLatencyMs: number;
+    apiErrorRate: number;
+    serverCpuPct: number;
+    serverMemoryPct: number;
+    dbLatencyMs: number;
+    renderQueueDepth: number;
+  };
+  services: Array<{
+    id: string;
+    name: string;
+    status: 'healthy' | 'warning' | 'degraded' | 'critical';
+    uptimePct?: number;
+    latencyMs?: number;
+    errorRatePct?: number;
+    requestVolume24h?: number;
+    workersAvailable?: number;
+    totalWorkers?: number;
+    queueDepth?: number;
+    activeJobs?: number;
+    activeProviders?: number;
+    totalProviders?: number;
+    avgLatencyMs?: number;
+    successRatePct?: number;
+    activeConnections?: number;
+    totalConnections?: number;
+    maxPool?: number;
+    queryLatencyMs?: number;
+    providers?: number;
+    invalidationLatencyMs?: number;
+    availabilityPct?: number;
+  }>;
+  incidentSummary: {
+    total_incidents: number;
+    open_incidents: number;
+    investigating_incidents: number;
+    acknowledged_incidents: number;
+    resolved_incidents: number;
+  };
+  workers: Array<{
+    id: string;
+    name: string;
+    hostname: string;
+    status: string;
+    max_concurrency: number;
+    current_jobs: number;
+    last_heartbeat_at: string;
+  }>;
+  lastUpdated: string;
+}
+
+export interface AnalyticsFilterData {
+  organizations: Array<{ id: string; name: string }>;
+  datePresets: Array<{ id: string; label: string }>;
+}
+
+// =========================================================================
+// SYSTEM ADMINISTRATION ENTERPRISE TYPES
+// =========================================================================
+
+export interface SystemSettingItem {
+  id: string;
+  key: string;
+  value: any;
+  category: string;
+  description: string | null;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface SystemSettingsResponse {
+  settings: SystemSettingItem[];
+  categories: Record<string, SystemSettingItem[]>;
+}
+
+export interface FeatureFlagItem {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  category: string;
+  environment: 'development' | 'staging' | 'production';
+  isEnabled: boolean;
+  rolloutPercentage: number;
+  orgAllowList: string[];
+  userGroupAllowList: string[];
+  activationAt: string | null;
+  expiresAt: string | null;
+  previousState: any | null;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FeatureFlagsResponse {
+  flags: FeatureFlagItem[];
+  categories: string[];
+}
+
+export interface SystemNodeItem {
+  id: string;
+  nodeId: string;
+  name: string;
+  type: string;
+  hostIdentifier: string;
+  region: string;
+  environment: string;
+  cpuUtilization: number;
+  memoryUtilization: number;
+  diskUtilization: number;
+  currentWorkload: string | null;
+  status: 'healthy' | 'warning' | 'degraded' | 'offline' | 'maintenance';
+  lastHeartbeat: string;
+  metadata?: Record<string, any>;
+  createdAt: string;
+  metricsHistory?: Array<{ time: string; cpu: number; mem: number }>;
+}
+
+export interface SystemIncidentItem {
+  id: string;
+  service_name: string;
+  severity: string;
+  title: string;
+  description: string;
+  first_detected: string;
+  last_updated: string;
+  resolved_at: string | null;
+  duration_seconds: number | null;
+  affected_component: string;
+  status: string;
+  resolution_details: string | null;
+}
+
+export interface SystemHealthTelemetry {
+  status: 'healthy' | 'degraded' | 'warning';
+  timestamp: string;
+  uptimeSeconds: number;
+  nodeVersion: string;
+  environment: string;
+  applicationHealth: {
+    frontendAvailability: number;
+    backendAvailability: number;
+    apiHealth: string;
+    uptimeSeconds: number;
+    requestThroughputPerSec: number;
+    responseLatencyP50Ms: number;
+    responseLatencyP95Ms: number;
+    responseLatencyP99Ms: number;
+    errorRatePct: number;
+    http4xxCount24h: number;
+    http5xxCount24h: number;
+  };
+  serverHealth: {
+    cpuCount: number;
+    cpuModel: string;
+    cpuUtilizationPct: number;
+    memoryTotalBytes: number;
+    memoryUsedBytes: number;
+    memoryFreeBytes: number;
+    memoryUtilizationPct: number;
+    processMemoryRssBytes: number;
+    processMemoryHeapUsedBytes: number;
+    processMemoryHeapTotalBytes: number;
+    systemLoadAvg: number[];
+    diskUsagePct: number;
+  };
+  databaseHealth: {
+    status: string;
+    engine: string;
+    version: string;
+    sizeBytes: number;
+    activeConnections: number;
+    idleConnections: number;
+    waitingConnections: number;
+    maxConnections: number;
+    poolUtilizationPct: number;
+    queryLatencyAvgMs: number;
+    slowQueries24h: number;
+    totalTables: number;
+  };
+  backgroundWorkers: {
+    aiGenerationWorkers: { count: number; activeJobs: number; status: string };
+    renderingWorkers: { count: number; activeRenders: number; queued: number; status: string };
+    exportWorkers: { succeeded: number; failed: number; status: string };
+    notificationWorkers: { queueDepth: number; throughputPerSec: number; status: string };
+    overallStatus: string;
+  };
+  externalServices: {
+    aiProvider: { provider: string; status: string; latencyMs: number };
+    emailProvider: { provider: string; status: string; latencyMs: number };
+    storageProvider: { provider: string; status: string; latencyMs: number };
+    cdnProvider: { provider: string; status: string; latencyMs: number };
+    paymentGateway: { provider: string; status: string; latencyMs: number };
+  };
+}
+
+export interface DatabaseOverviewData {
+  databaseEngine: string;
+  databaseVersion: string;
+  databaseName: string;
+  databaseSizeBytes: number;
+  databaseSizePretty: string;
+  totalTables: number;
+  activeConnections: number;
+  idleConnections: number;
+  waitingConnections: number;
+  totalConnections: number;
+  maxConnectionCapacity: number;
+  connectionPoolUtilizationPct: number;
+  averageQueryLatencyMs: number;
+  slowQueryCount: number;
+  databaseUptime: string;
+  status: string;
+}
+
+export interface DatabasePoolItem {
+  poolName: string;
+  databaseName: string;
+  minimumConnections: number;
+  maximumConnections: number;
+  activeConnections: number;
+  idleConnections: number;
+  waitingConnections: number;
+  connectionAcquisitionTimeMs: number;
+  connectionTimeoutMs: number;
+  idleTimeoutMs: number;
+  poolHealth: string;
+  sslEnabled: boolean;
+}
+
+export interface DatabasePerformanceData {
+  slowQueries: Array<{
+    pid: number;
+    userName: string;
+    applicationName: string;
+    durationMs: number;
+    state: string;
+    queryPreview: string;
+  }>;
+  indexUsage: Array<{
+    tableName: string;
+    sequentialScans: number;
+    indexScans: number;
+    indexHitRatio: number;
+  }>;
+  tableSizes: Array<{
+    tableName: string;
+    estimatedRows: number;
+    totalBytes: number;
+    totalSizePretty: string;
+    tableSizePretty: string;
+    indexSizePretty: string;
+  }>;
+}
+
+export interface DatabasePartitionItem {
+  partitionName: string;
+  parentTable: string;
+  boundary: string;
+  sizeBytes: number;
+  sizePretty: string;
+  estimatedRows: number;
+  status: string;
+}
+
+export interface DatabasePartitionsData {
+  parentTable: string;
+  partitionStrategy: string;
+  partitions: DatabasePartitionItem[];
+  policies: Array<{
+    id: string;
+    tableName: string;
+    strategy: string;
+    retentionMonths: number;
+    autoCreateMonthsAhead: number;
+    archiveStorage: string;
+    isActive: boolean;
+    lastEvaluatedAt: string | null;
+  }>;
+}
+
+export interface MaintenanceWindowItem {
+  id: string;
+  title: string;
+  description: string | null;
+  maintenanceMode: 'platform_wide' | 'api' | 'ai_generation' | 'rendering' | 'database' | 'storage';
+  affectedServices: string[];
+  startTime: string;
+  endTime: string;
+  status: 'scheduled' | 'in_progress' | 'completed' | 'canceled';
+  maintenanceMessage: string;
+  notifyUsers: boolean;
+  startedAt: string | null;
+  completedAt: string | null;
+  canceledAt: string | null;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface MaintenanceResponse {
+  status: {
+    isMaintenanceActive: boolean;
+    activeWindow: MaintenanceWindowItem | null;
+  };
+  windows: MaintenanceWindowItem[];
+}
+
+export interface BackupJobItem {
+  id: string;
+  name: string;
+  backupType: 'full' | 'incremental' | 'differential' | 'database' | 'assets' | 'configuration';
+  source: string;
+  sizeBytes: number;
+  storageDestination: string;
+  filePath: string;
+  checksum: string;
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'canceled';
+  verificationStatus: 'unverified' | 'verified' | 'failed';
+  verifiedAt: string | null;
+  retentionUntil: string | null;
+  metadata?: Record<string, any>;
+  errorMessage?: string | null;
+  startedAt: string;
+  completedAt: string | null;
+  createdBy: string;
+}
+
+export interface BackupScheduleItem {
+  id: string;
+  name: string;
+  backupType: string;
+  cronExpression: string;
+  retentionDays: number;
+  storageDestination: string;
+  isEnabled: boolean;
+  nextRunAt: string | null;
+}
+
+export interface BackupsResponse {
+  backups: BackupJobItem[];
+  schedules: BackupScheduleItem[];
+}
+
+export interface BackupMetricsData {
+  totalBackups: number;
+  successfulBackups: number;
+  failedBackups: number;
+  successRatePct: number;
+  totalStorageBytes: number;
+  lastSuccessfulBackup: string | null;
+  nextScheduledBackup: string;
+}
+
+// =============================================================================
+// My Account & Profile Data Types
+// =============================================================================
+
+export interface UserProfileData {
+  userId: string;
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  username: string;
+  phoneNumber: string;
+  jobTitle: string;
+  companyName: string;
+  department: string;
+  country: string;
+  state: string;
+  city: string;
+  timezone: string;
+  preferredLanguage: string;
+  biography: string;
+  isActive: boolean;
+  accountStatus: string;
+  accountType: string;
+  assignedRole: string;
+  allRoles: string[];
+  organization: string;
+  organizationId: string | null;
+  workspace: string;
+  workspaceId: string | null;
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Security2faStatus {
+  mfaEnabled: boolean;
+  enrolledAt: string | null;
+  remainingRecoveryCodes: number;
+}
+
+export interface Setup2faResponse {
+  secret: string;
+  otpauthUrl: string;
+  qrCodeDataUrl: string;
+}
+
+export interface UserSessionItem {
+  id: string;
+  deviceName: string;
+  browser: string;
+  os: string;
+  ipAddress: string;
+  location: string;
+  loginDate: string;
+  lastActivity: string;
+  status: 'active' | 'expired' | 'revoked';
+  isCurrent: boolean;
+}
+
+export interface UserLoginHistoryItem {
+  id: string;
+  eventType: string;
+  ipAddress: string;
+  deviceName: string;
+  browser: string;
+  os: string;
+  location: string;
+  status: 'success' | 'failure' | 'warning';
+  failureReason: string | null;
+  createdAt: string;
+}
+
+export interface SecurityDashboardData {
+  passwordStatus: string;
+  lastPasswordChange: string;
+  twoFactorEnabled: boolean;
+  activeSessionCount: number;
+  securityScore: number;
+  recentEvents: {
+    id: string;
+    eventType: string;
+    description: string;
+    severity: string;
+    ipAddress: string;
+    createdAt: string;
+  }[];
+}
+
+export interface NotificationPreferenceItem {
+  key: string;
+  group: string;
+  label: string;
+  description: string;
+  emailEnabled: boolean;
+  inAppEnabled: boolean;
+  pushEnabled: boolean;
+  frequency: 'instant' | 'daily_digest' | 'weekly_digest' | 'disabled';
+  isMandatory: boolean;
+}
+
+export interface NotificationGroup {
+  label: string;
+  items: NotificationPreferenceItem[];
+}
+
+export interface NotificationPreferencesResponse {
+  global: {
+    inAppEnabled: boolean;
+    emailEnabled: boolean;
+    pushEnabled: boolean;
+    notificationSound: boolean;
+    emailFrequency: string;
+    digestFrequency: string;
+    quietHoursEnabled: boolean;
+    quietHoursStart: string;
+    quietHoursEnd: string;
+    quietHoursTimezone: string;
+  };
+  groups: Record<string, NotificationGroup>;
+}
+
+export interface PersonalApiTokenItem {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  status: 'active' | 'expired' | 'revoked';
+}
+
+export interface PersonalApiTokenCreateResult {
+  plaintextToken: string;
+  token: PersonalApiTokenItem;
+}
+
+export interface PersonalApiTokenScope {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface PersonalApiTokenUsageItem {
+  id: string;
+  endpoint: string;
+  method: string;
+  statusCode: number;
+  ipAddress: string;
+  userAgent: string;
+  responseTimeMs: number;
+  createdAt: string;
+}
+
+export interface PersonalApiTokenAnalytics {
+  totalTokens: number;
+  activeTokens: number;
+  revokedTokens: number;
+  expiredTokens: number;
+  totalRequests: number;
+  lastRequestAt: string | null;
+}
+
+
+
+
+
+
+
+
 
 

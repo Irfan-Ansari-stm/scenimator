@@ -55,8 +55,8 @@ export function ActiveSessions() {
 
   const revokeAllMutation = useMutation({
     mutationFn: (userId: string) => api.users.revokeAllSessions(userId),
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: (data: any) => {
+      toast.success(data?.message || `Revoked ${data?.count ?? ''} sessions`);
       setRevokeAllUserId(null);
       qc.invalidateQueries({ queryKey: ['sessions'] });
       qc.invalidateQueries({ queryKey: ['users'] });
@@ -442,3 +442,4 @@ export function ActiveSessions() {
     </div>
   );
 }
+

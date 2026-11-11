@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { z } = require('zod');
 const { requireAuth } = require('../../middleware/auth');
 const { requirePermission } = require('../../middleware/rbac');
-const validate = require('../../middleware/validate');
+const { validate } = require('../../middleware/validate');
 const svc = require('./users.service');
 
 // All endpoints in this router require authentication

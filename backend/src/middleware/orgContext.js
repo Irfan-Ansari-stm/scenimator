@@ -12,6 +12,12 @@ const ROLE_RANK = { viewer: 0, editor: 1, admin: 2, owner: 3 };
  * establishing that scope is exactly its job.
  */
 function requireOrgContext(req, res, next) {
+  // If request is authenticated via an API Key, the organization context is pre-established
+  if (req.apiKey && req.orgId) {
+    req.role = 'admin';
+    return next();
+  }
+
   const orgId = req.params.orgId || req.headers['x-org-id'];
   if (!orgId) {
     throw ApiError.badRequest('An organization id is required (X-Org-Id header or :orgId route param).');

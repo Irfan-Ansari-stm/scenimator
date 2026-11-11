@@ -3,6 +3,7 @@ const ApiError = require('../../utils/ApiError');
 const { incrementUsage, reserveUsage } = require('../usage/usage.service');
 const { notifyUser } = require('../notifications/notifications.service');
 const { enqueueWebhookEvent } = require('../webhooks/webhooks.dispatcher');
+const moderationSvc = require('../moderation/moderation.service');
 
 /**
  * Intelligent animation trajectory synthesis engine.
@@ -159,8 +160,18 @@ async function checkGuardrails(client, orgId, userId, prompt) {
     const lowerPrompt = prompt.toLowerCase();
     for (const kw of guard.blocked_keywords) {
       if (kw && kw.trim() && lowerPrompt.includes(kw.trim().toLowerCase())) {
+        // Record violation in enterprise moderation system
+        await moderationSvc.scanPrompt(prompt, userId, orgId).catch(() => {});
         throw ApiError.badRequest(`Prompt rejected by safety guardrails: flagged keyword "${kw.trim()}".`);
       }
+    }
+  }
+
+  // Enterprise AI Safety Policy Evaluation
+  if (prompt) {
+    const scan = await moderationSvc.scanPrompt(prompt, userId, orgId).catch(() => ({ safe: true, isBlocked: false }));
+    if (scan && scan.isBlocked) {
+      throw ApiError.badRequest(`Prompt blocked by AI Safety Policy [${scan.policy}]: Prohibited content detected (Violation Ref: ${scan.violationCode}).`);
     }
   }
 

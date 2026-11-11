@@ -174,10 +174,10 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'ShieldCheck',
     isEnabled: true,
     pages: [
-      { id: 'roles_catalog', label: 'Roles Catalog', href: '/admin?tab=roles' },
-      { id: 'permissions', label: 'Permissions Registry', href: '/admin?tab=permissions' },
-      { id: 'matrix', label: 'RBAC Permission Matrix', href: '/admin?tab=matrix' },
-      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/admin?tab=dashboard-access' },
+      { id: 'roles_catalog', label: 'Roles Catalog', href: '/rbac' },
+      { id: 'permissions', label: 'Permissions Registry', href: '/rbac?tab=permissions' },
+      { id: 'matrix', label: 'RBAC Permission Matrix', href: '/rbac?tab=matrix' },
+      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/rbac?tab=dashboard-access' },
     ],
   },
   {
@@ -189,8 +189,8 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
       { id: 'plans', label: 'Plans & Pricing Tiers', href: '/billing' },
       { id: 'invoices', label: 'Invoices & Receipts', href: '/billing?tab=invoices' },
       { id: 'usage', label: 'Usage & Quota Metering', href: '/billing?tab=usage' },
-      { id: 'gateways', label: 'Payment Gateways & Stripe', href: '/admin?tab=settings' },
-      { id: 'licensing', label: 'Enterprise Licensing', href: '/billing' },
+      { id: 'gateways', label: 'Payment Gateways & Stripe', href: '/billing?tab=gateways' },
+      { id: 'licensing', label: 'Enterprise Licensing', href: '/billing?tab=licensing' },
     ],
   },
   {
@@ -199,22 +199,22 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'Terminal',
     isEnabled: true,
     pages: [
-      { id: 'api_keys', label: 'API Keys & Credentials', href: '/organization?tab=keys' },
-      { id: 'webhooks', label: 'Webhooks & Dispatcher', href: '/organization?tab=webhooks' },
-      { id: 'api_docs', label: 'OpenAPI Documentation', href: '/docs' },
-      { id: 'rate_limits', label: 'Rate Limits & Quotas', href: '/admin?tab=settings' },
+      { id: 'api_keys', label: 'API Keys & Credentials', href: '/developer?tab=api-keys' },
+      { id: 'webhooks', label: 'Webhooks & Dispatcher', href: '/developer?tab=webhooks' },
+      { id: 'api_docs', label: 'OpenAPI Documentation', href: '/developer?tab=docs' },
+      { id: 'rate_limits', label: 'Rate Limits & Quotas', href: '/developer?tab=rate-limits' },
     ],
   },
   {
     key: 'security',
     label: 'Security & Compliance',
-    icon: 'Lock',
+    icon: 'Shield',
     isEnabled: true,
     pages: [
-      { id: 'audit_logs', label: 'Security Audit Trail', href: '/admin?tab=audit' },
-      { id: 'security_sessions', label: 'Active Sessions & MFA', href: '/admin?tab=dashboard' },
-      { id: 'policies', label: 'Security Policies & Rules', href: '/admin?tab=settings' },
-      { id: 'compliance', label: 'Data Residency & GDPR', href: '/organization?tab=general' },
+      { id: 'audit_trail', label: 'Security Audit Trail', href: '/security?tab=audit-trail' },
+      { id: 'active_sessions', label: 'Active Sessions & MFA', href: '/security?tab=sessions' },
+      { id: 'security_policies', label: 'Security Policies & Rules', href: '/security?tab=policies' },
+      { id: 'data_residency', label: 'Data Residency & GDPR', href: '/security?tab=data-residency' },
     ],
   },
   {
@@ -223,10 +223,10 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'ShieldAlert',
     isEnabled: true,
     pages: [
-      { id: 'mod_queue', label: 'Moderation Queue', href: '/admin?tab=moderation' },
-      { id: 'flagged_assets', label: 'Flagged Assets & Templates', href: '/admin?tab=moderation&filter=assets' },
-      { id: 'prompt_safety', label: 'Prompt Safety Violations', href: '/admin?tab=moderation&filter=prompts' },
-      { id: 'dmca', label: 'DMCA & Takedown Notices', href: '/admin?tab=moderation&filter=dmca' },
+      { id: 'mod_queue', label: 'Moderation Queue', href: '/moderation/queue' },
+      { id: 'flagged_assets', label: 'Flagged Assets & Templates', href: '/moderation/flagged-assets' },
+      { id: 'prompt_safety', label: 'Prompt Safety Violations', href: '/moderation/prompt-safety' },
+      { id: 'dmca', label: 'DMCA & Takedown Notices', href: '/moderation/dmca' },
     ],
   },
   {
@@ -235,11 +235,11 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'BarChart3',
     isEnabled: true,
     pages: [
-      { id: 'overview_metrics', label: 'Platform Overview & KPIs', href: '/admin?tab=dashboard' },
-      { id: 'studio_stats', label: 'Studio & Render Metrics', href: '/admin?tab=dashboard' },
-      { id: 'ai_analytics', label: 'AI Utilization Trends', href: '/admin?tab=dashboard' },
-      { id: 'user_growth', label: 'User Growth & Retention', href: '/admin?tab=audit' },
-      { id: 'health_reports', label: 'System Health Reports', href: '/admin?tab=health' },
+      { id: 'overview_metrics', label: 'Platform Overview & KPIs', href: '/analytics/overview' },
+      { id: 'studio_stats', label: 'Studio & Render Metrics', href: '/analytics/studio-render' },
+      { id: 'ai_analytics', label: 'AI Utilization Trends', href: '/analytics/ai-utilization' },
+      { id: 'user_growth', label: 'User Growth & Retention', href: '/analytics/user-growth' },
+      { id: 'health_reports', label: 'System Health Reports', href: '/analytics/system-health' },
     ],
   },
   {
@@ -248,10 +248,10 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'Bell',
     isEnabled: true,
     pages: [
-      { id: 'center', label: 'Notification Center', href: '/notifications' },
-      { id: 'preferences', label: 'Alert Preferences', href: '/settings?tab=notifications' },
-      { id: 'announcements', label: 'System Announcements', href: '/admin?tab=settings' },
-      { id: 'delivery_logs', label: 'Email & Webhook Logs', href: '/organization?tab=webhooks' },
+      { id: 'center', label: 'Notification Center', href: '/notifications/center' },
+      { id: 'preferences', label: 'Alert Preferences', href: '/notifications/preferences' },
+      { id: 'announcements', label: 'System Announcements', href: '/notifications/announcements' },
+      { id: 'delivery_logs', label: 'Email & Webhook Logs', href: '/notifications/logs' },
     ],
   },
   {
@@ -260,11 +260,11 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'Sliders',
     isEnabled: true,
     pages: [
-      { id: 'settings', label: 'System Settings', href: '/admin?tab=settings' },
-      { id: 'flags', label: 'Feature Flags & Toggles', href: '/admin?tab=flags' },
-      { id: 'health', label: 'System Health & Nodes', href: '/admin?tab=health' },
-      { id: 'database', label: 'Database Pools & Partitions', href: '/admin?tab=health' },
-      { id: 'maintenance', label: 'Maintenance & Backups', href: '/admin?tab=settings' },
+      { id: 'settings', label: 'System Settings', href: '/system/settings' },
+      { id: 'flags', label: 'Feature Flags & Toggles', href: '/system/feature-flags' },
+      { id: 'health', label: 'System Health & Nodes', href: '/system/health' },
+      { id: 'database', label: 'Database Pools & Partitions', href: '/system/database' },
+      { id: 'maintenance', label: 'Maintenance & Backups', href: '/system/maintenance' },
     ],
   },
   {
@@ -273,10 +273,10 @@ const DEFAULT_FALLBACK_SECTIONS: DashboardSection[] = [
     icon: 'User',
     isEnabled: true,
     pages: [
-      { id: 'profile', label: 'Profile Information', href: '/settings' },
-      { id: 'security_pwd', label: 'Password & Security (2FA)', href: '/settings?tab=security' },
-      { id: 'notif_settings', label: 'Notification Preferences', href: '/settings?tab=notifications' },
-      { id: 'personal_tokens', label: 'Personal API Tokens', href: '/organization?tab=keys' },
+      { id: 'profile', label: 'Profile Information', href: '/account/profile' },
+      { id: 'security_pwd', label: 'Password & Security (2FA)', href: '/account/security' },
+      { id: 'notif_settings', label: 'Notification Preferences', href: '/account/notifications' },
+      { id: 'personal_tokens', label: 'Personal API Tokens', href: '/account/api-tokens' },
     ],
   },
 ];
@@ -292,14 +292,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Expand/collapse state per section with localStorage persistence
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
-    if (typeof window === 'undefined') return { dashboard: true, editor: true, ai_animate: true, projects: true, render_export: true };
+  // Single-expanded accordion: stores exactly ONE open section key or null
+  const [openSection, setOpenSection] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
     try {
-      const saved = localStorage.getItem('ap_sidebar_expanded_sections');
-      if (saved) return JSON.parse(saved);
+      return localStorage.getItem('ap_sidebar_open_section') || null;
     } catch {}
-    return { dashboard: true, editor: true, ai_animate: true, projects: true, assets: true, presets: true, render_export: true };
+    return null;
   });
 
   // Query dynamic role-based dashboard navigation configuration from backend
@@ -316,12 +315,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => setMenu(false), [path]);
 
-  // Persist expanded sections
+  // Single-accordion toggle: opening one collapses all others
   const toggleSection = (key: string) => {
-    setExpanded((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
+    setOpenSection((prev) => {
+      const next = prev === key ? null : key;
       try {
-        localStorage.setItem('ap_sidebar_expanded_sections', JSON.stringify(next));
+        if (next) {
+          localStorage.setItem('ap_sidebar_open_section', next);
+        } else {
+          localStorage.removeItem('ap_sidebar_open_section');
+        }
       } catch {}
       return next;
     });
@@ -338,21 +341,62 @@ export function AppShell({ children }: { children: ReactNode }) {
     return source.filter((sec) => sec.isEnabled);
   }, [configData, user]);
 
-  // Auto-expand section containing current route
+  // Auto-expand ONLY the section containing current route, closing all others
   useEffect(() => {
+    let currentKey: string | null = null;
     for (const sec of activeSections) {
       const isCurrent = sec.pages.some((p) => {
         const [baseHref] = p.href.split('?');
-        return path === baseHref || path.startsWith(baseHref + '/');
+        return isPageActive(p.href) || path === baseHref || path.startsWith(baseHref + '/');
       });
-      if (isCurrent && !expanded[sec.key]) {
-        setExpanded((prev) => ({ ...prev, [sec.key]: true }));
+      if (isCurrent) {
+        currentKey = sec.key;
+        break;
       }
+    }
+
+    if (currentKey) {
+      setOpenSection(currentKey);
+      try {
+        localStorage.setItem('ap_sidebar_open_section', currentKey);
+      } catch {}
     }
   }, [path, activeSections]);
 
   const isPageActive = (href: string) => {
     const [baseHref, query] = href.split('?');
+
+    // Strict exact route matching for System Administration subroutes
+    if (href.startsWith('/system/')) {
+      if (href === '/system/settings' && (path === '/system/settings' || (path === '/admin' && searchParams?.get('tab') === 'settings'))) return true;
+      if (href === '/system/feature-flags' && (path === '/system/feature-flags' || (path === '/admin' && searchParams?.get('tab') === 'flags'))) return true;
+      if (href === '/system/health' && (path === '/system/health' || (path === '/admin' && searchParams?.get('tab') === 'health'))) return true;
+      if (href === '/system/database' && path === '/system/database') return true;
+      if (href === '/system/maintenance' && path === '/system/maintenance') return true;
+      return path === baseHref;
+    }
+
+    // Strict exact route matching for My Account & Profile subroutes
+    if (href.startsWith('/account/')) {
+      if (href === '/account/profile' && (path === '/account/profile' || path === '/account' || (path === '/settings' && (!searchParams?.get('tab') || searchParams?.get('tab') === 'profile')))) return true;
+      if (href === '/account/security' && (path === '/account/security' || (path === '/settings' && searchParams?.get('tab') === 'security'))) return true;
+      if (href === '/account/notifications' && (path === '/account/notifications' || (path === '/settings' && searchParams?.get('tab') === 'notifications'))) return true;
+      if (href === '/account/api-tokens' && (path === '/account/api-tokens' || (path === '/organization' && searchParams?.get('tab') === 'keys'))) return true;
+      return path === baseHref;
+    }
+
+    // Strict exact route matching for Notifications & Alerts subroutes
+    if (href.startsWith('/notifications/')) {
+      if (href === '/notifications/center') {
+        return path === '/notifications/center' || path === '/notifications';
+      }
+      return path === baseHref;
+    }
+
+    // Strict exact route matching for Analytics & Reports subroutes
+    if (href.startsWith('/analytics/')) {
+      return path === baseHref;
+    }
 
     // Compatibility check for /assets subroutes
     if (href === '/assets/characters' && path === '/assets' && searchParams?.get('category') === 'characters') return true;
@@ -380,6 +424,37 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (href === '/users?tab=invitations' && path === '/users/invitations') return true;
     if (href === '/users?tab=suspended' && path === '/users/suspended') return true;
     if (href === '/users?tab=security-resets' && path === '/users/security-resets') return true;
+
+    // Compatibility check for /rbac subroutes
+    if ((href === '/rbac?tab=permissions' || href === '/admin?tab=permissions') && (path === '/rbac/permissions' || (path === '/rbac' && searchParams?.get('tab') === 'permissions'))) return true;
+    if ((href === '/rbac?tab=matrix' || href === '/admin?tab=matrix') && (path === '/rbac/matrix' || (path === '/rbac' && searchParams?.get('tab') === 'matrix'))) return true;
+    if ((href === '/rbac?tab=dashboard-access' || href === '/admin?tab=dashboard-access') && (path === '/rbac/dashboard-access' || (path === '/rbac' && searchParams?.get('tab') === 'dashboard-access'))) return true;
+    if ((href === '/rbac' || href === '/admin?tab=roles') && (path === '/rbac/roles' || (path === '/rbac' && (!searchParams?.get('tab') || searchParams?.get('tab') === 'roles')))) return true;
+
+    // Compatibility check for /billing subroutes and query tabs
+    if ((href === '/billing?tab=invoices' || href === '/billing/invoices') && (path === '/billing/invoices' || (path === '/billing' && searchParams?.get('tab') === 'invoices'))) return true;
+    if ((href === '/billing?tab=usage' || href === '/billing/usage') && (path === '/billing/usage' || (path === '/billing' && searchParams?.get('tab') === 'usage'))) return true;
+    if ((href === '/billing?tab=gateways' || href === '/billing/payment-gateways' || href === '/admin?tab=settings') && (path === '/billing/payment-gateways' || (path === '/billing' && searchParams?.get('tab') === 'gateways'))) return true;
+    if ((href === '/billing?tab=licensing' || href === '/billing/enterprise-licensing') && (path === '/billing/enterprise-licensing' || (path === '/billing' && searchParams?.get('tab') === 'licensing'))) return true;
+    if ((href === '/billing' || href === '/billing/plans' || href === '/billing?tab=plans') && (path === '/billing/plans' || (path === '/billing' && (!searchParams?.get('tab') || searchParams?.get('tab') === 'plans')))) return true;
+
+    // Compatibility check for /developer subroutes and query tabs
+    if ((href === '/developer?tab=webhooks' || href === '/developer/webhooks' || href === '/organization?tab=webhooks') && (path === '/developer/webhooks' || (path === '/developer' && searchParams?.get('tab') === 'webhooks'))) return true;
+    if ((href === '/developer?tab=docs' || href === '/developer/docs' || href === '/docs') && (path === '/developer/docs' || (path === '/developer' && searchParams?.get('tab') === 'docs'))) return true;
+    if ((href === '/developer?tab=rate-limits' || href === '/developer/rate-limits') && (path === '/developer/rate-limits' || (path === '/developer' && searchParams?.get('tab') === 'rate-limits'))) return true;
+    if ((href === '/developer?tab=api-keys' || href === '/developer/api-keys' || href === '/developer' || href === '/organization?tab=keys') && (path === '/developer/api-keys' || (path === '/developer' && (!searchParams?.get('tab') || searchParams?.get('tab') === 'api-keys' || searchParams?.get('tab') === 'keys')))) return true;
+
+    // Compatibility check for /security subroutes and query tabs
+    if ((href === '/security?tab=audit-trail' || href === '/security/audit-trail' || href === '/admin?tab=audit') && (path === '/security/audit-trail' || (path === '/security' && (!searchParams?.get('tab') || searchParams?.get('tab') === 'audit-trail')))) return true;
+    if ((href === '/security?tab=sessions' || href === '/security/sessions') && (path === '/security/sessions' || (path === '/security' && searchParams?.get('tab') === 'sessions'))) return true;
+    if ((href === '/security?tab=policies' || href === '/security/policies') && (path === '/security/policies' || (path === '/security' && searchParams?.get('tab') === 'policies'))) return true;
+    if ((href === '/security?tab=data-residency' || href === '/security/data-residency') && (path === '/security/data-residency' || (path === '/security' && searchParams?.get('tab') === 'data-residency'))) return true;
+
+    // Compatibility check for /moderation subroutes and legacy /admin query tabs
+    if ((href === '/moderation/queue' || href === '/admin?tab=moderation') && (path === '/moderation/queue' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && (!searchParams?.get('filter') || searchParams?.get('filter') === 'queue')))) return true;
+    if ((href === '/moderation/flagged-assets' || href === '/admin?tab=moderation&filter=assets') && (path === '/moderation/flagged-assets' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && searchParams?.get('filter') === 'assets'))) return true;
+    if ((href === '/moderation/prompt-safety' || href === '/admin?tab=moderation&filter=prompts') && (path === '/moderation/prompt-safety' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && searchParams?.get('filter') === 'prompts'))) return true;
+    if ((href === '/moderation/dmca' || href === '/admin?tab=moderation&filter=dmca') && (path === '/moderation/dmca' || (path === '/admin' && searchParams?.get('tab') === 'moderation' && searchParams?.get('filter') === 'dmca'))) return true;
 
     // Compatibility check for /dashboard studio subroutes
     if (href === '/dashboard?studio=canvas' && (path === '/editor/canvas' || (path === '/dashboard' && searchParams?.get('studio') === 'canvas'))) return true;
@@ -441,9 +516,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-ink-950 text-mist-100 select-none">
+    <div className="flex h-full flex-col bg-ink-950 text-mist-100 select-none overflow-hidden">
       {/* Branding */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-ink-800">
+      <div className="flex shrink-0 items-center justify-between px-4 py-3.5 border-b border-ink-800">
         <Logo href="/dashboard" />
         {user.isSuperAdmin && (
           <span className="flex items-center gap-1 rounded bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-500 dark:text-amber-300 border border-amber-500/30">
@@ -454,10 +529,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Modular Hierarchical Navigation List */}
-      <nav className="mt-3 flex-1 space-y-1 overflow-y-auto px-3 scrollbar-thin scrollbar-thumb-ink-700 pb-4" aria-label="Enterprise Navigation">
+      <nav className="mt-2 flex-1 min-h-0 space-y-1 overflow-y-auto px-3 scrollbar-thin scrollbar-thumb-ink-700 pb-3" aria-label="Enterprise Navigation">
         {activeSections.map((section) => {
           const Icon = ICON_MAP[section.icon] || LayoutDashboard;
-          const isExpanded = Boolean(expanded[section.key]);
+          const isExpanded = openSection === section.key;
           const hasActiveChild = section.pages.some((p) => isPageActive(p.href));
 
           return (
@@ -518,10 +593,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       {/* User Information & Quick Sign Out */}
-      <div className="border-t border-ink-800 p-3 bg-ink-950">
+      <div className="shrink-0 border-t border-ink-800 p-3 bg-ink-950 z-10 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
         <div className="mb-2 truncate px-1 text-sm">
           <div className="flex items-center justify-between gap-1">
-            <span className="font-medium text-mist-100 truncate text-xs">{user.displayName}</span>
+            <span className="font-semibold text-mist-100 truncate text-xs">{user.displayName}</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 font-mono shrink-0">
               {user.isSuperAdmin ? 'Super Admin' : user.roles?.[0] || 'User'}
             </span>
@@ -533,7 +608,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             await signOut();
             router.replace('/login');
           }}
-          className="btn-ghost w-full justify-center gap-2 py-1.5 text-xs text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
+          className="btn-ghost w-full justify-center gap-2 py-1.5 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition rounded-md"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
@@ -545,7 +620,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr] bg-ink-900 text-mist-100">
       {/* Desktop Sticky Sidebar */}
-      <aside className="sticky top-0 hidden h-screen border-r border-ink-800 bg-ink-950 lg:block">
+      <aside className="sticky top-0 hidden h-screen border-r border-ink-800 bg-ink-950 lg:flex lg:flex-col overflow-hidden">
         {sidebar}
       </aside>
 

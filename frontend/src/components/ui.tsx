@@ -28,12 +28,13 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
   );
 }
 
-export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'ok' | 'bad' | 'brand' | 'key' | 'good'; className?: string }) {
+export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'ok' | 'bad' | 'brand' | 'key' | 'good' | 'warn'; className?: string }) {
   const t = {
     neutral: 'bg-ink-800 text-mist-300 border border-ink-700',
     ok: 'bg-ok/15 text-ok border border-ok/30',
     good: 'bg-ok/15 text-ok border border-ok/30',
     bad: 'bg-bad/15 text-bad border border-bad/30',
+    warn: 'bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30',
     brand: 'bg-brand-500/20 text-brand-600 dark:text-brand-300 border border-brand-500/30',
     key: 'bg-key-500/15 text-key-600 dark:text-key-400 border border-key-500/30'
   }[tone] || 'bg-ink-800 text-mist-300 border border-ink-700';
@@ -41,8 +42,18 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 }
 export const statusTone = (s: string) => (['succeeded', 'active', 'paid', 'approved'].includes(s) ? 'ok' : ['failed', 'rejected', 'past_due', 'void'].includes(s) ? 'bad' : ['processing', 'queued', 'pending'].includes(s) ? 'key' : 'neutral') as 'ok' | 'bad' | 'key' | 'neutral';
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
-  return <label className="block"><span className="label">{label}</span>{children}{hint && <span className="mt-1 block text-xs text-mist-500">{hint}</span>}</label>;
+export function Field({ label, children, hint, description, required }: { label: string; children: ReactNode; hint?: string; description?: string; required?: boolean }) {
+  const note = hint || description;
+  return (
+    <label className="block">
+      <span className="label">
+        {label}
+        {required && <span className="text-rose-400 ml-0.5">*</span>}
+      </span>
+      {children}
+      {note && <span className="mt-1 block text-xs text-mist-500">{note}</span>}
+    </label>
+  );
 }
 export function Empty({ icon, title, body, action }: { icon?: ReactNode; title: string; body?: string; action?: ReactNode }) {
   return (

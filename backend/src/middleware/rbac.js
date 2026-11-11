@@ -69,7 +69,11 @@ async function fetchUserRbac(userId) {
  * full user RBAC profile (roles, permissions, isSuperAdmin) to req.user.
  */
 async function authenticate(req, res, next) {
-  console.log('[DEBUG AUTHENTICATE]', req.method, req.originalUrl, 'baseUrl:', req.baseUrl, 'url:', req.url);
+  // Support API Key & Personal API Token authentication pass-through
+  if (req.user && (req.apiKey || req.user.isPersonalApiToken)) {
+    return next();
+  }
+
   // Support static Admin bootstrap token for test/CI if configured
   const adminToken = req.headers['x-admin-token'];
   const env = require('../config/env');

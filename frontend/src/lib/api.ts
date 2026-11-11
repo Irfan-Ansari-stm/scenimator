@@ -201,7 +201,7 @@ export const api = {
     initiatePasswordReset: (userId: string) => request<{ success: boolean; message: string; resetUrl: string; rawToken: string; expiresAt: string }>(`/users/${userId}/password-reset`, { method: 'POST' }),
     revokeResetToken: (id: string) => request<{ success: boolean; message: string }>(`/users/security/reset-tokens/${id}/revoke`, { method: 'POST' }),
     forcePasswordChange: (userId: string, mustChange: boolean) => request<{ success: boolean; message: string }>(`/users/${userId}/force-password-change`, { method: 'POST', body: { mustChange } }),
-    adminResetMfa: (userId: string) => request<{ success: boolean; message: string }>(`/users/${userId}/reset-mfa`, { method: 'POST' }),
+    adminResetMfa: (userId: string, reason?: string) => request<{ success: boolean; message: string }>(`/users/${userId}/reset-mfa`, { method: 'POST', body: reason ? { reason } : undefined }),
 
     // Legacy compatibility methods
     list: (q?: Q) => request<{ total: number; users: T.User[] }>('/users', { query: q }),
@@ -240,6 +240,46 @@ export const api = {
     create: (b: { name: string; slug: string; resource: string; action: string; description?: string }) => request<T.RbacPermission>('/permissions', { method: 'POST', body: b }),
     update: (id: string, b: { name?: string; description?: string }) => request<T.RbacPermission>(`/permissions/${id}`, { method: 'PATCH', body: b }),
     remove: (id: string) => request<void>(`/permissions/${id}`, { method: 'DELETE' }),
+  },
+  rbac: {
+    stats: () => request<{ roles: T.RbacRoleStats; permissions: T.RbacPermissionStats }>('/rbac/stats'),
+    // Roles
+    roleStats: () => request<T.RbacRoleStats>('/rbac/roles/stats'),
+    listRoles: (q?: Q) => request<{ roles: T.RbacRoleItem[]; total: number; page: number; limit: number; totalPages: number }>('/rbac/roles', { query: q }),
+    getRole: (id: string) => request<T.RbacRoleDetails>(`/rbac/roles/${id}`),
+    createRole: (b: { name: string; slug?: string; description?: string; scope?: string; orgId?: string | null; workspaceId?: string | null; permissionIds?: string[]; isActive?: boolean }) =>
+      request<T.RbacRoleItem>('/rbac/roles', { method: 'POST', body: b }),
+    updateRole: (id: string, b: { name?: string; description?: string; scope?: string; isActive?: boolean; permissionIds?: string[] }) =>
+      request<T.RbacRoleItem>(`/rbac/roles/${id}`, { method: 'PATCH', body: b }),
+    duplicateRole: (id: string, b: { name: string; slug?: string; description?: string }) =>
+      request<T.RbacRoleItem>(`/rbac/roles/${id}/duplicate`, { method: 'POST', body: b }),
+    deleteRole: (id: string) => request<{ success: boolean; message: string }>(`/rbac/roles/${id}`, { method: 'DELETE' }),
+    assignUsers: (id: string, userIds: string[]) => request<{ success: boolean; assignedCount: number }>(`/rbac/roles/${id}/users`, { method: 'POST', body: { userIds } }),
+    removeUser: (id: string, userId: string) => request<{ success: boolean }>(`/rbac/roles/${id}/users/${userId}`, { method: 'DELETE' }),
+    getRoleHistory: (id: string) => request<T.RbacRoleHistoryEntry[]>(`/rbac/roles/${id}/history`),
+
+    // Permissions
+    permissionStats: () => request<T.RbacPermissionStats>('/rbac/permissions/stats'),
+    listPermissions: (q?: Q) => request<{ permissions: T.RbacPermissionItem[]; total: number; page: number; limit: number; totalPages: number; modules: Record<string, T.RbacPermissionItem[]> }>('/rbac/permissions', { query: q }),
+    getPermission: (id: string) => request<T.RbacPermissionItem>(`/rbac/permissions/${id}`),
+    createPermission: (b: { name: string; slug: string; resource: string; action: string; module?: string; description?: string }) =>
+      request<T.RbacPermissionItem>('/rbac/permissions', { method: 'POST', body: b }),
+    updatePermission: (id: string, b: { name?: string; description?: string; module?: string; isActive?: boolean }) =>
+      request<T.RbacPermissionItem>(`/rbac/permissions/${id}`, { method: 'PATCH', body: b }),
+    deletePermission: (id: string) => request<{ success: boolean; message: string }>(`/rbac/permissions/${id}`, { method: 'DELETE' }),
+
+    // Matrix
+    getMatrix: (q?: Q) => request<T.RbacMatrixData>('/rbac/matrix', { query: q }),
+    updateRolePermissions: (roleId: string, permissionIds: string[]) =>
+      request<{ success: boolean; message: string; roleId: string; grantedCount: number }>(`/rbac/matrix/roles/${roleId}`, { method: 'PUT', body: { permissionIds } }),
+    bulkUpdateMatrix: (updates: Array<{ roleId: string; permissionIds: string[] }>) =>
+      request<{ success: boolean; message: string }>('/rbac/matrix/bulk-update', { method: 'POST', body: { updates } }),
+
+    // Dashboard Access
+    getDashboardModules: () => request<Array<{ key: string; label: string; icon: string; pages: Array<{ id: string; label: string; href: string }> }>>('/rbac/dashboard/modules'),
+    getRoleDashboardAccess: (roleId: string) => request<T.RbacDashboardAccessData>(`/rbac/dashboard/access/${roleId}`),
+    updateRoleDashboardAccess: (roleId: string, sections: Array<{ key: string; isEnabled: boolean; allowedPages: string[] }>) =>
+      request<{ success: boolean; message: string }>(`/rbac/dashboard/access/${roleId}`, { method: 'PUT', body: { sections } }),
   },
   auditLogs: {
     list: (q?: Q) => request<{ total: number; logs: any[] }>('/audit-logs', { query: q }),
@@ -315,11 +355,97 @@ export const api = {
     deliveries: (id: string, wid: string) => request<T.WebhookDelivery[]>(`/organizations/${id}/webhooks/${wid}/deliveries`),
   },
   billing: {
+    // Legacy helpers
     plans: () => request<T.Plan[]>('/plans', { noAuth: true }),
     subscription: (id: string) => request<T.Subscription>(`/organizations/${id}/subscription`),
     changePlan: (id: string, planKey: string) => request<any>(`/organizations/${id}/subscription`, { method: 'PATCH', body: { planKey } }),
     invoices: (id: string) => request<T.Invoice[]>(`/organizations/${id}/invoices`),
     usage: (id: string) => request<T.Usage>(`/organizations/${id}/usage`),
+
+    // Plans & Pricing
+    getPlanStats: () => request<T.BillingPlanStats>('/billing/plans/stats'),
+    listPlans: (q?: Q) => request<T.BillingPlanItem[]>('/billing/plans', { ...O, query: q }),
+    getPlan: (id: string) => request<T.BillingPlanItem>(`/billing/plans/${id}`),
+    createPlan: (b: Partial<T.BillingPlanItem>) => request<T.BillingPlanItem>('/billing/plans', j('POST', b)),
+    updatePlan: (id: string, b: Partial<T.BillingPlanItem>) => request<T.BillingPlanItem>(`/billing/plans/${id}`, j('PATCH', b)),
+    duplicatePlan: (id: string, b?: any) => request<T.BillingPlanItem>(`/billing/plans/${id}/duplicate`, j('POST', b || {})),
+    deletePlan: (id: string) => request<{ success: boolean; message: string }>(`/billing/plans/${id}`, { method: 'DELETE' }),
+
+    // Subscriptions
+    getSubscription: (orgId?: string) => request<T.BillingSubscriptionItem>('/billing/subscription', { ...O, query: orgId ? { orgId } : undefined }),
+    subscribe: (b: { planKey: string; billingInterval?: 'month' | 'year'; promoCode?: string; orgId?: string }) => request<any>('/billing/subscribe', j('POST', b)),
+    cancelSubscription: (b?: { orgId?: string; immediately?: boolean; reason?: string }) => request<any>('/billing/subscription/cancel', j('POST', b || {})),
+    resumeSubscription: (b?: { orgId?: string }) => request<any>('/billing/subscription/resume', j('POST', b || {})),
+
+    // Invoices & Receipts
+    getInvoiceStats: (orgId?: string) => request<T.BillingInvoiceStats>('/billing/invoices/stats', { ...O, query: orgId ? { orgId } : undefined }),
+    listInvoices: (q?: Q) => request<{ invoices: T.BillingInvoiceItem[]; pagination: any }>('/billing/invoices', { ...O, query: q }),
+    getInvoice: (id: string) => request<T.BillingInvoiceItem>(`/billing/invoices/${id}`),
+    createInvoice: (b: any) => request<T.BillingInvoiceItem>('/billing/invoices', j('POST', b)),
+    refundInvoice: (id: string, b: { amountCents?: number; reason: string }) => request<any>(`/billing/invoices/${id}/refund`, j('POST', b)),
+
+    // Usage & Quota Metering
+    getUsageStats: (orgId?: string) => request<T.BillingUsageStats>('/billing/usage/stats', { ...O, query: orgId ? { orgId } : undefined }),
+    getUsageHistory: (q?: Q) => request<{ events: T.BillingUsageEvent[]; pagination: any }>('/billing/usage/history', { ...O, query: q }),
+    adjustQuota: (b: { orgId?: string; metricType: string; adjustmentDelta: number; reason: string }) => request<any>('/billing/usage/adjust', j('POST', b)),
+
+    // Payment Gateways & Stripe
+    getGatewayConfig: () => request<T.BillingGatewayConfig>('/billing/gateways/config'),
+    updateGateway: (key: string, b: any) => request<any>(`/billing/gateways/${key}`, j('PATCH', b)),
+    testGateway: (key: string) => request<{ success: boolean; message: string; latencyMs: number }>(`/billing/gateways/${key}/test`, j('POST', {})),
+
+    // Enterprise Licensing
+    getLicenseStats: () => request<T.BillingLicenseStats>('/billing/licenses/stats'),
+    listLicenses: (q?: Q) => request<{ licenses: T.BillingLicenseItem[]; pagination: any }>('/billing/licenses', { ...O, query: q }),
+    getLicense: (id: string) => request<T.BillingLicenseItem>(`/billing/licenses/${id}`),
+    createLicense: (b: any) => request<T.BillingLicenseItem>('/billing/licenses', j('POST', b)),
+    assignLicenseSeat: (licenseId: string, b: { userId: string; seatRole?: string }) => request<any>(`/billing/licenses/${licenseId}/seats`, j('POST', b)),
+    revokeLicenseSeat: (licenseId: string, userId: string) => request<any>(`/billing/licenses/${licenseId}/seats/${userId}`, { method: 'DELETE' }),
+    renewLicense: (licenseId: string, b: { extensionMonths?: number; addedSeats?: number }) => request<any>(`/billing/licenses/${licenseId}/renew`, j('POST', b)),
+    revokeLicense: (licenseId: string, b: { reason: string }) => request<any>(`/billing/licenses/${licenseId}/revoke`, j('POST', b)),
+  },
+  developer: {
+    // API Keys & Credentials
+    getKeyStats: () => request<T.ApiKeyStats>('/developer/keys/stats'),
+    listKeys: (q?: Q) => request<{ keys: T.ApiKeyItem[]; total: number; page: number; limit: number; totalPages: number }>('/developer/keys', { ...O, query: q }),
+    getScopes: () => request<T.ApiKeyScope[]>('/developer/keys/scopes'),
+    getKey: (id: string) => request<{ key: T.ApiKeyItem; recentLogs: any[] }>(`/developer/keys/${id}`),
+    createKey: (b: { name: string; environment?: 'live' | 'test'; workspaceId?: string | null; scopes: string[]; expiresInDays?: number; rateLimitRpm?: number }) =>
+      request<T.ApiKeyCreatedResponse>('/developer/keys', j('POST', b)),
+    updateKey: (id: string, b: { name?: string; scopes?: string[]; rateLimitRpm?: number; workspaceId?: string | null }) =>
+      request<T.ApiKeyItem>(`/developer/keys/${id}`, j('PATCH', b)),
+    rotateKey: (id: string) => request<T.ApiKeyCreatedResponse>(`/developer/keys/${id}/rotate`, j('POST')),
+    revokeKey: (id: string, reason?: string) => request<T.ApiKeyItem>(`/developer/keys/${id}/revoke`, j('POST', { reason })),
+    deleteKey: (id: string) => request<{ success: boolean; message: string }>(`/developer/keys/${id}`, j('DELETE')),
+
+    // Webhooks & Dispatcher
+    getWebhookStats: () => request<T.WebhookStats>('/developer/webhooks/stats'),
+    listWebhooks: () => request<T.WebhookItem[]>('/developer/webhooks'),
+    getEvents: () => request<T.WebhookEventItem[]>('/developer/webhooks/events'),
+    getWebhook: (id: string) => request<{ endpoint: T.WebhookItem; deliveries: T.WebhookDeliveryItem[] }>(`/developer/webhooks/${id}`),
+    createWebhook: (b: { url: string; description?: string; workspaceId?: string | null; eventTypes: string[]; retryLimit?: number; timeoutSeconds?: number }) =>
+      request<T.WebhookItem>('/developer/webhooks', j('POST', b)),
+    updateWebhook: (id: string, b: { url?: string; description?: string; eventTypes?: string[]; isActive?: boolean; retryLimit?: number; timeoutSeconds?: number; workspaceId?: string | null }) =>
+      request<T.WebhookItem>(`/developer/webhooks/${id}`, j('PATCH', b)),
+    rotateWebhookSecret: (id: string) => request<{ id: string; url: string; signing_secret: string }>(`/developer/webhooks/${id}/rotate-secret`, j('POST')),
+    testWebhook: (id: string, eventType?: string) =>
+      request<{ delivery: T.WebhookDeliveryItem; signatureHeader: string; latencyMs: number }>(`/developer/webhooks/${id}/test`, j('POST', { eventType })),
+    deleteWebhook: (id: string) => request<{ success: boolean; message: string }>(`/developer/webhooks/${id}`, j('DELETE')),
+    listDeliveries: (q?: Q) =>
+      request<{ deliveries: T.WebhookDeliveryItem[]; total: number; page: number; limit: number; totalPages: number }>('/developer/webhooks/deliveries', { ...O, query: q }),
+    retryDelivery: (id: string) => request<T.WebhookDeliveryItem>(`/developer/webhooks/deliveries/${id}/retry`, j('POST')),
+
+    // OpenAPI & Docs
+    getOpenApiSpec: () => request<T.OpenApiSpecData>('/developer/openapi.json', { noAuth: true }),
+    executeExplorer: (b: { endpoint: string; method?: string; headers?: Record<string, string>; body?: any }) =>
+      request<T.ApiExplorerResult>('/developer/explorer/execute', j('POST', b)),
+
+    // Rate Limits & Quotas
+    getRateLimitStats: () => request<T.RateLimitStats>('/developer/rate-limits/stats'),
+    listPolicies: () => request<T.RateLimitPolicyItem[]>('/developer/rate-limits/policies'),
+    updatePolicy: (id: string, b: Partial<T.RateLimitPolicyItem>) =>
+      request<T.RateLimitPolicyItem>(`/developer/rate-limits/policies/${id}`, j('PATCH', b)),
+    getUsage: (timeRange?: string) => request<T.RateLimitUsageData>('/developer/rate-limits/usage', { ...O, query: { timeRange } }),
   },
   assets: {
     stats: () => request<T.AssetStats>('/assets/stats'),
@@ -600,10 +726,45 @@ export const api = {
     remove: (id: string) => request<void>(`/comments/${id}`, j('DELETE')),
   },
   notifications: {
-    list: (unreadOnly = false) => request<T.Notification[]>('/notifications', { query: { unreadOnly } }),
+    list: (unreadOnly = false) => request<T.Notification[]>('/notifications', { query: { unreadOnly, simple: true } }),
+    query: (params?: Record<string, any>) =>
+      request<{ notifications: T.Notification[]; total: number; limit: number; offset: number }>('/notifications', { query: params }),
+    stats: () => request<T.NotificationStats>('/notifications/stats'),
+    unreadCount: () => request<{ unreadCount: number }>('/notifications/unread-count'),
+    get: (id: string) => request<T.Notification>(`/notifications/${id}`),
     read: (id: string) => request<T.Notification>(`/notifications/${id}/read`, { method: 'PATCH' }),
+    unread: (id: string) => request<T.Notification>(`/notifications/${id}/unread`, { method: 'PATCH' }),
+    readAll: () => request<{ updatedCount: number }>('/notifications/read-all', { method: 'PATCH' }),
+    remove: (id: string) => request<{ success: boolean; id: string }>(`/notifications/${id}`, { method: 'DELETE' }),
+    bulkDelete: (ids: string[]) => request<{ deletedCount: number }>('/notifications/bulk-delete', { method: 'POST', body: { ids } }),
+    testEvent: (body: any) => request<{ success: boolean; event: any }>('/notifications/test-event', { method: 'POST', body }),
     prefs: () => request<T.NotifPref[]>('/notification-preferences'),
     setPref: (type: string, isEnabled: boolean) => request<any>(`/notification-preferences/${type}`, { method: 'PATCH', body: { isEnabled } }),
+    getPreferences: () => request<T.NotificationPreferencesResponse>('/notifications/preferences'),
+    updatePreferences: (data: any) => request<T.NotificationPreferencesResponse>('/notifications/preferences', { method: 'PUT', body: data }),
+    resetPreferences: () => request<T.NotificationPreferencesResponse>('/notifications/preferences/reset', { method: 'POST' }),
+  },
+  announcements: {
+    list: (query?: any) => request<{ announcements: T.SystemAnnouncement[]; total: number; limit: number; offset: number }>('/announcements', { query }),
+    stats: () => request<T.AnnouncementStats>('/announcements/stats'),
+    get: (id: string) => request<T.SystemAnnouncement>(`/announcements/${id}`),
+    create: (data: any) => request<T.SystemAnnouncement>('/announcements', { method: 'POST', body: data }),
+    update: (id: string, data: any) => request<T.SystemAnnouncement>(`/announcements/${id}`, { method: 'PUT', body: data }),
+    publish: (id: string) => request<T.SystemAnnouncement>(`/announcements/${id}/publish`, { method: 'POST' }),
+    schedule: (id: string, scheduledAt: string) => request<T.SystemAnnouncement>(`/announcements/${id}/schedule`, { method: 'POST', body: { scheduledAt } }),
+    archive: (id: string) => request<T.SystemAnnouncement>(`/announcements/${id}/archive`, { method: 'POST' }),
+    delete: (id: string) => request<{ success: boolean; id: string }>(`/announcements/${id}`, { method: 'DELETE' }),
+    read: (id: string) => request<{ success: boolean; id: string; readAt: string }>(`/announcements/${id}/read`, { method: 'PATCH' }),
+  },
+  deliveryLogs: {
+    emailLogs: (query?: any) => request<{ logs: T.EmailDeliveryLog[]; total: number; limit: number; offset: number }>('/notifications/email-logs', { query }),
+    emailStats: () => request<T.EmailDeliveryStats>('/notifications/email-logs/stats'),
+    emailDetail: (id: string) => request<T.EmailDeliveryLog>(`/notifications/email-logs/${id}`),
+    retryEmail: (id: string) => request<T.EmailDeliveryLog>(`/notifications/email-logs/${id}/retry`, { method: 'POST' }),
+    webhookLogs: (query?: any) => request<{ logs: T.WebhookDeliveryLog[]; total: number; limit: number; offset: number }>('/notifications/webhook-logs', { query }),
+    webhookStats: (query?: any) => request<T.WebhookDeliveryStats>('/notifications/webhook-logs/stats', { query }),
+    webhookDetail: (id: string) => request<T.WebhookDeliveryLog>(`/notifications/webhook-logs/${id}`),
+    retryWebhook: (id: string) => request<T.WebhookDeliveryLog>(`/notifications/webhook-logs/${id}/retry`, { method: 'POST' }),
   },
   dashboard: {
     config: () => request<T.DashboardConfigResponse>('/dashboard/config'),
@@ -629,6 +790,58 @@ export const api = {
     updateDashboardAccess: (roleId: string, sections: { key: string; isEnabled: boolean; allowedPages: string[] }[]) => request<{ success: boolean; message: string }>(`/admin/dashboard-access/${roleId}`, { method: 'PUT', body: { sections }, admin: true }),
     systemHealth: () => request<T.SystemHealthData>('/admin/system/health', { admin: true }),
     overviewMetrics: () => request<T.OverviewMetricsData>('/admin/overview-metrics', { admin: true }),
+  },
+  system: {
+    // 1. Settings
+    settings: () => request<T.SystemSettingsResponse>('/admin/system/settings', { admin: true }),
+    updateSettings: (settings: { key: string; value: any; category?: string; description?: string }[]) =>
+      request<T.SystemSettingsResponse>('/admin/system/settings', { method: 'PUT', body: { settings }, admin: true }),
+    resetSettings: () => request<T.SystemSettingsResponse>('/admin/system/settings/reset', { method: 'POST', admin: true }),
+
+    // 2. Feature Flags
+    flags: (q?: Q) => request<T.FeatureFlagsResponse>('/admin/feature-flags', { admin: true, query: q }),
+    createFlag: (b: Partial<T.FeatureFlagItem>) => request<T.FeatureFlagItem>('/admin/feature-flags', { method: 'POST', body: b, admin: true }),
+    updateFlag: (id: string, b: Partial<T.FeatureFlagItem>) =>
+      request<T.FeatureFlagItem>(`/admin/feature-flags/${id}`, { method: 'PUT', body: b, admin: true }),
+    deleteFlag: (id: string) => request<{ success: boolean; message: string }>(`/admin/feature-flags/${id}`, { method: 'DELETE', admin: true }),
+    rollbackFlag: (id: string) => request<T.FeatureFlagItem>(`/admin/feature-flags/${id}/rollback`, { method: 'POST', admin: true }),
+    evaluateFlag: (b: { key: string; orgId?: string; environment?: string }) =>
+      request<{ key: string; isEnabled: boolean; reason: string }>('/admin/feature-flags/evaluate', { method: 'POST', body: b, admin: true }),
+
+    // 3. System Health & Nodes
+    health: () => request<T.SystemHealthTelemetry>('/admin/system/health', { admin: true }),
+    nodes: () => request<T.SystemNodeItem[]>('/admin/system/nodes', { admin: true }),
+    nodeDetails: (id: string) => request<T.SystemNodeItem>(`/admin/system/nodes/${id}`, { admin: true }),
+    metrics: () => request<any[]>('/admin/system/metrics', { admin: true }),
+    incidents: (status?: string) => request<T.SystemIncidentItem[]>('/admin/system/incidents', { admin: true, query: status ? { status } : undefined }),
+
+    // 4. Database Pools & Partitions
+    databaseOverview: () => request<T.DatabaseOverviewData>('/admin/database/overview', { admin: true }),
+    databasePools: () => request<T.DatabasePoolItem[]>('/admin/database/pools', { admin: true }),
+    databasePerformance: () => request<T.DatabasePerformanceData>('/admin/database/metrics', { admin: true }),
+    databasePartitions: () => request<T.DatabasePartitionsData>('/admin/database/partitions', { admin: true }),
+    createPartition: (targetDate: string) =>
+      request<T.DatabasePartitionsData>('/admin/database/partitions', { method: 'POST', body: { targetDate }, admin: true }),
+
+    // 5. Maintenance
+    maintenance: () => request<T.MaintenanceResponse>('/admin/maintenance', { admin: true }),
+    createMaintenance: (b: Partial<T.MaintenanceWindowItem>) =>
+      request<T.MaintenanceWindowItem>('/admin/maintenance', { method: 'POST', body: b, admin: true }),
+    startMaintenance: (id: string) => request<T.MaintenanceWindowItem>(`/admin/maintenance/${id}/start`, { method: 'POST', admin: true }),
+    endMaintenance: (id: string) => request<T.MaintenanceWindowItem>(`/admin/maintenance/${id}/end`, { method: 'POST', admin: true }),
+    cancelMaintenance: (id: string) => request<T.MaintenanceWindowItem>(`/admin/maintenance/${id}/cancel`, { method: 'POST', admin: true }),
+
+    // 6. Backups
+    backups: () => request<T.BackupsResponse>('/admin/backups', { admin: true }),
+    backupMetrics: () => request<T.BackupMetricsData>('/admin/backups/metrics', { admin: true }),
+    createBackup: (b?: { name?: string; backupType?: string; retentionDays?: number }) =>
+      request<T.BackupJobItem>('/admin/backups', { method: 'POST', body: b || {}, admin: true }),
+    getBackup: (id: string) => request<T.BackupJobItem>(`/admin/backups/${id}`, { admin: true }),
+    verifyBackup: (id: string) => request<{ verified: boolean; backup: T.BackupJobItem; details: any }>(`/admin/backups/${id}/verify`, { method: 'POST', admin: true }),
+    restoreBackup: (id: string, b?: { targetEnvironment?: string }) =>
+      request<{ success: boolean; message: string; restoreRecord: any }>(`/admin/backups/${id}/restore`, { method: 'POST', body: b || {}, admin: true }),
+    cancelBackup: (id: string) => request<T.BackupJobItem>(`/admin/backups/${id}/cancel`, { method: 'POST', admin: true }),
+    downloadUrl: (id: string) => `${API_URL}/admin/backups/${id}/download`,
   },
   render: {
     summary: () => request<T.RenderSummary>('/render/summary', O),
@@ -684,5 +897,218 @@ export const api = {
       config: () => request<{ cdnDomain: string; cacheControl: string; signedUrlExpirySeconds: number; invalidationActive: boolean; lastInvalidatedAt: string }>('/render/cdn/config', O),
       invalidate: (b: { paths: string[] }) => request<{ success: boolean; invalidationId: string; paths: string[]; status: string; submittedAt: string }>('/render/cdn/invalidate', j('POST', b)),
     },
+  },
+  security: {
+    // 1. Audit Trail
+    auditSummary: (orgId?: string) => request<T.SecurityAuditSummary>('/security/audit-logs/summary', { query: orgId ? { orgId } : undefined }),
+    listAuditLogs: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; logs: T.SecurityAuditLogItem[] }>('/security/audit-logs', { query: q }),
+    getAuditLog: (id: string) => request<T.SecurityAuditLogItem>(`/security/audit-logs/${id}`),
+
+    // 2. Active Sessions & MFA
+    sessionStats: (orgId?: string) => request<T.SecuritySessionStats>('/security/sessions/stats', { query: orgId ? { orgId } : undefined }),
+    listSessions: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; sessions: T.SecuritySessionItem[] }>('/security/sessions', { query: q }),
+    revokeSession: (id: string) => request<{ success: boolean; message: string }>(`/security/sessions/${id}/revoke`, { method: 'POST' }),
+    revokeAllSessions: (userId?: string) => request<{ success: boolean; message: string }>('/security/sessions/revoke-all', { method: 'POST', body: { userId } }),
+    revokeOtherSessions: (currentSessionId?: string) => request<{ success: boolean; message: string }>('/security/sessions/revoke-other', { method: 'POST', body: { currentSessionId } }),
+    terminateSuspiciousSessions: () => request<{ success: boolean; message: string }>('/security/sessions/terminate-suspicious', { method: 'POST' }),
+    enrollMfaStart: () => request<{ secret: string; otpauthUrl: string }>('/security/mfa/enroll', { method: 'POST' }),
+    enrollMfaVerify: (code: string) => request<{ success: boolean; message: string; recoveryCodes: string[] }>('/security/mfa/verify', { method: 'POST', body: { code } }),
+    disableMfa: (userId?: string) => request<{ success: boolean; message: string }>('/security/mfa/disable', { method: 'POST', body: { userId } }),
+    regenerateRecoveryCodes: () => request<{ success: boolean; recoveryCodes: string[]; message: string }>('/security/mfa/recovery-codes/regenerate', { method: 'POST' }),
+    adminResetMfa: (targetUserId: string, reason: string) => request<{ success: boolean; message: string }>('/security/mfa/admin-reset', { method: 'POST', body: { targetUserId, reason } }),
+
+    // 3. Security Policies & Rules
+    policyStats: (orgId?: string) => request<T.SecurityPolicyStats>('/security/policies/stats', { query: orgId ? { orgId } : undefined }),
+    listPolicies: (q?: Q) => request<{ policies: T.SecurityPolicyItem[] }>('/security/policies', { query: q }),
+    getPolicy: (id: string) => request<T.SecurityPolicyItem>(`/security/policies/${id}`),
+    createPolicy: (b: Partial<T.SecurityPolicyItem>) => request<T.SecurityPolicyItem>('/security/policies', { method: 'POST', body: b }),
+    updatePolicy: (id: string, b: Partial<T.SecurityPolicyItem>) => request<T.SecurityPolicyItem>(`/security/policies/${id}`, { method: 'PUT', body: b }),
+    togglePolicy: (id: string, isEnabled: boolean) => request<T.SecurityPolicyItem>(`/security/policies/${id}/${isEnabled ? 'enable' : 'disable'}`, { method: 'POST' }),
+    deletePolicy: (id: string) => request<{ success: boolean; message: string }>(`/security/policies/${id}`, { method: 'DELETE' }),
+    listViolations: (q?: Q) => request<{ violations: T.SecurityPolicyViolationItem[] }>('/security/policies/violations', { query: q }),
+
+    // 4. Data Residency & GDPR
+    getDataResidency: (orgId?: string) => request<T.DataResidencyInfo>('/security/data-residency', { query: orgId ? { orgId } : undefined }),
+    updateDataResidency: (b: { region: string; notes?: string }) => request<T.DataResidencyInfo>('/security/data-residency', { method: 'PUT', body: b }),
+    listPrivacyRequests: (q?: Q) => request<{ total: number; page: number; limit: number; totalPages: number; requests: T.PrivacyRequestItem[] }>('/security/privacy-requests', { query: q }),
+    createPrivacyRequest: (b: { requestType: string; userId?: string }) => request<T.PrivacyRequestItem>('/security/privacy-requests', { method: 'POST', body: b }),
+    approvePrivacyRequest: (id: string) => request<T.PrivacyRequestItem>(`/security/privacy-requests/${id}/approve`, { method: 'POST' }),
+    rejectPrivacyRequest: (id: string, rejectionReason: string) => request<T.PrivacyRequestItem>(`/security/privacy-requests/${id}/reject`, { method: 'POST', body: { rejectionReason } }),
+    processPrivacyRequest: (id: string) => request<T.PrivacyRequestItem>(`/security/privacy-requests/${id}/process`, { method: 'POST' }),
+    listConsent: (orgId?: string) => request<{ consents: T.ConsentRecordItem[] }>('/security/consent', { query: orgId ? { orgId } : undefined }),
+    recordConsent: (b: { purpose: string; granted: boolean }) => request<T.ConsentRecordItem>('/security/consent', { method: 'POST', body: b }),
+    listRetentionPolicies: (orgId?: string) => request<{ retentionPolicies: T.DataRetentionPolicyItem[] }>('/security/data-retention', { query: orgId ? { orgId } : undefined }),
+    updateRetentionPolicy: (id: string, b: Partial<T.DataRetentionPolicyItem>) => request<T.DataRetentionPolicyItem>(`/security/data-retention/${id}`, { method: 'PUT', body: b }),
+  },
+  moderation: {
+    // 1. Overview & Queue
+    stats: () => request<T.ModerationStats>('/moderation/stats'),
+    cases: (q?: Q) => request<{ items: T.ModerationCase[]; total: number; limit: number; offset: number }>('/moderation/cases', { query: q }),
+    getCase: (id: string) => request<T.ModerationCaseDetails>(`/moderation/cases/${id}`),
+    createCase: (b: { targetType: string; targetId: string; contentTitle: string; contentType: string; violationCategory: string; riskSeverity?: string; thumbnailUrl?: string; detectionSource?: string; previewData?: any }) => request<T.ModerationCase>('/moderation/cases', { method: 'POST', body: b }),
+    assignCase: (id: string, moderatorId: string) => request<T.ModerationCase>(`/moderation/cases/${id}/assign`, { method: 'POST', body: { moderatorId } }),
+    approveCase: (id: string, reason: string) => request<T.ModerationCase>(`/moderation/cases/${id}/approve`, { method: 'POST', body: { reason } }),
+    rejectCase: (id: string, reason: string) => request<T.ModerationCase>(`/moderation/cases/${id}/reject`, { method: 'POST', body: { reason } }),
+    escalateCase: (id: string, reason: string) => request<T.ModerationCase>(`/moderation/cases/${id}/escalate`, { method: 'POST', body: { reason } }),
+    quarantineCase: (id: string, reason: string) => request<T.ModerationCase>(`/moderation/cases/${id}/quarantine`, { method: 'POST', body: { reason } }),
+    restoreCase: (id: string, reason: string) => request<T.ModerationCase>(`/moderation/cases/${id}/restore`, { method: 'POST', body: { reason } }),
+    addNote: (id: string, note: string) => request<{ id: string; note: string }>(`/moderation/cases/${id}/notes`, { method: 'POST', body: { note } }),
+    submitAppeal: (id: string, b: { appealReason: string; evidenceUrls?: string[] }) => request<any>(`/moderation/cases/${id}/appeal`, { method: 'POST', body: b }),
+
+    // 2. Flagged Assets & Templates
+    flaggedStats: () => request<T.FlaggedAssetsStats>('/moderation/flagged-assets/stats'),
+    listFlaggedAssets: (q?: Q) => request<{ items: T.FlaggedAssetItem[]; total: number; limit: number; offset: number }>('/moderation/flagged-assets', { query: q }),
+    getFlaggedAsset: (id: string) => request<T.FlaggedAssetItem>(`/moderation/flagged-assets/${id}`),
+    approveFlaggedAsset: (id: string, reason?: string) => request<T.FlaggedAssetItem>(`/moderation/flagged-assets/${id}/approve`, { method: 'POST', body: { reason } }),
+    quarantineFlaggedAsset: (id: string, reason: string) => request<T.FlaggedAssetItem>(`/moderation/flagged-assets/${id}/quarantine`, { method: 'POST', body: { reason } }),
+    removeFlaggedAsset: (id: string, reason: string) => request<T.FlaggedAssetItem>(`/moderation/flagged-assets/${id}/remove`, { method: 'POST', body: { reason } }),
+    restoreFlaggedAsset: (id: string, reason?: string) => request<T.FlaggedAssetItem>(`/moderation/flagged-assets/${id}/restore`, { method: 'POST', body: { reason } }),
+
+    // 3. Prompt Safety Violations
+    promptStats: () => request<T.PromptSafetyStats>('/moderation/prompt-violations/stats'),
+    listPromptViolations: (q?: Q) => request<{ items: T.PromptViolationItem[]; total: number; limit: number; offset: number }>('/moderation/prompt-violations', { query: q }),
+    reviewPromptViolation: (id: string, b: { action: 'approve' | 'reject' | 'false_positive' | 'escalate'; notes?: string }) => request<T.PromptViolationItem>(`/moderation/prompt-violations/${id}/review`, { method: 'POST', body: b }),
+    markFalsePositive: (id: string, notes?: string) => request<T.PromptViolationItem>(`/moderation/prompt-violations/${id}/false-positive`, { method: 'POST', body: { notes } }),
+    escalatePromptViolation: (id: string, notes?: string) => request<T.PromptViolationItem>(`/moderation/prompt-violations/${id}/escalate`, { method: 'POST', body: { notes } }),
+    scanPrompt: (prompt: string, jobId?: string) => request<{ safe: boolean; isBlocked: boolean; policy?: string; category?: string; severity?: string; violationCode?: string }>('/moderation/prompt-violations/scan', { method: 'POST', body: { prompt, jobId } }),
+    listPolicies: () => request<T.SafetyPolicyItem[]>('/moderation/safety-policies'),
+    updatePolicy: (id: string, b: Partial<T.SafetyPolicyItem> & { changeNotes?: string }) => request<T.SafetyPolicyItem>(`/moderation/safety-policies/${id}`, { method: 'PUT', body: b }),
+
+    // 4. DMCA & Takedowns
+    dmcaStats: () => request<T.DmcaStats>('/moderation/dmca/stats'),
+    listDmcaNotices: (q?: Q) => request<{ items: T.DmcaNoticeItem[]; total: number; limit: number; offset: number }>('/moderation/dmca/notices', { query: q }),
+    getDmcaNotice: (id: string) => request<T.DmcaNoticeDetails>(`/moderation/dmca/notices/${id}`),
+    createDmcaNotice: (b: any) => request<T.DmcaNoticeItem>('/moderation/dmca/notices', { method: 'POST', body: b }),
+    validateDmcaNotice: (id: string, notes?: string) => request<T.DmcaNoticeItem>(`/moderation/dmca/notices/${id}/validate`, { method: 'POST', body: { notes } }),
+    rejectDmcaNotice: (id: string, reason: string) => request<T.DmcaNoticeItem>(`/moderation/dmca/notices/${id}/reject`, { method: 'POST', body: { reason } }),
+    takedownDmcaNotice: (id: string, reason: string) => request<T.DmcaNoticeItem>(`/moderation/dmca/notices/${id}/takedown`, { method: 'POST', body: { reason } }),
+    restoreDmcaNotice: (id: string, reason?: string) => request<T.DmcaNoticeItem>(`/moderation/dmca/notices/${id}/restore`, { method: 'POST', body: { reason } }),
+    submitCounterNotice: (id: string, b: any) => request<any>(`/moderation/dmca/notices/${id}/counter-notice`, { method: 'POST', body: b }),
+    addEvidence: (id: string, b: { fileName: string; fileUrl: string; evidenceType?: string }) => request<any>(`/moderation/dmca/notices/${id}/evidence`, { method: 'POST', body: b }),
+  },
+
+  // ------------------------------------------------------------- analytics ---
+  analytics: {
+    // 1. Overview & KPIs
+    getOverview: (q?: { orgId?: string; range?: string; startDate?: string; endDate?: string }) =>
+      request<T.PlatformOverviewData>('/analytics/overview', { query: q }),
+    getPlatformKpis: (q?: { orgId?: string; range?: string }) =>
+      request<{ kpis: T.AnalyticsKpi[]; lastUpdated: string }>('/analytics/platform-kpis', { query: q }),
+    getActivityTrends: (q?: { orgId?: string; range?: string; startDate?: string; endDate?: string }) =>
+      request<T.PlatformOverviewData['trends']>('/analytics/activity-trends', { query: q }),
+
+    // 2. Studio & Render Metrics
+    getStudioRenderMetrics: (q?: { orgId?: string; range?: string; startDate?: string; endDate?: string }) =>
+      request<T.StudioRenderMetricsData>('/analytics/studio/overview', { query: q }),
+    listRenderJobs: (q?: { orgId?: string; search?: string; status?: string; format?: string; page?: number; limit?: number }) =>
+      request<T.RenderJobsResponse>('/analytics/render/jobs', { query: q }),
+    getRenderJobDetails: (id: string) =>
+      request<T.RenderJobListItem>(`/analytics/render/jobs/${id}`),
+
+    // 3. AI Utilization Trends
+    getAiUtilization: (q?: { orgId?: string; range?: string; startDate?: string; endDate?: string }) =>
+      request<T.AiUtilizationData>('/analytics/ai/overview', { query: q }),
+    listAiGenerations: (q?: { orgId?: string; search?: string; model?: string; status?: string; page?: number; limit?: number }) =>
+      request<T.AiGenerationsResponse>('/analytics/ai/generations', { query: q }),
+    getAiGenerationDetails: (id: string) =>
+      request<T.AiGenerationListItem>(`/analytics/ai/generations/${id}`),
+
+    // 4. User Growth & Retention
+    getUserGrowth: (q?: { orgId?: string; range?: string; startDate?: string; endDate?: string }) =>
+      request<T.UserGrowthData>('/analytics/users/overview', { query: q }),
+    listUserAnalytics: (q?: { search?: string; status?: string; page?: number; limit?: number }) =>
+      request<T.UserAnalyticsResponse>('/analytics/users/engagement', { query: q }),
+
+    // 5. System Health Reports & Incidents
+    getSystemHealth: () =>
+      request<T.SystemHealthData>('/analytics/system/overview'),
+    listIncidents: (q?: { status?: string; severity?: string; page?: number; limit?: number }) =>
+      request<T.SystemIncidentsResponse>('/analytics/system/incidents', { query: q }),
+    updateIncidentStatus: (id: string, b: { status: string; resolutionDetails?: string }) =>
+      request<{ success: boolean; incident: T.SystemIncident }>(`/analytics/system/incidents/${id}/status`, { method: 'PATCH', body: b }),
+
+    // 6. Filters, Freshness & Export
+    getFilters: () =>
+      request<T.AnalyticsFilterData>('/analytics/filters'),
+    getDataFreshness: () =>
+      request<{ dataFreshnessTimestamp: string; telemetryLagSeconds: number; cachePolicy: string }>('/analytics/data-freshness'),
+    getExportUrl: (params: { page: string; format?: string; range?: string; orgId?: string }) => {
+      const url = new URL(`${API_URL}/analytics/export`);
+      Object.entries(params).forEach(([k, v]) => v && url.searchParams.set(k, String(v)));
+      if (session.access) url.searchParams.set('token', session.access);
+      return url.toString();
+    },
+    exportReport: (q: { page: string; format?: string; range?: string; orgId?: string }) =>
+      request<any>('/analytics/export', { query: q })
+  },
+  account: {
+    // 1. Profile
+    getProfile: () => request<T.UserProfileData>('/account/profile'),
+    updateProfile: (b: Partial<T.UserProfileData>) => request<T.UserProfileData>('/account/profile', { method: 'PUT', body: b }),
+    uploadAvatar: (formData: FormData) => {
+      const token = session.access;
+      return fetch(`${API_URL}/account/profile/avatar`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      }).then(async (r) => {
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          throw new Error(err.error?.message || err.message || 'Avatar upload failed');
+        }
+        return r.json() as Promise<{ avatarUrl: string }>;
+      });
+    },
+    removeAvatar: () => request<{ success: boolean }>('/account/profile/avatar', { method: 'DELETE' }),
+    requestEmailChange: (b: { newEmail: string; currentPassword: string }) =>
+      request<{ success: boolean; message: string; previewToken?: string }>('/account/email/change', { method: 'POST', body: b }),
+    verifyEmailChange: (b: { token: string; newEmail: string }) =>
+      request<{ success: boolean; email: string }>('/account/email/verify', { method: 'POST', body: b }),
+    requestPhoneChange: (b: { phoneNumber: string }) =>
+      request<{ success: boolean; phoneNumber: string }>('/account/phone/change', { method: 'POST', body: b }),
+    deactivateAccount: (b: { password: string }) =>
+      request<{ success: boolean; message: string }>('/account/deactivate', { method: 'POST', body: b }),
+    deleteAccount: (b: { password: string }) =>
+      request<{ success: boolean; message: string }>('/account/delete', { method: 'DELETE', body: b }),
+
+    // 2. Password & Security (2FA)
+    changePassword: (b: { currentPassword: string; newPassword: string }) =>
+      request<{ success: boolean; message: string }>('/account/security/password', { method: 'POST', body: b }),
+    get2faStatus: () => request<T.Security2faStatus>('/account/security/2fa'),
+    setup2fa: () => request<T.Setup2faResponse>('/account/security/2fa/setup', { method: 'POST' }),
+    verify2fa: (b: { code: string }) =>
+      request<{ success: boolean; recoveryCodes: string[] }>('/account/security/2fa/verify', { method: 'POST', body: b }),
+    disable2fa: (b: { passwordOrCode: string }) =>
+      request<{ success: boolean; message: string }>('/account/security/2fa/disable', { method: 'POST', body: b }),
+    regenerateRecoveryCodes: (b?: { password?: string }) =>
+      request<{ recoveryCodes: string[] }>('/account/security/2fa/recovery-codes', { method: 'POST', body: b || {} }),
+    getSessions: () => request<T.UserSessionItem[]>('/account/security/sessions'),
+    revokeSession: (id: string) => request<{ success: boolean }>(`/account/security/sessions/${id}`, { method: 'DELETE' }),
+    revokeOtherSessions: (b?: { currentSessionId?: string }) =>
+      request<{ success: boolean; revokedCount: number }>('/account/security/sessions/revoke-others', { method: 'POST', body: b || {} }),
+    revokeAllSessions: () => request<{ success: boolean; revokedCount: number }>('/account/security/sessions/revoke-all', { method: 'POST' }),
+    getLoginHistory: (q?: { limit?: number }) => request<T.UserLoginHistoryItem[]>('/account/security/login-history', { query: q }),
+    getSecurityDashboard: () => request<T.SecurityDashboardData>('/account/security/dashboard'),
+
+    // 3. Notification Preferences
+    getNotificationPreferences: () => request<T.NotificationPreferencesResponse>('/account/notifications/preferences'),
+    updateNotificationPreferences: (b: { global?: any; categories?: any[] }) =>
+      request<T.NotificationPreferencesResponse>('/account/notifications/preferences', { method: 'PUT', body: b }),
+    resetNotificationPreferences: () =>
+      request<T.NotificationPreferencesResponse>('/account/notifications/preferences/reset', { method: 'POST' }),
+    sendTestNotification: (b?: { channel?: string; categoryKey?: string }) =>
+      request<{ success: boolean; deliveredAt: string; notification: any }>('/account/notifications/test', { method: 'POST', body: b || {} }),
+
+    // 4. Personal API Tokens
+    getApiTokenScopes: () => request<T.PersonalApiTokenScope[]>('/account/api-tokens/scopes'),
+    getApiTokenAnalytics: () => request<T.PersonalApiTokenAnalytics>('/account/api-tokens/analytics'),
+    listApiTokens: () => request<T.PersonalApiTokenItem[]>('/account/api-tokens'),
+    createApiToken: (b: { name: string; scopes: string[]; expirationDays?: number }) =>
+      request<T.PersonalApiTokenCreateResult>('/account/api-tokens', { method: 'POST', body: b }),
+    getApiToken: (id: string) => request<T.PersonalApiTokenItem>(`/account/api-tokens/${id}`),
+    revokeApiToken: (id: string) => request<{ success: boolean; message: string }>(`/account/api-tokens/${id}`, { method: 'DELETE' }),
+    regenerateApiToken: (id: string, b?: { expirationDays?: number }) =>
+      request<T.PersonalApiTokenCreateResult>(`/account/api-tokens/${id}/regenerate`, { method: 'POST', body: b || {} }),
+    getApiTokenUsage: (id: string) => request<T.PersonalApiTokenUsageItem[]>(`/account/api-tokens/${id}/usage`),
   },
 };

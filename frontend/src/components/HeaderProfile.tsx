@@ -191,23 +191,23 @@ export function HeaderProfile() {
             </Link>
 
             <Link
-              href="/settings?tab=profile"
+              href="/account/profile"
               onClick={() => setOpen(false)}
               className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
               role="menuitem"
             >
               <UserIcon className="h-4 w-4 text-mist-400" />
-              <span>Profile</span>
+              <span>Profile Information</span>
             </Link>
 
             <Link
-              href="/settings"
+              href="/account/security"
               onClick={() => setOpen(false)}
               className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-mist-200 transition-colors hover:bg-ink-700/80 hover:text-mist-100"
               role="menuitem"
             >
               <Settings className="h-4 w-4 text-mist-400" />
-              <span>Settings</span>
+              <span>Security & 2FA</span>
             </Link>
 
             {canAccessAdmin && (

@@ -451,7 +451,9 @@ export function UserDirectory() {
                             <div className="flex items-center gap-1.5 text-mist-500 text-[11px] font-mono">
                               <span>{u.email}</span>
                               {u.emailVerified ? (
-                                <CheckCircle2 className="h-3 w-3 text-emerald-400" title="Email Verified" />
+                                <span title="Email Verified">
+                                  <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                                </span>
                               ) : (
                                 <span className="text-[10px] text-amber-400" title="Unverified">(Unverified)</span>
                               )}
@@ -1012,7 +1014,7 @@ function UserDetailsDrawer({ userId, onClose, onEdit, onDelete }: { userId: stri
   const revokeSessionsMutation = useMutation({
     mutationFn: () => api.users.revokeAllSessions(userId),
     onSuccess: (data) => {
-      toast.success(data.message);
+      toast.success((data as any)?.message || 'Sessions revoked successfully');
       qc.invalidateQueries({ queryKey: ['user', 'details', userId] });
     },
     onError: (err: any) => toast.error(err?.message || 'Failed to revoke sessions.'),
@@ -1027,7 +1029,7 @@ function UserDetailsDrawer({ userId, onClose, onEdit, onDelete }: { userId: stri
   }
 
   return (
-    <Modal open onClose={onClose} title={`User Profile — ${user.displayName}`} size="lg">
+    <Modal open onClose={onClose} title={`User Profile — ${user.displayName}`} wide>
       <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1">
         {/* Header summary */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-ink-950/80 border border-ink-800">
@@ -1200,3 +1202,4 @@ function UserDetailsDrawer({ userId, onClose, onEdit, onDelete }: { userId: stri
     </Modal>
   );
 }
+

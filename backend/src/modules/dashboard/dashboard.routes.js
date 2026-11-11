@@ -119,10 +119,10 @@ const ALL_SECTIONS = [
     label: 'Role & Permission Management',
     icon: 'ShieldCheck',
     pages: [
-      { id: 'roles_catalog', label: 'Roles Catalog', href: '/admin?tab=roles' },
-      { id: 'permissions', label: 'Permissions Registry', href: '/admin?tab=permissions' },
-      { id: 'matrix', label: 'RBAC Permission Matrix', href: '/admin?tab=matrix' },
-      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/admin?tab=dashboard-access' }
+      { id: 'roles_catalog', label: 'Roles Catalog', href: '/rbac' },
+      { id: 'permissions', label: 'Permissions Registry', href: '/rbac?tab=permissions' },
+      { id: 'matrix', label: 'RBAC Permission Matrix', href: '/rbac?tab=matrix' },
+      { id: 'dashboard_access', label: 'Dashboard Access Control', href: '/rbac?tab=dashboard-access' }
     ]
   },
   {
@@ -133,8 +133,8 @@ const ALL_SECTIONS = [
       { id: 'plans', label: 'Plans & Pricing Tiers', href: '/billing' },
       { id: 'invoices', label: 'Invoices & Receipts', href: '/billing?tab=invoices' },
       { id: 'usage', label: 'Usage & Quota Metering', href: '/billing?tab=usage' },
-      { id: 'gateways', label: 'Payment Gateways & Stripe', href: '/admin?tab=settings' },
-      { id: 'licensing', label: 'Enterprise Licensing', href: '/billing' }
+      { id: 'gateways', label: 'Payment Gateways & Stripe', href: '/billing?tab=gateways' },
+      { id: 'licensing', label: 'Enterprise Licensing', href: '/billing?tab=licensing' }
     ]
   },
   {
@@ -142,21 +142,21 @@ const ALL_SECTIONS = [
     label: 'API & Developer Platform',
     icon: 'Terminal',
     pages: [
-      { id: 'api_keys', label: 'API Keys & Credentials', href: '/organization?tab=keys' },
-      { id: 'webhooks', label: 'Webhooks & Dispatcher', href: '/organization?tab=webhooks' },
-      { id: 'api_docs', label: 'OpenAPI Documentation', href: '/docs' },
-      { id: 'rate_limits', label: 'Rate Limits & Quotas', href: '/admin?tab=settings' }
+      { id: 'api_keys', label: 'API Keys & Credentials', href: '/developer?tab=api-keys' },
+      { id: 'webhooks', label: 'Webhooks & Dispatcher', href: '/developer?tab=webhooks' },
+      { id: 'api_docs', label: 'OpenAPI Documentation', href: '/developer?tab=docs' },
+      { id: 'rate_limits', label: 'Rate Limits & Quotas', href: '/developer?tab=rate-limits' }
     ]
   },
   {
     key: 'security',
     label: 'Security & Compliance',
-    icon: 'Lock',
+    icon: 'Shield',
     pages: [
-      { id: 'audit_logs', label: 'Security Audit Trail', href: '/admin?tab=audit' },
-      { id: 'security_sessions', label: 'Active Sessions & MFA', href: '/admin?tab=dashboard' },
-      { id: 'policies', label: 'Security Policies & Rules', href: '/admin?tab=settings' },
-      { id: 'compliance', label: 'Data Residency & GDPR', href: '/organization?tab=general' }
+      { id: 'audit_trail', label: 'Security Audit Trail', href: '/security?tab=audit-trail' },
+      { id: 'active_sessions', label: 'Active Sessions & MFA', href: '/security?tab=sessions' },
+      { id: 'security_policies', label: 'Security Policies & Rules', href: '/security?tab=policies' },
+      { id: 'data_residency', label: 'Data Residency & GDPR', href: '/security?tab=data-residency' }
     ]
   },
   {
@@ -164,10 +164,10 @@ const ALL_SECTIONS = [
     label: 'Content Moderation & Safety',
     icon: 'ShieldAlert',
     pages: [
-      { id: 'mod_queue', label: 'Moderation Queue', href: '/admin?tab=moderation' },
-      { id: 'flagged_assets', label: 'Flagged Assets & Templates', href: '/admin?tab=moderation&filter=assets' },
-      { id: 'prompt_safety', label: 'Prompt Safety Violations', href: '/admin?tab=moderation&filter=prompts' },
-      { id: 'dmca', label: 'DMCA & Takedown Notices', href: '/admin?tab=moderation&filter=dmca' }
+      { id: 'mod_queue', label: 'Moderation Queue', href: '/moderation/queue' },
+      { id: 'flagged_assets', label: 'Flagged Assets & Templates', href: '/moderation/flagged-assets' },
+      { id: 'prompt_safety', label: 'Prompt Safety Violations', href: '/moderation/prompt-safety' },
+      { id: 'dmca', label: 'DMCA & Takedown Notices', href: '/moderation/dmca' }
     ]
   },
   {
@@ -175,11 +175,11 @@ const ALL_SECTIONS = [
     label: 'Analytics & Reports',
     icon: 'BarChart3',
     pages: [
-      { id: 'overview_metrics', label: 'Platform Overview & KPIs', href: '/admin?tab=dashboard' },
-      { id: 'studio_stats', label: 'Studio & Render Metrics', href: '/admin?tab=dashboard' },
-      { id: 'ai_analytics', label: 'AI Utilization Trends', href: '/admin?tab=dashboard' },
-      { id: 'user_growth', label: 'User Growth & Retention', href: '/admin?tab=audit' },
-      { id: 'health_reports', label: 'System Health Reports', href: '/admin?tab=health' }
+      { id: 'overview_metrics', label: 'Platform Overview & KPIs', href: '/analytics/overview' },
+      { id: 'studio_stats', label: 'Studio & Render Metrics', href: '/analytics/studio-render' },
+      { id: 'ai_analytics', label: 'AI Utilization Trends', href: '/analytics/ai-utilization' },
+      { id: 'user_growth', label: 'User Growth & Retention', href: '/analytics/user-growth' },
+      { id: 'health_reports', label: 'System Health Reports', href: '/analytics/system-health' }
     ]
   },
   {
@@ -187,10 +187,10 @@ const ALL_SECTIONS = [
     label: 'Notifications & Alerts',
     icon: 'Bell',
     pages: [
-      { id: 'center', label: 'Notification Center', href: '/notifications' },
-      { id: 'preferences', label: 'Alert Preferences', href: '/settings?tab=notifications' },
-      { id: 'announcements', label: 'System Announcements', href: '/admin?tab=settings' },
-      { id: 'delivery_logs', label: 'Email & Webhook Logs', href: '/organization?tab=webhooks' }
+      { id: 'center', label: 'Notification Center', href: '/notifications/center' },
+      { id: 'preferences', label: 'Alert Preferences', href: '/notifications/preferences' },
+      { id: 'announcements', label: 'System Announcements', href: '/notifications/announcements' },
+      { id: 'delivery_logs', label: 'Email & Webhook Logs', href: '/notifications/logs' }
     ]
   },
   {
@@ -198,11 +198,11 @@ const ALL_SECTIONS = [
     label: 'System Administration',
     icon: 'Sliders',
     pages: [
-      { id: 'settings', label: 'System Settings', href: '/admin?tab=settings' },
-      { id: 'flags', label: 'Feature Flags & Toggles', href: '/admin?tab=flags' },
-      { id: 'health', label: 'System Health & Nodes', href: '/admin?tab=health' },
-      { id: 'database', label: 'Database Pools & Partitions', href: '/admin?tab=health' },
-      { id: 'maintenance', label: 'Maintenance & Backups', href: '/admin?tab=settings' }
+      { id: 'settings', label: 'System Settings', href: '/system/settings' },
+      { id: 'flags', label: 'Feature Flags & Toggles', href: '/system/feature-flags' },
+      { id: 'health', label: 'System Health & Nodes', href: '/system/health' },
+      { id: 'database', label: 'Database Pools & Partitions', href: '/system/database' },
+      { id: 'maintenance', label: 'Maintenance & Backups', href: '/system/maintenance' }
     ]
   },
   {
@@ -210,10 +210,10 @@ const ALL_SECTIONS = [
     label: 'My Account & Profile',
     icon: 'User',
     pages: [
-      { id: 'profile', label: 'Profile Information', href: '/settings' },
-      { id: 'security_pwd', label: 'Password & Security (2FA)', href: '/settings?tab=security' },
-      { id: 'notif_settings', label: 'Notification Preferences', href: '/settings?tab=notifications' },
-      { id: 'personal_tokens', label: 'Personal API Tokens', href: '/organization?tab=keys' }
+      { id: 'profile', label: 'Profile Information', href: '/account/profile' },
+      { id: 'security_pwd', label: 'Password & Security (2FA)', href: '/account/security' },
+      { id: 'notif_settings', label: 'Notification Preferences', href: '/account/notifications' },
+      { id: 'personal_tokens', label: 'Personal API Tokens', href: '/account/api-tokens' }
     ]
   }
 ];
